@@ -8,127 +8,178 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .descricao-v3 { max-width: 640px; margin: 0 auto; text-align: center; }
-    .descricao-v3 .selo {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      border: 1px solid #8dff6a; color: #8dff6a;
-      font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
-      box-shadow: 0 0 12px rgba(141, 255, 106, 0.25);
+    .topo-v3 { text-align: center; margin-bottom: 8px; }
+    .selo {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+      border: 1px solid var(--borda); color: var(--texto-fraco);
+      font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
     }
-    .descricao-v3 .selo::before {
-      content: ""; width: 8px; height: 8px; border-radius: 50%;
-      background: #8dff6a; box-shadow: 0 0 8px #8dff6a; animation: piscar 1.4s infinite;
-    }
-    .descricao-v3 h2 {
-      font-family: var(--fonte-titulo); font-size: clamp(1.1rem, 4vw, 1.5rem);
-      letter-spacing: 2px; margin: 18px 0 10px; color: #fff;
-      text-shadow: 0 0 12px rgba(160, 32, 240, 0.7);
-    }
-    .descricao-v3 p { color: var(--texto); line-height: 1.7; margin: 0 0 8px; }
-    .descricao-v3 .previsto { color: var(--texto-fraco); font-size: 0.85rem; margin-top: 14px; }
+    .selo::before { content: "🔒"; font-size: 0.75rem; }
+    .topo-v3 p { color: var(--texto-fraco); margin-top: 12px; }
 
-    /* contador */
-    .contador-titulo {
-      text-align: center; margin: 32px 0 14px;
-      font-family: var(--fonte-titulo); font-size: 0.8rem; letter-spacing: 4px;
-      text-transform: uppercase; color: var(--roxo-claro);
+    .secao {
+      display: flex; align-items: center; gap: 14px; margin: 44px 0 18px;
+      font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 3px; text-transform: uppercase; color: var(--roxo-claro);
     }
-    .contador { display: flex; justify-content: center; gap: clamp(8px, 2.5vw, 18px); flex-wrap: wrap; }
-    .contador .bloco {
-      min-width: clamp(70px, 18vw, 110px);
-      padding: 16px 10px 12px;
-      text-align: center;
-      background: rgba(10, 0, 20, 0.7);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      box-shadow: inset 0 0 20px rgba(160, 32, 240, 0.2), 0 0 20px rgba(160, 32, 240, 0.2);
+    .secao::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--roxo), transparent); }
+
+    /* ===== como vai ser o servidor ===== */
+    .contagem {
+      text-align: center; padding: 28px 20px;
+      background: linear-gradient(160deg, rgba(90, 24, 154, 0.45), rgba(13, 4, 22, 0.9));
+      border-color: var(--roxo-claro);
+      box-shadow: 0 0 30px rgba(160, 32, 240, 0.3);
     }
-    .contador .num {
-      display: block;
-      font-family: var(--fonte-titulo); font-weight: 900;
-      font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1;
-      color: #fff;
-      text-shadow: 0 0 10px var(--roxo), 0 0 24px var(--roxo);
-      font-variant-numeric: tabular-nums;
+    .contagem small { display: block; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--roxo-claro); }
+    .contagem .dias {
+      display: block; margin: 6px 0 2px;
+      font-family: var(--fonte-titulo); font-weight: 900; font-size: clamp(3rem, 10vw, 5rem); line-height: 1;
+      color: #fff; text-shadow: 0 0 14px var(--roxo), 0 0 34px var(--roxo);
     }
-    .contador .num.tick { animation: tick 0.4s ease; }
-    .contador .rot { display: block; margin-top: 8px; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
-    .contador-fim { text-align: center; color: var(--texto-fraco); font-size: 0.8rem; margin: 12px 0 0; }
-    .encerrada { text-align: center; font-family: var(--fonte-titulo); color: var(--roxo-claro); letter-spacing: 2px; }
-    @keyframes tick { from { transform: translateY(-6px); opacity: 0.4; } }
-    @keyframes piscar { 50% { opacity: 0.3; } }
+    .contagem .data { color: var(--texto); }
+
+    .regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .regra { margin: 0; text-align: center; }
+    .regra .ico { font-size: 1.8rem; }
+    .regra small { display: block; margin-top: 6px; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
+    .regra b { display: block; margin-top: 4px; font-family: var(--fonte-titulo); font-size: 1.05rem; color: #fff; }
+    .regra span { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--texto-fraco); }
+
+    /* ===== resultados (barras horizontais, uma pergunta por card) ===== */
+    .destaque { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .destaque .grande {
+      font-family: var(--fonte-titulo); font-weight: 900; font-size: 3rem; line-height: 1;
+      color: #fff; text-shadow: 0 0 14px var(--roxo);
+    }
+    .destaque p { margin: 0; color: var(--texto); }
+    .destaque p small { display: block; color: var(--texto-fraco); }
+
+    .resultados { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .pergunta { margin: 0; }
+    .pergunta h3 { font-family: var(--fonte-titulo); font-size: 0.9rem; letter-spacing: 1px; line-height: 1.4; color: #fff; }
+    .pergunta .n { display: block; margin: 2px 0 16px; font-size: 0.75rem; color: var(--texto-fraco); }
+    .opcao { position: relative; margin-bottom: 12px; border-radius: 6px; }
+    .opcao .linha { display: flex; justify-content: space-between; gap: 10px; font-size: 0.85rem; margin-bottom: 5px; }
+    .opcao .nome { color: var(--texto); }
+    .opcao .valor { color: var(--texto-fraco); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .opcao .trilho { height: 10px; border-radius: 4px; background: rgba(199, 125, 255, 0.1); overflow: hidden; }
+    .opcao .barra {
+      height: 100%; width: 0; border-radius: 4px;
+      background: #7b3fb0;
+      transition: width 1s cubic-bezier(.2, .9, .3, 1);
+    }
+    /* a opção vencedora fica acesa */
+    .opcao.venceu .nome { color: #fff; font-weight: 600; }
+    .opcao.venceu .nome::after { content: " 🏆"; }
+    .opcao.venceu .barra { background: linear-gradient(90deg, var(--roxo), var(--roxo-claro)); box-shadow: 0 0 12px rgba(199, 125, 255, 0.6); }
+    .opcao.zero .nome, .opcao.zero .valor { opacity: 0.55; }
+    .opcao:hover .trilho { outline: 1px solid var(--roxo-claro); outline-offset: 2px; }
+    .resposta-texto {
+      padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--roxo);
+      background: rgba(160, 32, 240, 0.08); color: var(--texto); font-style: italic;
+    }
   </style>
 </head>
 <body>
   <main class="container">
     <h1 class="titulo">PepinoCraft v3</h1>
 
-    <!-- Contador: pra mudar a data, troque o valor de FIM_VOTACAO lá embaixo -->
-    <div id="area-contador">
-      <div class="contador-titulo" style="margin-top: 0;">A votação acaba em</div>
-      <div class="contador">
-        <div class="bloco"><span class="num" id="c-dias">--</span><span class="rot">dias</span></div>
-        <div class="bloco"><span class="num" id="c-horas">--</span><span class="rot">horas</span></div>
-        <div class="bloco"><span class="num" id="c-min">--</span><span class="rot">min</span></div>
-        <div class="bloco"><span class="num" id="c-seg">--</span><span class="rot">seg</span></div>
-      </div>
-      <p class="contador-fim">28/11/2026 às 12h (horário de Brasília)</p>
+    <div class="topo-v3">
+      <span class="selo">Votação encerrada</span>
+      <p>A votação acabou em 28/11/2026. Foram 6 respostas, e o servidor vai ser assim:</p>
     </div>
 
-    <div class="botoes-linha" id="botao-votar" style="margin-top: 24px;">
-      <a class="botao" href="https://forms.gle/6Ws1Kw6asQSCwRWd9" target="_blank" rel="noopener">🗳 Votar agora</a>
+    <!-- ===== COMO VAI SER O SERVIDOR (definido pela votação) ===== -->
+    <h2 class="secao">⛏️ Como vai ser o servidor</h2>
+    <div class="cartao contagem">
+      <small id="contagem-rotulo">O servidor abre em</small>
+      <span class="dias" id="contagem-dias">--</span>
+      <span class="data" id="contagem-data">dias · 19/12/2026</span>
+    </div>
+    <div class="regras">
+      <div class="cartao regra"><div class="ico">📅</div><small>Início</small><b>19/12/2026</b><span>Data mais votada (4 de 6)</span></div>
+      <div class="cartao regra"><div class="ico">🧱</div><small>Versão</small><b>Vanilla 26.3+</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
+      <div class="cartao regra"><div class="ico">🌍</div><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
+      <div class="cartao regra"><div class="ico">⏳</div><small>Período</small><b>dez/26 a jan/27</b><span>Todo mundo topou (6 de 6)</span></div>
     </div>
 
-    <div class="cartao descricao-v3" style="margin-top: 32px;">
-      <span class="selo" id="selo" style="margin-bottom: 14px;">Votação aberta</span>
-      <p>O PepinoCraft v3 ainda está em votação, e é você quem ajuda a decidir como vai ser o servidor.</p>
-      <p>Dê seu voto antes que o tempo acabe! ⛏️</p>
-      <p class="previsto">Previsto para dez/26 a jan/27</p>
+    <!-- ===== RESULTADO DA VOTAÇÃO =====
+         Cada pergunta é um card. Em cada opção: data-votos = quantos votaram nela. -->
+    <h2 class="secao">🗳 Resultado da votação</h2>
+
+    <div class="cartao destaque">
+      <span class="grande">100%</span>
+      <p>Topam jogar Minecraft entre dezembro/26 e janeiro/27<small>6 de 6 responderam "Sim"</small></p>
     </div>
 
-    <img src="images/pepinocraftv3.png" alt="PepinoCraft v3" style="max-height: 38vh; width: auto; border-radius: 14px; border: 1px solid var(--borda); margin: 32px auto 0;">
+    <div class="resultados">
+      <section class="cartao pergunta" data-total="6">
+        <h3>Vanilla (26.3+) ou com mods?</h3>
+        <span class="n">6 respostas</span>
+        <div class="opcao" data-votos="3"><div class="linha"><span class="nome">Tanto faz</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="2"><div class="linha"><span class="nome">Vanilla</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="1"><div class="linha"><span class="nome">Mods</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+      </section>
+
+      <section class="cartao pergunta" data-total="6">
+        <h3>Qual estilo de jogatina está a fim?</h3>
+        <span class="n">6 respostas</span>
+        <div class="opcao" data-votos="4"><div class="linha"><span class="nome">Qualquer merda</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="1"><div class="linha"><span class="nome">Guerra</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="1"><div class="linha"><span class="nome">Sobrevivência normal</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="0"><div class="linha"><span class="nome">Lojinhas</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="0"><div class="linha"><span class="nome">Sobrevivência competitiva</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="0"><div class="linha"><span class="nome">Compatível com o modpack</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+      </section>
+
+      <section class="cartao pergunta" data-total="6">
+        <h3>Qual data pra começar?</h3>
+        <span class="n">6 respostas</span>
+        <div class="opcao" data-votos="1"><div class="linha"><span class="nome">05/12</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="1"><div class="linha"><span class="nome">12/12</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="4"><div class="linha"><span class="nome">19/12</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+        <div class="opcao" data-votos="0"><div class="linha"><span class="nome">26/12</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
+      </section>
+
+      <section class="cartao pergunta">
+        <h3>Qual modpack gostaria de jogar?</h3>
+        <span class="n">1 resposta</span>
+        <p class="resposta-texto">"Não tenho ideia"</p>
+      </section>
+    </div>
   </main>
   <script src="script.js"></script>
   <script>
-    // 28/11/2026 12:00 em Brasília (UTC-3)
-    const FIM_VOTACAO = new Date("2026-11-28T12:00:00-03:00");
+    // preenche as porcentagens e anima as barras
+    document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
+      const total = Number(card.dataset.total);
+      const opcoes = [...card.querySelectorAll(".opcao")];
+      const maior = Math.max(...opcoes.map((o) => Number(o.dataset.votos)));
+      opcoes.forEach((o) => {
+        const v = Number(o.dataset.votos);
+        const pct = total ? (v / total) * 100 : 0;
+        o.querySelector(".valor").textContent =
+          `${v} ${v === 1 ? "voto" : "votos"} · ${pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+        o.title = `${o.querySelector(".nome").textContent}: ${v} de ${total}`;
+        if (v === maior && v > 0) o.classList.add("venceu");
+        if (v === 0) o.classList.add("zero");
+        requestAnimationFrame(() => setTimeout(() => (o.querySelector(".barra").style.width = pct + "%"), 150));
+      });
+    });
 
-    const el = {
-      dias: document.getElementById("c-dias"),
-      horas: document.getElementById("c-horas"),
-      min: document.getElementById("c-min"),
-      seg: document.getElementById("c-seg"),
-    };
-    const dois = (n) => String(n).padStart(2, "0");
-
-    function mostrar(chave, valor) {
-      if (el[chave].textContent === valor) return;
-      el[chave].textContent = valor;
-      el[chave].classList.remove("tick");
-      void el[chave].offsetWidth;
-      el[chave].classList.add("tick");
+    // contagem de dias até o servidor abrir (19/12/2026, horário de Brasília)
+    const INICIO = new Date("2026-12-19T00:00:00-03:00");
+    function atualizarContagem() {
+      const dias = Math.ceil((INICIO - Date.now()) / 86400000);
+      const rot = document.getElementById("contagem-rotulo");
+      const num = document.getElementById("contagem-dias");
+      const data = document.getElementById("contagem-data");
+      if (dias > 1) { num.textContent = dias; data.textContent = "dias · 19/12/2026"; }
+      else if (dias === 1) { num.textContent = "1"; data.textContent = "dia · amanhã!"; }
+      else { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! (19/12/2026)"; }
     }
-
-    function atualizar() {
-      let falta = Math.floor((FIM_VOTACAO - Date.now()) / 1000);
-      if (falta <= 0) {
-        clearInterval(timer);
-        document.getElementById("area-contador").innerHTML =
-          '<p class="encerrada">🔒 A votação foi encerrada</p><p class="contador-fim">Acabou em 28/11/2026 às 12h (horário de Brasília)</p>';
-        document.getElementById("botao-votar").style.display = "none";
-        const selo = document.getElementById("selo");
-        selo.textContent = "Votação encerrada";
-        selo.style.cssText = "border-color: var(--texto-fraco); color: var(--texto-fraco); box-shadow: none;";
-        return;
-      }
-      mostrar("dias", String(Math.floor(falta / 86400)));
-      mostrar("horas", dois(Math.floor((falta % 86400) / 3600)));
-      mostrar("min", dois(Math.floor((falta % 3600) / 60)));
-      mostrar("seg", dois(falta % 60));
-    }
-    const timer = setInterval(atualizar, 1000);
-    atualizar();
+    atualizarContagem();
+    setInterval(atualizarContagem, 60000);
   </script>
 </body>
 </html>

@@ -197,19 +197,15 @@
         <article class="evento" id="evento-pcv3">
           <a class="capa" href="pcv3.html"><img src="images/pepinocraftv3.png" alt="PepinoCraft v3"></a>
           <div class="info">
-            <span class="selo" id="pcv3-status">Votação aberta</span>
+            <span class="selo" id="pcv3-status">Começa dia 19/12</span>
             <h3><a href="pcv3.html">PepinoCraft v3</a></h3>
-            <small id="pcv3-sub">A votação acaba em</small>
+            <small id="pcv3-sub">O servidor abre em</small>
             <div class="mini-contador" id="pcv3-timer">
-              <div><b id="t-d">--</b><span>dias</span></div>
-              <div><b id="t-h">--</b><span>horas</span></div>
-              <div><b id="t-m">--</b><span>min</span></div>
-              <div><b id="t-s">--</b><span>seg</span></div>
+              <div><b id="t-d">--</b><span id="t-d-rot">dias</span></div>
             </div>
-            <small>Previsto para dez/26 a jan/27</small>
+            <small>Vanilla 26.3+ · estilo livre · dez/26 a jan/27</small>
             <div class="acoes">
-              <a class="botao" id="pcv3-votar" href="https://forms.gle/6Ws1Kw6asQSCwRWd9" target="_blank" rel="noopener">🗳 Votar</a>
-              <a class="botao vazado" href="pcv3.html">Ver projeto</a>
+              <a class="botao" href="pcv3.html">📊 Ver resultado da votação</a>
             </div>
           </div>
         </article>
@@ -226,26 +222,20 @@
       const y = (e.clientY / innerHeight - 0.5) * -30;
       logo.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
     });
-    // contador do PepinoCraft v3 em "Acontecendo agora" (mesma data da página do projeto)
-    const FIM_VOTACAO = new Date("2026-11-28T12:00:00-03:00");
+    // PepinoCraft v3 em "Acontecendo agora": dias até o servidor abrir (19/12/2026, Brasília)
+    const INICIO_PCV3 = new Date("2026-12-19T00:00:00-03:00");
     function atualizarEvento() {
-      const falta = Math.floor((FIM_VOTACAO - Date.now()) / 1000);
-      if (falta <= 0) {
-        clearInterval(timerEvento);
-        document.getElementById("evento-pcv3").classList.add("encerrado");
-        document.getElementById("pcv3-status").textContent = "Votação encerrada";
-        document.getElementById("pcv3-sub").style.display = "none";
+      const dias = Math.ceil((INICIO_PCV3 - Date.now()) / 86400000);
+      if (dias <= 0) {
+        document.getElementById("pcv3-status").textContent = "No ar!";
+        document.getElementById("pcv3-sub").textContent = "O servidor já começou";
         document.getElementById("pcv3-timer").style.display = "none";
-        document.getElementById("pcv3-votar").style.display = "none";
         return;
       }
-      const z = (n) => String(n).padStart(2, "0");
-      document.getElementById("t-d").textContent = Math.floor(falta / 86400);
-      document.getElementById("t-h").textContent = z(Math.floor((falta % 86400) / 3600));
-      document.getElementById("t-m").textContent = z(Math.floor((falta % 3600) / 60));
-      document.getElementById("t-s").textContent = z(falta % 60);
+      document.getElementById("t-d").textContent = dias;
+      document.getElementById("t-d-rot").textContent = dias === 1 ? "dia" : "dias";
     }
-    const timerEvento = setInterval(atualizarEvento, 1000);
+    setInterval(atualizarEvento, 60000);
     atualizarEvento();
 
     // clicar no pinguim faz ele pular
