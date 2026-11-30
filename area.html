@@ -126,7 +126,7 @@
       if (LOGIN_EX.includes(usuario)) mensagem = "Você não pode entrar aqui.";
       else if (LOGIN_OCIOSOS.includes(usuario)) mensagem = "Atualmente você não está autorizado a entrar aqui.";
       else if (!LOGIN_ATIVOS.includes(usuario)) mensagem = "Esse usuário não faz parte dos membros do Pepino.";
-      else if ((await hash(senha)) !== LOGIN_SENHA_HASH) mensagem = "Senha incorreta.";
+      else if ((await hash(senha)) !== senhaHashDe(usuario)) mensagem = "Senha incorreta.";
       if (mensagem) {
         erro.textContent = mensagem;
         telaLogin.classList.remove("tremer"); void telaLogin.offsetWidth; telaLogin.classList.add("tremer");

@@ -31,6 +31,23 @@
       background: #000;
     }
     .membro h3 { margin-top: 12px; }
+
+    /* gorro de Natal em cima da foto (só aparece com o tema de Natal) */
+    .foto { position: relative; display: inline-block; }
+    /* fica "pendurado" na borda de cima-direita do círculo, inclinado de lado */
+    /* a aba do gorro fica apoiada na borda do círculo (no ponto de cima-direita),
+       e o resto do gorro fica pra FORA da foto */
+    .membro img.gorro, .membro.aberto .topo img.gorro {
+      display: none; position: absolute; top: -44%; left: 52%;
+      width: 56%; height: auto; aspect-ratio: auto;
+      border: none; border-radius: 0; box-shadow: none; background: none;
+      transform: rotate(40deg); transform-origin: 50% 92%; pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+    }
+    body.natal .membro img.gorro { display: block; }
+    body.natal .membro { overflow: visible; } /* deixa o gorro sair um pouco do card */
+    body.natal .membros { row-gap: 34px; }    /* espaço pros gorros da fileira de baixo */
+    @media (max-width: 600px) { .membro img.gorro { width: 50%; left: 50%; top: -38%; } }
     .arroba { color: var(--roxo-claro); font-size: 0.8rem; margin-top: 2px; word-break: break-all; }
     .cargos { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
     .cargos span { font-size: 0.72rem; color: var(--texto-fraco); }
@@ -213,7 +230,7 @@
         <div class="item membro" tabindex="0" id="${slug(m.nome)}">
           <button class="fechar" type="button" aria-label="Fechar">×</button>
           <div class="topo">
-            <img src="images/${esc(m.foto)}" alt="">
+            <span class="foto"><img src="images/${esc(m.foto)}" alt=""><img class="gorro" src="images/hat.webp" alt="" loading="lazy"></span>
             <h3>${esc(m.nome)}</h3>
             ${m.arroba ? `<div class="arroba">${esc(m.arroba)}</div>` : ""}
             ${principal ? `<div class="cargos">${principal}</div>` : ""}

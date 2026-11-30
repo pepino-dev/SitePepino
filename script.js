@@ -19,6 +19,113 @@ const MENU = [
 
 const GITHUB = "https://github.com/pepino-dev";
 
+// ---------- TEMAS DE FIM DE ANO ----------
+// Automático, todo ano:
+//   1º/dez até 6/jan  -> tema de Natal (neve, luzes, gorros, música)
+//   1º/jan até 6/jan  -> + tema de Ano Novo (texto "Feliz Ano Novo" e fogos junto com a neve)
+// Pra todo mundo o tema é sempre automático pela data.
+// Só um ADMIN logado (fekkho) vê os botões de teste e pode forçar um tema (só no navegador dele).
+const LOGO_PADRAO = "images/favicon.png";
+const LOGO_NATAL = "images/logo-natal.png";
+function temaForcado() {
+  if (!ehAdmin()) return "auto";
+  try { return localStorage.getItem("pepino-tema") || "auto"; } catch (e) { return "auto"; }
+}
+function temaPelaData(d = new Date()) {
+  const mes = d.getMonth() + 1, dia = d.getDate();
+  if (mes === 12) return "natal";
+  if (mes === 1 && dia <= 6) return "anonovo";
+  return "nenhum";
+}
+// "natal", "anonovo" (Natal + Ano Novo juntos) ou "nenhum"
+function temaAtual() {
+  const f = temaForcado();
+  return f === "auto" ? temaPelaData() : f;
+}
+function temaNatal() { return temaAtual() === "natal" || temaAtual() === "anonovo"; }
+function temaAnoNovo() { return temaAtual() === "anonovo"; }
+function logoAtual() { return temaNatal() ? LOGO_NATAL : LOGO_PADRAO; }
+// troca todas as logos marcadas com data-logo (e o ícone da aba)
+function aplicarLogos() {
+  document.querySelectorAll("img[data-logo]").forEach((img) => (img.src = logoAtual()));
+  const icone = document.querySelector('link[rel="icon"]');
+  if (icone) icone.href = logoAtual();
+}
+// varal de luzes pendurado no topo da página (três fios caídos, como na referência)
+function montarVaral() {
+  const varal = document.createElement("div");
+  varal.className = "varal";
+  varal.setAttribute("aria-hidden", "true");
+  document.body.append(varal);
+  const CORES = ["#e5232b", "#f7a42c", "#1fc6cf", "#a6d93a", "#8a45c2"];
+  function desenhar() {
+    const W = varal.clientWidth || innerWidth;
+    const celular = W < 600;
+    // os fios ficam numa faixa baixa no topo (o conteúdo desce um pouco pra não ficar em cima deles)
+    // altura do desenho: tem que caber a lâmpada mais baixa + o brilho dela (senão fica cortada)
+    const H = celular ? 100 : 130;
+    // cada fio: início, ponto de controle (quanto "cai") e fim
+    const fios = celular
+      ? [[0, 4, W * 0.5, 70, W, 20], [0, 26, W * 0.55, 60, W, 2]]
+      : [[0, 2, W * 0.5, 96, W, 30], [0, 52, W * 0.55, 66, W, 4], [0, 16, W * 0.4, 120, W, 52]];
+    const espaco = celular ? 46 : 64;
+    let svg = "", lamps = "", i = 0;
+    for (const [x0, y0, cx, cy, x1, y1] of fios) {
+      svg += `<path class="fio" d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}"/>`;
+      // comprimento aproximado pra espalhar as lâmpadas
+      const n = Math.max(4, Math.floor(Math.hypot(x1 - x0, y1 - y0) * 1.1 / espaco));
+      for (let k = 1; k < n; k++) {
+        const t = k / n;
+        const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+        const giro = (k % 2 ? -1 : 1) * (10 + (k * 7) % 14); // lâmpadas meio tortas, como penduradas
+        // cores em sequência ao longo do fio; cada COR acende na sua vez (--i = número da cor)
+        const c = (i * 2 + k) % CORES.length;
+        const cor = CORES[c];
+        lamps += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro})">
+          <ellipse class="brilho" style="--i:${c}" cx="0" cy="17" rx="13" ry="15" fill="${cor}" filter="url(#borrar)"/>
+          <rect class="bocal" x="-3.5" y="0" width="7" height="7" rx="1"/>
+          <path class="lampada" style="--i:${c}" d="M0 6C-7 9-8 20-3 26C-1 28 1 28 3 26C8 20 7 9 0 6Z" fill="${cor}"/>
+        </g>`;
+        i++;
+      }
+    }
+    varal.style.setProperty("--passo", "0.6s");
+    varal.style.setProperty("--ciclo", (CORES.length * 0.6).toFixed(1) + "s");
+    varal.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">
+      <defs><filter id="borrar" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      ${svg}${lamps}</svg>`;
+  }
+  desenhar();
+  let espera;
+  addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(desenhar, 200); });
+}
+
+// botão de teste (canto de baixo à direita) — vai sair quando o tema ligar sozinho por data
+function montarBotaoTema() {
+  // painel com um botão pra cada tema (vale só no seu navegador)
+  const opcoes = [
+    ["auto", "🗓 Automático"],
+    ["natal", "🎄 Natal"],
+    ["anonovo", "🎆 Ano Novo"],
+    ["nenhum", "⚪ Sem tema"],
+  ];
+  const f = temaForcado();
+  const painel = document.createElement("div");
+  painel.className = "painel-tema";
+  painel.innerHTML = `<span class="painel-titulo">Teste de tema</span>` +
+    opcoes.map(([v, nome]) =>
+      `<button type="button" data-tema="${v}" class="${v === f ? "ativo" : ""}"${v === f ? ' aria-pressed="true"' : ""}>${nome}</button>`
+    ).join("");
+  painel.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tema]");
+    if (!b || b.dataset.tema === f) return;
+    try { localStorage.setItem("pepino-tema", b.dataset.tema); } catch (err) {}
+    location.reload();
+  });
+  document.body.append(painel);
+}
+
 // ---------- Área de membros (login "de mentirinha") ----------
 // Os @ do Discord (sem o @), separados por situação. Só os ATIVOS conseguem entrar.
 // Pra mudar alguém de situação, recorte o @ e cole na outra lista.
@@ -31,6 +138,14 @@ const LOGIN_EX = ["bandeco", "fencer"];
 // A senha não fica escrita aqui, só um "código" dela (SHA-256).
 // Pra trocar a senha, peça pro Claude gerar o código da senha nova.
 const LOGIN_SENHA_HASH = "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3";
+// quem tem senha própria (em vez da senha geral)
+const LOGIN_SENHAS_PROPRIAS = {
+  fekkho: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
+};
+// quem é administrador (vê os botões de teste de tema)
+const ADMINS = ["fekkho"];
+function senhaHashDe(usuario) { return LOGIN_SENHAS_PROPRIAS[usuario] || LOGIN_SENHA_HASH; }
+function ehAdmin() { return ADMINS.includes(usuarioLogado()); }
 
 function usuarioLogado() {
   try { return localStorage.getItem("pepino-membro"); } catch (e) { return null; }
@@ -44,7 +159,7 @@ function montarNav() {
     i.separador
       ? "<hr>"
       : `<a href="${i.link}" title="${i.nome}"${i.link === paginaAtual ? ' class="atual" aria-current="page"' : ""}${i.externo ? ' target="_blank" rel="noopener"' : ""}>
-           <span class="ico">${i.imagem ? `<img src="images/${i.imagem}" alt="">` : i.icone}</span><span class="rot">${i.nome}</span>
+           <span class="ico">${i.imagem ? (i.imagem === "favicon.png" ? `<img src="${logoAtual()}" data-logo alt="">` : `<img src="images/${i.imagem}" alt="">`) : i.icone}</span><span class="rot">${i.nome}</span>
          </a>`
   ).join("");
 
@@ -53,7 +168,7 @@ function montarNav() {
   nav.innerHTML = `
     <button class="botao-lateral" type="button" aria-label="Abrir ou recolher o menu">☰</button>
     <a class="nav-marca" href="index.html">
-      <img src="images/favicon.png" alt=""><span>PEPINO</span>
+      <img src="${logoAtual()}" data-logo alt=""><span>PEPINO</span>
     </a>
     <a class="botao botao-area${paginaAtual === "area.html" ? " atual" : ""}" href="area.html">
       ${usuarioLogado() ? `<span class="ico">🟢</span><span class="txt">@${usuarioLogado()}</span>` : `<span class="ico">🔒</span><span class="txt">Área de membros</span>`}
@@ -128,9 +243,212 @@ function montarFundo() {
   const VEL = 60 / FPS; // compensa a velocidade pra parecer igual a antes
   const ALCANCE = 120, ALCANCE2 = ALCANCE * ALCANCE;
 
+  // ===== modo neve (tema de Natal) =====
+  const NEVE = document.body.classList.contains("natal");
+  const CAMADAS = [0.4, 0.65, 0.95]; // flocos de trás (fracos) até os da frente (fortes)
+  let flocos = [];
+  let nevascaAte = 0;
+  const novoFloco = (noTopo) => {
+    const c = Math.floor(Math.random() * 3);
+    return {
+      x: Math.random() * innerWidth,
+      y: noTopo ? -10 : Math.random() * innerHeight,
+      r: (c + 1) * 0.8 + Math.random() * 1.2,
+      vy: (0.35 + c * 0.3 + Math.random() * 0.3) * VEL,
+      fase: Math.random() * Math.PI * 2,
+      c,
+    };
+  };
+  // ===== fogos de artifício (tema de Ano Novo) =====
+  const ANONOVO = document.body.classList.contains("anonovo");
+  const CORES_FOGOS = ["#ff4d4d", "#ffd54a", "#8dff6a", "#2bd9ff", "#c77dff", "#ff7ad9"];
+  let foguetes = [], faiscas = [], clarões = [], proximoFoguete = 0;
+  const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
+  const TIPOS = ["esfera", "esfera", "anel", "salgueiro", "duas-cores", "palmeira"];
+
+  function lancar() {
+    foguetes.push({
+      x: innerWidth * (0.12 + Math.random() * 0.76), y: innerHeight + 5,
+      vx: (Math.random() - 0.5) * 1.2, vy: -(11 + Math.random() * 4),
+      alvo: innerHeight * (0.12 + Math.random() * 0.33),
+      cor: sorteia(CORES_FOGOS), rastro: [],
+    });
+  }
+
+  function explodir(f) {
+    const tipo = sorteia(TIPOS);
+    const cor2 = sorteia(CORES_FOGOS.filter((c) => c !== f.cor));
+    const n = tipo === "anel" ? 70 : 110 + Math.floor(Math.random() * 50);
+    const forca = 7 + Math.random() * 3.5; // tamanho da explosão
+    for (let k = 0; k < n; k++) {
+      const ang = Math.random() * Math.PI * 2;
+      let vel;
+      if (tipo === "anel") vel = forca;                                   // círculo perfeito
+      else if (tipo === "palmeira") vel = forca * (0.5 + Math.random() * 0.7) * (k % 8 === 0 ? 1.4 : 0.6);
+      else vel = forca * Math.cbrt(Math.random());                        // esfera cheia
+      const salgueiro = tipo === "salgueiro";
+      faiscas.push({
+        x: f.x, y: f.y, px: f.x, py: f.y,
+        vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel,
+        vida: 1,
+        queda: salgueiro ? 0.0055 : 0.01 + Math.random() * 0.006,   // salgueiro dura mais
+        peso: salgueiro ? 0.09 : 0.05,                               // e cai mais (efeito de chorão)
+        cor: salgueiro ? "#ffd54a" : tipo === "duas-cores" && k % 2 ? cor2 : f.cor,
+        brilha: Math.random() < 0.35,                                // algumas cintilam no fim
+      });
+    }
+    clarões.push({ x: f.x, y: f.y, cor: f.cor, vida: 1 });
+  }
+
+  function desenharFogos(t) {
+    if (t > proximoFoguete) {
+      lancar();
+      if (Math.random() < 0.35) lancar();           // às vezes sobem dois juntos
+      proximoFoguete = t + 700 + Math.random() * 1300;
+    }
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+
+    // clarão no céu na hora da explosão
+    for (let i = clarões.length - 1; i >= 0; i--) {
+      const c = clarões[i];
+      const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 220);
+      g.addColorStop(0, c.cor); g.addColorStop(1, "transparent");
+      ctx.globalAlpha = c.vida * 0.4; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 220, 0, Math.PI * 2); ctx.fill();
+      c.vida -= 0.15;
+      if (c.vida <= 0) clarões.splice(i, 1);
+    }
+
+    // foguetes subindo, com rastro
+    for (let i = foguetes.length - 1; i >= 0; i--) {
+      const f = foguetes[i];
+      f.rastro.push([f.x, f.y]);
+      if (f.rastro.length > 7) f.rastro.shift();
+      f.x += f.vx; f.y += f.vy; f.vy += 0.16;
+      ctx.strokeStyle = f.cor; ctx.lineWidth = 2.5;
+      for (let k = 1; k < f.rastro.length; k++) {
+        ctx.globalAlpha = k / f.rastro.length * 0.8;
+        ctx.beginPath(); ctx.moveTo(...f.rastro[k - 1]); ctx.lineTo(...f.rastro[k]); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(f.x, f.y, 2.2, 0, Math.PI * 2); ctx.fill();
+      if (f.y <= f.alvo || f.vy > -2) { explodir(f); foguetes.splice(i, 1); }
+    }
+
+    // faíscas: cada uma desenha um risquinho de onde estava até onde está (fica com cara de rastro)
+    for (let i = faiscas.length - 1; i >= 0; i--) {
+      const p = faiscas[i];
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.96; p.vy = p.vy * 0.96 + p.peso;
+      p.vida -= p.queda;
+      if (p.vida <= 0) { faiscas.splice(i, 1); continue; }
+      let a = p.vida;
+      if (p.brilha && p.vida < 0.45) a *= Math.random() < 0.5 ? 1 : 0.15; // cintila
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = p.cor;
+      ctx.lineWidth = 3 * Math.max(0.4, p.vida);
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  function desenharNeve(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (ANONOVO) desenharFogos(t);
+    // easter egg: nevasca. "forca" sobe e desce suave (0 a 1) pra o vento não começar/parar do nada
+    const resta = nevascaAte - Date.now();
+    const forte = resta > 0;
+    const forca = forte ? Math.min(1, resta / 1500, (DURACAO_NEVASCA - resta) / 800) : 0;
+    const vento = forca * (5 + 3 * Math.sin(t / 350)) * VEL; // rajadas
+    // na nevasca entram muitos flocos extras (também pela esquerda, de onde vem o vento)
+    if (forte && flocos.length < 700) {
+      for (let k = 0; k < 16; k++) {
+        const f = novoFloco(true);
+        if (Math.random() < 0.4) { f.x = -10; f.y = Math.random() * innerHeight; }
+        flocos.push(f);
+      }
+    }
+    ctx.fillStyle = "#fff";
+    for (let c = 0; c < 3; c++) {
+      ctx.globalAlpha = CAMADAS[c];
+      ctx.beginPath();
+      for (const f of flocos) {
+        if (f.c !== c) continue;
+        f.y += f.vy * (1 + forca * 2.2);
+        f.x += Math.sin(t / 1200 + f.fase) * 0.35 * VEL + vento * (0.6 + f.c * 0.3);
+        // o mouse empurra os flocos pro lado
+        const dx = f.x - mouse.x, dy = f.y - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < 6400) f.x += (dx > 0 ? 1 : -1) * 1.2 * VEL;
+        if (f.x > innerWidth + 10) f.x = -10;
+        if (f.x < -10) f.x = innerWidth + 10;
+        ctx.moveTo(f.x + f.r, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // flocos que encostaram no montinho do chão viram neve acumulada e voltam pro topo
+    // (os flocos de trás passam direto, pra dar profundidade; os extras da nevasca somem)
+    const base = qtdFlocos();
+    for (let i = flocos.length - 1; i >= 0; i--) {
+      const f = flocos[i];
+      const col = Math.max(0, Math.min(chao.length - 1, Math.round(f.x / COL)));
+      const noChao = f.c > 0 && f.y >= innerHeight - chao[col];
+      if (noChao || f.y > innerHeight + 10) {
+        if (noChao) acumular(f.x, f.r);
+        if (!forte && flocos.length > base) flocos.splice(i, 1);
+        else flocos[i] = novoFloco(true);
+      }
+    }
+    desenharChao();
+  }
+  const qtdFlocos = () => Math.min(140, Math.floor((innerWidth * innerHeight) / 9000));
+
+  // ===== neve acumulando no fim da tela =====
+  // "chao" guarda a altura do montinho de neve a cada 6px; cresce quando um floco cai nele.
+  const COL = 6, MAX_CHAO = 46;
+  let chao = [];
+  const iniciarChao = () => {
+    chao = Array.from({ length: Math.ceil(innerWidth / COL) + 2 }, (_, i) => 4 + Math.sin(i / 7) * 2);
+  };
+  function acumular(x, r) {
+    const i = Math.round(x / COL);
+    for (let k = -3; k <= 3; k++) {
+      const j = i + k;
+      if (j < 0 || j >= chao.length) continue;
+      const add = r * 0.9 * (1 - Math.abs(k) / 4);
+      chao[j] = Math.min(MAX_CHAO + Math.sin(j / 5) * 4, chao[j] + add);
+    }
+  }
+  function desenharChao() {
+    const h = innerHeight;
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = "#f4f0ff";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h - chao[0]);
+    for (let i = 1; i < chao.length - 1; i++) {
+      const x = i * COL, xm = x + COL / 2;
+      ctx.quadraticCurveTo(x, h - chao[i], xm, h - (chao[i] + chao[i + 1]) / 2);
+    }
+    ctx.lineTo(innerWidth, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  const DURACAO_NEVASCA = 7000;
+  window.nevasca = () => {
+    nevascaAte = Date.now() + DURACAO_NEVASCA;
+    document.dispatchEvent(new Event("nevasca")); // a Home usa isso pra revelar a contagem do Natal
+  };
+
   function redimensionar() {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
+    if (NEVE) { flocos = Array.from({ length: qtdFlocos() }, () => novoFloco(false)); iniciarChao(); return; }
     const qtd = Math.min(80, Math.floor((innerWidth * innerHeight) / 16000));
     pontos = Array.from({ length: qtd }, () => ({
       x: Math.random() * innerWidth,
@@ -181,17 +499,18 @@ function montarFundo() {
     requestAnimationFrame(loop);
     if (t - ultimo < INTERVALO) return;
     ultimo = t;
-    desenhar();
+    NEVE ? desenharNeve(t) : desenhar();
   }
   function iniciar() { if (!rodando) { rodando = true; requestAnimationFrame(loop); } }
   function parar() { rodando = false; }
   document.addEventListener("visibilitychange", () => (document.hidden ? parar() : iniciar()));
 
-  addEventListener("resize", () => { redimensionar(); desenhar(); });
+  const quadro = () => (NEVE ? desenharNeve(performance.now()) : desenhar());
+  addEventListener("resize", () => { redimensionar(); quadro(); });
   addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
   addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
   redimensionar();
-  desenhar();
+  quadro();
   if (!document.hidden) iniciar();
 }
 
@@ -205,7 +524,14 @@ function animarEntrada() {
   els.forEach((el) => { el.classList.add("aparecer"); obs.observe(el); });
 }
 
+// liga o tema da época (tem que vir antes de montar a barra e o fundo)
+if (temaNatal()) document.body.classList.add("natal");
+if (temaAnoNovo()) document.body.classList.add("anonovo");
+
 montarNav();
 montarRodape();
 montarFundo();
 animarEntrada();
+aplicarLogos();
+if (temaNatal()) montarVaral();
+if (ehAdmin()) montarBotaoTema();
