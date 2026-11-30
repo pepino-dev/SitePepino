@@ -102,28 +102,76 @@ function montarVaral() {
 }
 
 // botão de teste (canto de baixo à direita) — vai sair quando o tema ligar sozinho por data
-function montarBotaoTema() {
-  // painel com um botão pra cada tema (vale só no seu navegador)
-  const opcoes = [
-    ["auto", "🗓 Automático"],
-    ["natal", "🎄 Natal"],
-    ["anonovo", "🎆 Ano Novo"],
-    ["nenhum", "⚪ Sem tema"],
-  ];
-  const f = temaForcado();
-  const painel = document.createElement("div");
-  painel.className = "painel-tema";
-  painel.innerHTML = `<span class="painel-titulo">Teste de tema</span>` +
-    opcoes.map(([v, nome]) =>
-      `<button type="button" data-tema="${v}" class="${v === f ? "ativo" : ""}"${v === f ? ' aria-pressed="true"' : ""}>${nome}</button>`
-    ).join("");
-  painel.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-tema]");
-    if (!b || b.dataset.tema === f) return;
-    try { localStorage.setItem("pepino-tema", b.dataset.tema); } catch (err) {}
-    location.reload();
+// ---------- PAINEL DE DEBUG (só pra admin logado) ----------
+// Pra adicionar uma aba nova: coloque um item em ABAS_DEBUG com { id, nome, montar }.
+// "montar" recebe a div da aba e preenche o conteúdo dela.
+const ABAS_DEBUG = [
+  {
+    id: "temas",
+    nome: "🎨 Temas",
+    montar(div) {
+      const opcoes = [
+        ["auto", "🗓 Automático"],
+        ["natal", "🎄 Natal"],
+        ["anonovo", "🎆 Ano Novo"],
+        ["nenhum", "⚪ Sem tema"],
+      ];
+      const nomes = { natal: "🎄 Natal", anonovo: "🎆 Natal + Ano Novo", nenhum: "⚪ Sem tema" };
+      const f = temaForcado();
+      div.innerHTML = `
+        <div class="dbg-linha"><span>Pela data de hoje</span><b>${nomes[temaPelaData()]}</b></div>
+        <div class="dbg-linha"><span>Aparecendo agora</span><b>${nomes[temaAtual()]}</b></div>
+        <div class="dbg-botoes">${opcoes.map(([v, nome]) =>
+          `<button type="button" data-tema="${v}" class="${v === f ? "ativo" : ""}"${v === f ? ' aria-pressed="true"' : ""}>${nome}</button>`).join("")}
+        </div>
+        <p class="dbg-nota">Forçar um tema vale só no seu navegador. Pros outros é sempre automático.</p>`;
+      div.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-tema]");
+        if (!b || b.dataset.tema === f) return;
+        try { localStorage.setItem("pepino-tema", b.dataset.tema); } catch (err) {}
+        location.reload();
+      });
+    },
+  },
+];
+
+function montarDebug() {
+  let fechado = false, abaAtiva = ABAS_DEBUG[0].id;
+  try {
+    fechado = localStorage.getItem("pepino-debug-fechado") === "1";
+    abaAtiva = localStorage.getItem("pepino-debug-aba") || abaAtiva;
+  } catch (e) {}
+  if (!ABAS_DEBUG.some((a) => a.id === abaAtiva)) abaAtiva = ABAS_DEBUG[0].id;
+
+  const card = document.createElement("aside");
+  card.className = "debug" + (fechado ? " fechado" : "");
+  card.setAttribute("aria-label", "Painel de debug");
+  card.innerHTML = `
+    <header class="dbg-topo">
+      <span>🛠 Debug <small>@${usuarioLogado()}</small></span>
+      <button type="button" class="dbg-min" aria-label="Minimizar ou abrir o painel">${fechado ? "▴" : "▾"}</button>
+    </header>
+    <div class="dbg-corpo">
+      <nav class="dbg-abas" role="tablist">${ABAS_DEBUG.map((a) =>
+        `<button type="button" role="tab" data-aba="${a.id}" aria-selected="${a.id === abaAtiva}">${a.nome}</button>`).join("")}
+      </nav>
+      ${ABAS_DEBUG.map((a) => `<div class="dbg-aba" role="tabpanel" data-aba="${a.id}"${a.id === abaAtiva ? "" : " hidden"}></div>`).join("")}
+    </div>`;
+  document.body.append(card);
+  ABAS_DEBUG.forEach((a) => a.montar(card.querySelector(`.dbg-aba[data-aba="${a.id}"]`)));
+
+  card.querySelector(".dbg-min").addEventListener("click", (e) => {
+    const f = card.classList.toggle("fechado");
+    e.currentTarget.textContent = f ? "▴" : "▾";
+    try { localStorage.setItem("pepino-debug-fechado", f ? "1" : "0"); } catch (err) {}
   });
-  document.body.append(painel);
+  card.querySelector(".dbg-abas").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-aba]");
+    if (!b) return;
+    card.querySelectorAll(".dbg-abas button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    card.querySelectorAll(".dbg-aba").forEach((d) => (d.hidden = d.dataset.aba !== b.dataset.aba));
+    try { localStorage.setItem("pepino-debug-aba", b.dataset.aba); } catch (err) {}
+  });
 }
 
 // ---------- Área de membros (login "de mentirinha") ----------
@@ -534,4 +582,4 @@ montarFundo();
 animarEntrada();
 aplicarLogos();
 if (temaNatal()) montarVaral();
-if (ehAdmin()) montarBotaoTema();
+if (ehAdmin()) montarDebug();

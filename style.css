@@ -385,24 +385,47 @@ a.item:hover, a.item:focus-visible {
 
 /* ================= TEMA DE NATAL ================= */
 /* botão de teste (canto de baixo à direita) */
-.painel-tema {
-  position: fixed; right: 16px; bottom: 16px; z-index: 60;
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
-  max-width: calc(100vw - 32px);
-  padding: 6px 8px; border-radius: 14px;
-  background: rgba(10, 0, 20, 0.92); border: 1px solid var(--borda);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+/* ================= PAINEL DE DEBUG (admin) ================= */
+.debug {
+  position: fixed; right: 16px; bottom: 16px; z-index: 70;
+  width: 280px; max-width: calc(100vw - 32px);
+  border-radius: 14px; overflow: hidden;
+  background: rgba(8, 2, 14, 0.97); border: 1px solid var(--roxo-claro);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(160, 32, 240, 0.3);
+  font-size: 0.8rem;
 }
-.painel-titulo { font-family: var(--fonte-titulo); font-size: 0.55rem; letter-spacing: 1px; color: var(--texto-fraco); text-transform: uppercase; padding: 0 4px; }
-.painel-tema button {
-  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+.dbg-topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px 8px 14px;
+  background: linear-gradient(90deg, var(--roxo-escuro), rgba(160, 32, 240, 0.35));
+  font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; color: #fff;
+}
+.dbg-topo small { text-transform: none; letter-spacing: 0; color: var(--roxo-claro); margin-left: 4px; }
+.dbg-min { width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.25); color: #fff; cursor: pointer; }
+.dbg-min:hover { background: rgba(0, 0, 0, 0.5); }
+.debug.fechado .dbg-corpo { display: none; }
+.debug.fechado { width: auto; }
+.dbg-abas { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+.dbg-abas button {
+  padding: 6px 10px; border: none; border-radius: 8px 8px 0 0; cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--texto-fraco); font-family: var(--fonte-titulo); font-size: 0.6rem; letter-spacing: 1px;
+}
+.dbg-abas button[aria-selected="true"] { background: rgba(160, 32, 240, 0.25); color: #fff; box-shadow: inset 0 -2px 0 var(--roxo-claro); }
+.dbg-aba { padding: 12px 14px 14px; }
+.dbg-aba[hidden] { display: none; }
+.dbg-linha { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: var(--texto-fraco); font-size: 0.75rem; }
+.dbg-linha b { color: #fff; font-weight: 600; text-align: right; }
+.dbg-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.dbg-botoes button {
+  padding: 7px 8px; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--borda); background: transparent; color: var(--texto);
-  font-family: var(--fonte-titulo); font-size: 0.6rem; letter-spacing: 0.5px; white-space: nowrap;
+  font-family: var(--fonte-titulo); font-size: 0.6rem; letter-spacing: 0.5px;
   transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.painel-tema button:hover { border-color: var(--roxo-claro); background: rgba(160, 32, 240, 0.2); }
-.painel-tema button.ativo { background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo)); border-color: var(--roxo-claro); color: #fff; box-shadow: var(--brilho); }
-@media (max-width: 600px) { .painel-titulo { display: none; } .painel-tema { bottom: 70px; } }
+.dbg-botoes button:hover { border-color: var(--roxo-claro); background: rgba(160, 32, 240, 0.2); }
+.dbg-botoes button.ativo { background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo)); border-color: var(--roxo-claro); color: #fff; box-shadow: var(--brilho); }
+.dbg-nota { margin-top: 10px; font-size: 0.68rem; color: var(--texto-fraco); line-height: 1.4; }
+@media (max-width: 600px) { .debug { bottom: 70px; } }
 
 /* varal de luzes (montado pelo script.js): fica atrás do conteúdo, embaixo da barra de cima */
 .varal {

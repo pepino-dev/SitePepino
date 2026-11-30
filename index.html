@@ -369,7 +369,8 @@
     }
 
     // ===== tema de Natal na página inicial =====
-    if (document.body.classList.contains("natal")) {
+    // (no Ano Novo — 1º a 6 de janeiro — não tem música nem contagem do Natal)
+    if (document.body.classList.contains("natal") && !document.body.classList.contains("anonovo")) {
       // a contagem do Natal só aparece depois da nevasca (clique no pinguim)
       document.addEventListener("nevasca", () => {
         const card = document.getElementById("evento-natal");
