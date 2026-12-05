@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261205">
   <style>
     /* ===== estilos só da página inicial ===== */
     .hero {
@@ -360,7 +360,7 @@
     <audio id="musica-natal" src="audio/natal.mp3" loop preload="none"></audio>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=20261205"></script>
   <script>
     // logo inclina seguindo o mouse (efeito 3D)
     const logo = document.getElementById("logo");
@@ -385,11 +385,13 @@
     setInterval(atualizarEvento, 60000);
     atualizarEvento();
 
-    // taxa do PepinoCraft v3 no card
-    document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
-    document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
-    document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
-    setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
+    // taxa do PepinoCraft v3 no card (protegido: se der erro aqui, o resto da página continua funcionando)
+    try {
+      document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
+      document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
+      document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
+      setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
+    } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
 
     // ===== tema de Ano Novo: o ano novo (em dezembro, no teste, mostra o ano que vem) =====
     if (document.body.classList.contains("anonovo")) {
