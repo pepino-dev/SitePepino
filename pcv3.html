@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepinoCraft v3 · Pepino</title>
   <link rel="icon" href="images/favicon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .topo-v3 { text-align: center; margin-bottom: 8px; }
-    .selo {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
-      border: 1px solid var(--borda); color: var(--texto-fraco);
-      font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+    /* ===== cara de Minecraft ===== */
+    :root { --pixel: "Press Start 2P", monospace; }
+    .ico-mine { width: 24px; height: 24px; image-rendering: pixelated; flex-shrink: 0; }
+    .logo-mc { display: block; width: min(260px, 70%); margin: 0 auto -6px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5)); }
+    .logo-mc + .titulo { margin-top: 10px; }
+    /* faixa de grama pixelada em cima de um card (igual o topo de um bloco de grama) */
+    .grama-topo { position: relative; overflow: hidden; padding-top: 44px; }
+    .grama-topo::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 21px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 7' shape-rendering='crispEdges'%3E%3Crect width='16' height='4' fill='%235ea83a'/%3E%3Crect x='0' y='0' width='3' height='1' fill='%237ccf4c'/%3E%3Crect x='7' y='1' width='4' height='1' fill='%237ccf4c'/%3E%3Crect x='12' y='0' width='2' height='1' fill='%23497f2c'/%3E%3Crect x='0' y='4' width='2' height='2' fill='%235ea83a'/%3E%3Crect x='4' y='4' width='1' height='3' fill='%235ea83a'/%3E%3Crect x='6' y='4' width='3' height='1' fill='%235ea83a'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%235ea83a'/%3E%3Crect x='14' y='4' width='1' height='1' fill='%235ea83a'/%3E%3C/svg%3E") 0 0 / 48px 21px repeat-x;
+      image-rendering: pixelated;
     }
-    .selo::before { content: "🔒"; font-size: 0.75rem; }
-    .topo-v3 p { color: var(--texto-fraco); margin-top: 12px; }
+    /* botões com borda "em relevo" pixelada, estilo botão do Minecraft */
+    .botao-mc { border-radius: 3px; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.22); }
+    .botao-mc:hover { box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.22), var(--brilho); }
 
     .secao {
       display: flex; align-items: center; gap: 14px; margin: 44px 0 18px;
@@ -32,18 +39,77 @@
     }
     .contagem small { display: block; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--roxo-claro); }
     .contagem .dias {
-      display: block; margin: 6px 0 2px;
-      font-family: var(--fonte-titulo); font-weight: 900; font-size: clamp(3rem, 10vw, 5rem); line-height: 1;
-      color: #fff; text-shadow: 0 0 14px var(--roxo), 0 0 34px var(--roxo);
+      display: block; margin: 12px 0 8px;
+      font-family: var(--pixel); font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1;
+      color: #fff; text-shadow: 4px 4px 0 #3b1a5c, 0 0 24px var(--roxo);
     }
     .contagem .data { color: var(--texto); }
 
     .regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
     .regra { margin: 0; text-align: center; }
-    .regra .ico { font-size: 1.8rem; }
+    .regra .ico { width: 40px; height: 40px; margin: 0 auto; image-rendering: pixelated; object-fit: contain; }
     .regra small { display: block; margin-top: 6px; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
     .regra b { display: block; margin-top: 4px; font-family: var(--fonte-titulo); font-size: 1.05rem; color: #fff; }
     .regra span { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--texto-fraco); }
+
+    .contagem .periodo { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 12px auto 0; padding: 5px 14px; border-radius: 3px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda); font-size: 0.85rem; color: var(--texto); }
+    .contagem .periodo .ico-mine { width: 18px; height: 18px; }
+    .nota-votacao { margin: -6px 0 16px; color: var(--texto-fraco); font-size: 0.85rem; }
+
+    /* ===== entrar no servidor ===== */
+    .entrar { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .entrar .cartao { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .rotulo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--roxo-claro); }
+    .opcional { padding: 2px 8px; border-radius: 999px; border: 1px solid #8dff6a; color: #8dff6a; font-size: 0.55rem; letter-spacing: 1px; }
+    .ip-linha { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+    /* caixa do IP parecida com a caixa de texto do Minecraft (fundo preto, borda cinza) */
+    .ip {
+      flex: 1; min-width: 200px; display: flex; align-items: center;
+      padding: 12px 14px; border-radius: 2px;
+      background: #000; border: 2px solid #a0a0a0;
+      font-family: var(--pixel); font-size: 0.7rem; line-height: 1.6; color: #8a8a8a;
+    }
+    .ip.liberado { border-color: #80ff20; color: #fff; font-size: 0.85rem; box-shadow: 0 0 12px rgba(128, 255, 32, 0.25); }
+    .copiar { justify-content: center; padding: 10px 16px; font-size: 0.7rem; }
+    .copiar:disabled, .baixar.indisponivel { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(0.6); }
+    .dica-ip { font-size: 0.8rem; color: var(--texto-fraco); }
+    .bloco-mods p { margin: 0; color: var(--texto); font-size: 0.9rem; line-height: 1.5; }
+    .baixar { justify-content: center; margin-top: auto; font-size: 0.72rem; }
+    @media (max-width: 700px) { .entrar { grid-template-columns: 1fr; } }
+
+    /* ===== taxa do servidor ===== */
+    .taxa-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .taxa-num { color: var(--texto); }
+    .taxa-num b { font-family: var(--pixel); font-size: 1.2rem; color: #fff; }
+    /* número e barra no estilo da barra de XP do Minecraft */
+    .taxa-pct { font-family: var(--pixel); font-size: 1.1rem; color: #80ff20; text-shadow: 2px 2px 0 #1f3d00; }
+    .taxa-trilho {
+      position: relative; height: 16px; border-radius: 2px; overflow: hidden;
+      background: #1b1b1b; border: 2px solid #000;
+      box-shadow: inset 0 0 0 1px #3a3a3a;
+    }
+    /* marquinhas da barra de XP */
+    .taxa-trilho::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 18 - 2px), rgba(0, 0, 0, 0.55) calc(100% / 18 - 2px) calc(100% / 18));
+    }
+    .taxa-barra {
+      height: 100%; width: 0;
+      background: linear-gradient(#b6ff5c, #80ff20 40%, #3f9e0f);
+      box-shadow: 0 0 12px rgba(128, 255, 32, 0.5);
+      transition: width 1.2s cubic-bezier(.2, .9, .3, 1);
+      position: relative; overflow: hidden;
+    }
+    /* brilho passando pela barra */
+    .taxa-barra::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: translateX(-100%); animation: passar-brilho 2.8s ease-in-out infinite;
+    }
+    @keyframes passar-brilho { 60%, 100% { transform: translateX(100%); } }
+    .taxa.completa .taxa-pct::after { content: " ✔"; }
+    .taxa-texto { margin: 14px 0 0; color: var(--texto-fraco); }
+    .taxa-texto a { color: var(--roxo-claro); font-weight: 600; }
 
     /* ===== resultados (barras horizontais, uma pergunta por card) ===== */
     .destaque { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -70,7 +136,10 @@
     }
     /* a opção vencedora fica acesa */
     .opcao.venceu .nome { color: #fff; font-weight: 600; }
-    .opcao.venceu .nome::after { content: " 🏆"; }
+    .opcao.venceu .nome::after {
+      content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px;
+      background: url("images/mine/esmeralda.svg") center / contain no-repeat; image-rendering: pixelated;
+    }
     .opcao.venceu .barra { background: linear-gradient(90deg, var(--roxo), var(--roxo-claro)); box-shadow: 0 0 12px rgba(199, 125, 255, 0.6); }
     .opcao.zero .nome, .opcao.zero .valor { opacity: 0.55; }
     .opcao:hover .trilho { outline: 1px solid var(--roxo-claro); outline-offset: 2px; }
@@ -82,30 +151,65 @@
 </head>
 <body>
   <main class="container">
+    <img class="logo-mc" src="images/mine/minecraft-logo.svg" alt="Minecraft">
     <h1 class="titulo">PepinoCraft v3</h1>
 
-    <div class="topo-v3">
-      <span class="selo">Votação encerrada</span>
-      <p>A votação acabou em 28/11/2026. Foram 6 respostas, e o servidor vai ser assim:</p>
-    </div>
-
-    <!-- ===== COMO VAI SER O SERVIDOR (definido pela votação) ===== -->
-    <h2 class="secao">⛏️ Como vai ser o servidor</h2>
-    <div class="cartao contagem">
+    <!-- ===== CONTAGEM PRA ABRIR ===== -->
+    <div class="cartao contagem grama-topo">
       <small id="contagem-rotulo">O servidor abre em</small>
       <span class="dias" id="contagem-dias">--</span>
       <span class="data" id="contagem-data">dias · 19/12/2026</span>
+      <span class="periodo"><img class="ico-mine" src="images/mine/relogio.svg" alt="">19/12/2026 a 19/01/2027</span>
     </div>
+
+    <!-- ===== ENTRAR NO SERVIDOR =====
+         Quando o servidor abrir, preencha o IP e o link do instalador lá embaixo, em SERVIDOR_PCV3.
+         Os dois se liberam sozinhos. -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/creeper.png" alt="">Entrar no servidor</h2>
+    <div class="entrar">
+      <div class="cartao bloco-ip">
+        <small class="rotulo"><img class="ico-mine" src="images/mine/mapa.svg" alt="">IP do servidor</small>
+        <div class="ip-linha">
+          <code class="ip" id="ip">Libera em 19/12</code>
+          <button type="button" class="botao botao-mc copiar" id="copiar-ip" disabled>Copiar</button>
+        </div>
+        <span class="dica-ip" id="dica-ip">Versão: Vanilla 26.3+</span>
+      </div>
+      <div class="cartao bloco-mods">
+        <small class="rotulo"><img class="ico-mine" src="images/mine/bau.svg" alt="">Mods de otimização <span class="opcional">Opcional</span></small>
+        <p>Um instalador de mods que deixa o Minecraft mais leve, com mais FPS e com aumento da distância de visão. Não é obrigatório pra jogar, mas é <b>recomendado</b>.</p>
+        <a class="botao botao-mc baixar indisponivel" id="baixar-mods" aria-disabled="true">Libera em 19/12</a>
+      </div>
+    </div>
+
+    <!-- ===== TAXA DO SERVIDOR =====
+         Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
+    <div class="cartao taxa" id="taxa">
+      <div class="taxa-topo">
+        <span class="taxa-num"><b id="taxa-pagaram">-</b> de <span id="taxa-total">-</span> pagaram</span>
+        <span class="taxa-pct" id="taxa-pct">--%</span>
+      </div>
+      <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
+        <div class="taxa-barra"></div>
+      </div>
+      <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
+        <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
+    </div>
+
+    <!-- ===== COMO VAI SER O SERVIDOR (definido pela votação) ===== -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/grama.png" alt="">Como vai ser o servidor</h2>
     <div class="regras">
-      <div class="cartao regra"><div class="ico">📅</div><small>Início</small><b>19/12/2026</b><span>Data mais votada (4 de 6)</span></div>
-      <div class="cartao regra"><div class="ico">🧱</div><small>Versão</small><b>Vanilla 26.3+</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
-      <div class="cartao regra"><div class="ico">🌍</div><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
-      <div class="cartao regra"><div class="ico">⏳</div><small>Período</small><b>dez/26 a jan/27</b><span>Todo mundo topou (6 de 6)</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/relogio.svg" alt=""><small>Início</small><b>19/12/2026</b><span>Data mais votada (4 de 6)</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/cama.svg" alt=""><small>Fim</small><b>19/01/2027</b><span>Um mês de servidor</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.3+</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/mapa.svg" alt=""><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
     </div>
 
     <!-- ===== RESULTADO DA VOTAÇÃO =====
          Cada pergunta é um card. Em cada opção: data-votos = quantos votaram nela. -->
-    <h2 class="secao">🗳 Resultado da votação</h2>
+    <h2 class="secao"><img class="ico-mine" src="images/mine/livro.svg" alt="">Resultado da votação</h2>
+    <p class="nota-votacao">Votação encerrada em 28/11/2026 · 6 respostas</p>
 
     <div class="cartao destaque">
       <span class="grande">100%</span>
@@ -167,8 +271,52 @@
       });
     });
 
+    // ===== DADOS DO SERVIDOR: preencha quando abrir (entre as aspas) =====
+    const SERVIDOR_PCV3 = {
+      ip: "",          // ex: "pepinocraft.exemplo.com"
+      instalador: "",  // link de download do instalador de mods
+    };
+
+    (() => {
+      const ip = document.getElementById("ip");
+      const copiar = document.getElementById("copiar-ip");
+      if (SERVIDOR_PCV3.ip) {
+        ip.textContent = SERVIDOR_PCV3.ip;
+        ip.classList.add("liberado");
+        copiar.disabled = false;
+        copiar.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(SERVIDOR_PCV3.ip); copiar.textContent = "Copiado!"; }
+          catch (e) { copiar.textContent = "Selecione e copie"; }
+          setTimeout(() => (copiar.textContent = "Copiar"), 2000);
+        });
+      }
+      const baixar = document.getElementById("baixar-mods");
+      if (SERVIDOR_PCV3.instalador) {
+        baixar.href = SERVIDOR_PCV3.instalador;
+        baixar.target = "_blank";
+        baixar.rel = "noopener";
+        baixar.classList.remove("indisponivel");
+        baixar.removeAttribute("aria-disabled");
+        baixar.textContent = "Baixar instalador de mods";
+      }
+    })();
+
+    // barra da taxa: lê os números do card e calcula a porcentagem
+    (() => {
+      const card = document.getElementById("taxa");
+      const pct = porcentagemTaxa();
+      document.getElementById("taxa-pagaram").textContent = TAXA_PCV3.pagaram;
+      document.getElementById("taxa-total").textContent = TAXA_PCV3.total;
+      document.getElementById("taxa-pct").textContent = pct + "%";
+      const trilho = document.getElementById("taxa-barra");
+      trilho.setAttribute("aria-valuenow", pct);
+      if (pct >= 100) card.classList.add("completa");
+      setTimeout(() => (trilho.firstElementChild.style.width = pct + "%"), 200);
+    })();
+
     // contagem de dias até o servidor abrir (19/12/2026, horário de Brasília)
     const INICIO = new Date("2026-12-19T00:00:00-03:00");
+    const FIM = new Date("2027-01-20T00:00:00-03:00"); // dia seguinte ao último dia
     function atualizarContagem() {
       const dias = Math.ceil((INICIO - Date.now()) / 86400000);
       const rot = document.getElementById("contagem-rotulo");
@@ -176,7 +324,8 @@
       const data = document.getElementById("contagem-data");
       if (dias > 1) { num.textContent = dias; data.textContent = "dias · 19/12/2026"; }
       else if (dias === 1) { num.textContent = "1"; data.textContent = "dia · amanhã!"; }
-      else { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! (19/12/2026)"; }
+      else if (Date.now() < FIM.getTime()) { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! Vai até 19/01/2027"; }
+      else { rot.textContent = "Status"; num.textContent = "FIM"; data.textContent = "O PepinoCraft v3 acabou em 19/01/2027"; }
     }
     atualizarContagem();
     setInterval(atualizarContagem, 60000);

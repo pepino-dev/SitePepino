@@ -19,6 +19,12 @@ const MENU = [
 
 const GITHUB = "https://github.com/pepino-dev";
 
+// ---------- TAXA DO PEPINOCRAFT V3 ----------
+// Quando alguém pagar, aumente "pagaram". Aparece na página do PCV3 e no card da página inicial.
+const TAXA_PCV3 = { pagaram: 2, total: 6 };
+const porcentagemTaxa = () =>
+  TAXA_PCV3.total ? Math.min(100, Math.round((TAXA_PCV3.pagaram / TAXA_PCV3.total) * 100)) : 0;
+
 // ---------- TEMAS DE FIM DE ANO ----------
 // Automático, todo ano:
 //   1º/dez até 6/jan  -> tema de Natal (neve, luzes, gorros, música)

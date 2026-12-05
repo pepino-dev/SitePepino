@@ -153,6 +153,24 @@
       text-shadow: 0 0 10px var(--roxo); font-variant-numeric: tabular-nums;
     }
     .mini-contador span { font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
+    /* "O servidor abre em [14 dias]" na mesma linha */
+    .abre-em { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .abre-em > small { font-size: 0.85rem; line-height: 1; }
+    /* mesma altura e mesmo jeito do selo de cima, pra ficar tudo alinhado */
+    .contador-retangulo {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 12px; border-radius: 999px;
+      background: rgba(160, 32, 240, 0.15); border: 1px solid var(--borda);
+    }
+    .contador-retangulo b { font-family: var(--fonte-titulo); font-size: 0.85rem; line-height: 1; color: #fff; text-shadow: 0 0 10px var(--roxo); font-variant-numeric: tabular-nums; }
+    .contador-retangulo span { font-family: var(--fonte-titulo); font-size: 0.65rem; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
+    .mini-taxa { width: 100%; max-width: 300px; margin-top: 4px; }
+    .mini-taxa-topo { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--texto); margin-bottom: 5px; }
+    .mini-taxa-topo > b { font-family: var(--fonte-titulo); color: #8dff6a; text-shadow: 0 0 8px rgba(141, 255, 106, 0.5); }
+    .mini-taxa-trilho { height: 10px; border-radius: 999px; background: rgba(199, 125, 255, 0.12); border: 1px solid var(--borda); overflow: hidden; }
+    .mini-taxa-barra { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #2e9e3e, #8dff6a); box-shadow: 0 0 10px rgba(141, 255, 106, 0.5); transition: width 1.2s cubic-bezier(.2, .9, .3, 1); }
+    .mini-taxa small { display: block; margin-top: 5px; font-size: 0.72rem; }
+    .mini-taxa a { color: var(--roxo-claro); font-weight: 600; }
     .evento .acoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
     .evento .acoes .botao { padding: 8px 16px; font-size: 0.75rem; }
     .botao.vazado { background: transparent; }
@@ -300,13 +318,19 @@
         <article class="evento" id="evento-pcv3">
           <a class="capa" href="pcv3.html"><img src="images/pepinocraftv3.png" alt="PepinoCraft v3"></a>
           <div class="info">
-            <span class="selo" id="pcv3-status">Começa dia 19/12</span>
             <h3><a href="pcv3.html">PepinoCraft v3</a></h3>
-            <small id="pcv3-sub">O servidor abre em</small>
-            <div class="mini-contador" id="pcv3-timer">
-              <div><b id="t-d">--</b><span id="t-d-rot">dias</span></div>
+            <span class="selo" id="pcv3-status">Começa dia 19/12</span>
+            <div class="abre-em">
+              <small id="pcv3-sub">O servidor abre em</small>
+              <div class="contador-retangulo" id="pcv3-timer"><b id="t-d">--</b><span id="t-d-rot">dias</span></div>
             </div>
-            <small>Vanilla 26.3+ · estilo livre · dez/26 a jan/27</small>
+            <small>Vanilla 26.3+ · estilo livre · 19/12/2026 a 19/01/2027</small>
+            <!-- taxa do servidor (números no script.js, em TAXA_PCV3) -->
+            <div class="mini-taxa">
+              <div class="mini-taxa-topo"><span>💰 Taxa: <b id="h-taxa-pagaram">-</b> de <span id="h-taxa-total">-</span> pagaram</span><b id="h-taxa-pct">--%</b></div>
+              <div class="mini-taxa-trilho"><div class="mini-taxa-barra" id="h-taxa-barra"></div></div>
+              <small>Pra pagar, fale com <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a></small>
+            </div>
             <div class="acoes">
               <a class="botao" href="pcv3.html">📊 Ver resultado da votação</a>
             </div>
@@ -360,6 +384,12 @@
     }
     setInterval(atualizarEvento, 60000);
     atualizarEvento();
+
+    // taxa do PepinoCraft v3 no card
+    document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
+    document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
+    document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
+    setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
 
     // ===== tema de Ano Novo: o ano novo (em dezembro, no teste, mostra o ano que vem) =====
     if (document.body.classList.contains("anonovo")) {
