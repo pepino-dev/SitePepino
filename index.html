@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="Site oficial do grupo Pepino: membros, projetos, RPG e a Lore do grupo.">
+  <meta name="theme-color" content="#a020f0">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pepino">
+  <meta property="og:description" content="Site oficial do grupo Pepino: membros, projetos, RPG e a Lore do grupo.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/favicon.png">
+  <meta name="twitter:card" content="summary">
+  <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,15 +132,16 @@
 
     .eventos { display: grid; gap: 20px; }
     .evento {
-      display: grid; grid-template-columns: 1.1fr 1fr;
+      display: grid; grid-template-columns: 1.3fr 1fr;
       background: rgba(10, 0, 20, 0.75);
       border: 1px solid var(--borda); border-radius: 18px; overflow: hidden;
       box-shadow: 0 0 30px rgba(160, 32, 240, 0.2);
       transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
     }
     .evento:hover { border-color: var(--roxo-claro); box-shadow: 0 0 40px rgba(160, 32, 240, 0.45); transform: translateY(-4px); }
+    /* a imagem preenche o quadrado todo (sem barras), centralizada */
     .evento .capa { display: block; overflow: hidden; }
-    .evento .capa img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; transition: transform 0.5s; }
+    .evento .capa img { width: 100%; height: 100%; min-height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s; }
     .evento:hover .capa img { transform: scale(1.05); }
     .evento .info { padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; align-items: center; }
     .evento .selo {
@@ -316,7 +328,7 @@
       <h2 class="divisoria"><span class="ao-vivo"></span>Acontecendo agora</h2>
       <div class="eventos">
         <article class="evento" id="evento-pcv3">
-          <a class="capa" href="pcv3.html"><img src="images/pepinocraftv3.png" alt="PepinoCraft v3"></a>
+          <a class="capa" href="pcv3.html" style="--capa: url('images/pepinocraftnovo.jpg')"><img src="images/pepinocraftnovo.jpg" alt="PepinoCraft v3"></a>
           <div class="info">
             <h3><a href="pcv3.html">PepinoCraft v3</a></h3>
             <span class="selo" id="pcv3-status">Começa dia 19/12</span>

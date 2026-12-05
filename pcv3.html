@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepinoCraft v3 · Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="Servidor Vanilla 26.3+ de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, o IP e o instalador de mods.">
+  <meta name="theme-color" content="#80ff20">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PepinoCraft v3 · Servidor de Minecraft do Pepino">
+  <meta property="og:description" content="Servidor Vanilla 26.3+ de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, o IP e o instalador de mods.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/pcv3.html">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftnovo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261205">
@@ -162,6 +173,21 @@
       <span class="periodo"><img class="ico-mine" src="images/mine/relogio.svg" alt="">19/12/2026 a 19/01/2027</span>
     </div>
 
+    <!-- ===== TAXA DO SERVIDOR =====
+         Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
+    <div class="cartao taxa" id="taxa">
+      <div class="taxa-topo">
+        <span class="taxa-num"><b id="taxa-pagaram">-</b> de <span id="taxa-total">-</span> pagaram</span>
+        <span class="taxa-pct" id="taxa-pct">--%</span>
+      </div>
+      <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
+        <div class="taxa-barra"></div>
+      </div>
+      <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
+        <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
+    </div>
+
     <!-- ===== ENTRAR NO SERVIDOR =====
          Quando o servidor abrir, preencha o IP e o link do instalador lá embaixo, em SERVIDOR_PCV3.
          Os dois se liberam sozinhos. -->
@@ -180,21 +206,6 @@
         <p>Um instalador de mods que deixa o Minecraft mais leve, com mais FPS e com aumento da distância de visão. Não é obrigatório pra jogar, mas é <b>recomendado</b>.</p>
         <a class="botao botao-mc baixar indisponivel" id="baixar-mods" aria-disabled="true">Libera em 19/12</a>
       </div>
-    </div>
-
-    <!-- ===== TAXA DO SERVIDOR =====
-         Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
-    <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
-    <div class="cartao taxa" id="taxa">
-      <div class="taxa-topo">
-        <span class="taxa-num"><b id="taxa-pagaram">-</b> de <span id="taxa-total">-</span> pagaram</span>
-        <span class="taxa-pct" id="taxa-pct">--%</span>
-      </div>
-      <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
-        <div class="taxa-barra"></div>
-      </div>
-      <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
-        <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
     </div>
 
     <!-- ===== COMO VAI SER O SERVIDOR (definido pela votação) ===== -->
