@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PepinoCraft v1 · Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="O primeiro servidor de Minecraft do Pepino, de 20/06/2024 a 20/07/2024, com o modpack industrial StonksCraft.">
+  <meta name="theme-color" content="#2b8cff">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PepinoCraft v1 · O primeiro servidor do Pepino">
+  <meta property="og:description" content="O primeiro servidor de Minecraft do Pepino, de 20/06/2024 a 20/07/2024, com o modpack industrial StonksCraft.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/pcv1.html">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftv1.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /prévia -->
+  <link rel="icon" href="images/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261206d">
+  <style>
+    :root { --pixel: "Press Start 2P", monospace; --azul: #2b8cff; --azul-claro: #7cc4ff; }
+    .ico-mine { width: 24px; height: 24px; image-rendering: pixelated; flex-shrink: 0; }
+
+    .capa-v1 {
+      display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+      border-radius: 14px; border: 1px solid rgba(124, 196, 255, 0.4);
+      box-shadow: 0 0 40px rgba(43, 140, 255, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .secao {
+      display: flex; align-items: center; gap: 14px; margin: 36px 0 16px;
+      font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 3px; text-transform: uppercase; color: var(--azul-claro);
+    }
+    .secao::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--azul), transparent); }
+
+    .historia p { margin: 0 0 10px; line-height: 1.7; }
+    .historia p:last-child { margin: 0; }
+    .historia .memoria { color: var(--texto-fraco); font-style: italic; }
+
+    .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .ficha { margin: 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ficha .ico { width: 40px; height: 40px; image-rendering: pixelated; }
+    .ficha small { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
+    .ficha b { font-family: var(--fonte-titulo); font-size: 1rem; color: #fff; }
+    .ficha span { font-size: 0.82rem; color: var(--texto-fraco); }
+    .ficha a.link-mod { color: var(--azul-claro); font-weight: 600; font-size: 0.85rem; }
+
+    .participantes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .participante {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 3px;
+      text-decoration: none; color: #fff; font-size: 0.9rem;
+      background: rgba(43, 140, 255, 0.12); border: 1px solid rgba(124, 196, 255, 0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .participante:hover { transform: translateY(-2px); box-shadow: 0 0 12px rgba(43, 140, 255, 0.5); }
+    .participante::before { content: ""; width: 14px; height: 14px; background: url("images/mine/grama.png") center / contain no-repeat; }
+
+    .botoes-linha .botao { border-radius: 3px; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.22); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="titulo">PepinoCraft v1</h1>
+
+    <img class="capa-v1" src="images/pepinocraftv1.jpg" alt="PepinoCraft v1">
+
+    <div class="cartao historia">
+      <p>O <b>primeiro PepinoCraft</b>. Rolou entre <b>20/06/2024</b> e <b>20/07/2024</b> com o modpack industrial <b>StonksCraft: Definitive Edition</b>, cheio de máquinas e fábricas.</p>
+      <p class="memoria">O resto da história ficou só na memória de quem jogou.</p>
+    </div>
+
+    <h2 class="secao"><img class="ico-mine" src="images/mine/livro.svg" alt="">Ficha do servidor</h2>
+    <div class="fichas">
+      <div class="cartao ficha"><img class="ico" src="images/mine/relogio.svg" alt=""><small>Período</small><b>20/06/2024 a 20/07/2024</b><span>Um mês de servidor</span></div>
+      <div class="cartao ficha"><img class="ico" src="images/mine/bau.svg" alt=""><small>Modpack</small><b>StonksCraft: Definitive Edition</b>
+        <a class="link-mod" href="https://www.curseforge.com/minecraft/modpacks/stonkscraft-definitive-edition" target="_blank" rel="noopener">Ver no CurseForge ↗</a></div>
+      <div class="cartao ficha"><img class="ico" src="images/mine/mapa.svg" alt=""><small>Estilo</small><b>Industrial</b><span>Máquinas, automação e fábricas</span></div>
+    </div>
+
+    <!-- Participantes: cada nome leva pro card da pessoa em Membros -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/creeper.png" alt="">Quem jogou</h2>
+    <div class="cartao">
+      <div class="participantes">
+        <a class="participante" href="membros.html#felipe">Felipe</a>
+        <a class="participante" href="membros.html#leo">Leo</a>
+        <a class="participante" href="membros.html#daniel">Daniel</a>
+        <a class="participante" href="membros.html#pedro">Pedro</a>
+        <a class="participante" href="membros.html#luiz">Luiz</a>
+        <a class="participante" href="membros.html#lucas">Lucas</a>
+        <a class="participante" href="membros.html#rodrigo">Rodrigo</a>
+      </div>
+    </div>
+
+    <div class="botoes-linha">
+      <a class="botao" href="https://www.curseforge.com/minecraft/modpacks/stonkscraft-definitive-edition" target="_blank" rel="noopener">Modpack no CurseForge</a>
+      <a class="botao" href="projetos.html">Ver outros projetos</a>
+    </div>
+  </main>
+  <script src="script.js?v=20261206d"></script>
+</body>
+</html>

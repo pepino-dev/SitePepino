@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261205b">
+  <link rel="stylesheet" href="style.css?v=20261206d">
   <style>
     .categoria {
       display: flex;
@@ -92,13 +92,12 @@
 
     .dica { font-size: 0.65rem; color: var(--roxo-claro); opacity: 0.6; margin-top: 10px; letter-spacing: 1px; text-transform: uppercase; }
 
-    /* ativos: dão uma subidinha quando passa o mouse */
-    .membro { transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
-    .ativos .membro:hover {
-      transform: translateY(-10px);
-      border-color: var(--roxo-claro);
-      box-shadow: 0 12px 30px rgba(160, 32, 240, 0.35);
-    }
+    /* o efeito de passar o mouse (inclinar, subir e brilhar) vem do style.css, igual em todo o site.
+       Aqui só a cor do brilho: verde Pepino pros ativos. */
+    .ativos .membro { --cor: #8dff6a; }
+    /* sem a faixa de luz aqui: como o card deixa o gorro de Natal sair pra fora,
+       a faixa também aparecia fora do card */
+    .membro::before { content: none; }
 
     /* ociosos: meio apagados */
     .ociosos .membro { opacity: 0.7; }
@@ -290,6 +289,6 @@
       });
     });
   </script>
-  <script src="script.js?v=20261205b"></script>
+  <script src="script.js?v=20261206d"></script>
 </body>
 </html>

@@ -32,6 +32,11 @@ const PARTICIPANTES_PCV3 = [
   { nome: "Rodrigo", pagou: false },
   { nome: "Breno",   pagou: false },
 ];
+// Links do instalador de mods do PCV3 (usados na página do PCV3 e na Área de membros).
+const INSTALADOR_PCV3 = {
+  exe: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/Instalador-PepinoCraft-v3.exe",
+  zip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/PepinoCraft-v3-Instalador.zip",
+};
 const TAXA_PCV3 = {
   pagaram: PARTICIPANTES_PCV3.filter((p) => p.pagou).length,
   total: PARTICIPANTES_PCV3.length,
@@ -510,7 +515,8 @@ function montarFundo() {
   const DURACAO_NEVASCA = 7000;
   window.nevasca = () => {
     nevascaAte = Date.now() + DURACAO_NEVASCA;
-    document.dispatchEvent(new Event("nevasca")); // a Home usa isso pra revelar a contagem do Natal
+    // avisa a página (a Home mostra o cardzinho do Natal enquanto a nevasca dura)
+    document.dispatchEvent(new CustomEvent("nevasca", { detail: { duracao: DURACAO_NEVASCA } }));
   };
 
   function redimensionar() {
@@ -582,6 +588,28 @@ function montarFundo() {
   if (!document.hidden) iniciar();
 }
 
+// ---------- cards inclinam em 3D seguindo o mouse (todo o site) ----------
+// Vale pra .item, .proj e .evento. Só em computador (no celular não tem "passar o mouse").
+function ativarInclinacao() {
+  if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+  const SELETOR = ".item, .proj, .evento, .efeito";
+  let atual = null;
+  const soltar = () => {
+    if (atual) { atual.style.setProperty("--rx", "0deg"); atual.style.setProperty("--ry", "0deg"); atual = null; }
+  };
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target instanceof Element ? e.target.closest(SELETOR) : null;
+    if (card !== atual) soltar();
+    if (!card || card.classList.contains("aberto")) return; // card de membro aberto não inclina
+    atual = card;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
+    card.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
+  }, { passive: true });
+  document.addEventListener("pointerleave", soltar);
+}
+
 // ---------- elementos aparecem suavemente ao rolar ----------
 function animarEntrada() {
   const els = document.querySelectorAll(".cartao, .item, .titulo");
@@ -600,6 +628,7 @@ montarNav();
 montarRodape();
 montarFundo();
 animarEntrada();
+ativarInclinacao();
 aplicarLogos();
 if (temaNatal()) montarVaral();
 if (ehAdmin()) montarDebug();

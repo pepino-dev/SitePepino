@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261205b">
+  <link rel="stylesheet" href="style.css?v=20261206d">
   <style>
     /* ===== cara de Minecraft ===== */
     :root { --pixel: "Press Start 2P", monospace; }
@@ -342,7 +342,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261205b"></script>
+  <script src="script.js?v=20261206d"></script>
   <script>
     // preenche as porcentagens e anima as barras
     document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
@@ -364,9 +364,9 @@
     // ===== DADOS DO SERVIDOR (entre as aspas) =====
     const SERVIDOR_PCV3 = {
       ip: "fekkho",    // o servidor é pelo Realms: aqui fica o nick pra adicionar como amigo
-      // link de download do instalador de mods (.exe) e da versão .zip
-      instalador: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/Instalador-PepinoCraft-v3.exe",
-      instaladorZip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/PepinoCraft-v3-Instalador.zip",
+      // links do instalador de mods: ficam no script.js (INSTALADOR_PCV3), pra valer aqui e na Área de membros
+      instalador: typeof INSTALADOR_PCV3 !== "undefined" ? INSTALADOR_PCV3.exe : "",
+      instaladorZip: typeof INSTALADOR_PCV3 !== "undefined" ? INSTALADOR_PCV3.zip : "",
     };
 
     (() => {

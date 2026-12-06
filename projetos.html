@@ -5,50 +5,311 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projetos · Pepino</title>
   <!-- prévia do link (Discord, WhatsApp etc.) -->
-  <meta name="description" content="PepinoCraft, LanParty, CPPS, RPG e tudo que o grupo já fez.">
+  <meta name="description" content="A saga PepinoCraft, as campanhas de RPG, as LAN Parties e todos os projetos do grupo Pepino.">
   <meta name="theme-color" content="#a020f0">
   <meta property="og:site_name" content="Pepino">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projetos · Pepino">
-  <meta property="og:description" content="PepinoCraft, LanParty, CPPS, RPG e tudo que o grupo já fez.">
+  <meta property="og:description" content="A saga PepinoCraft, as campanhas de RPG, as LAN Parties e todos os projetos do grupo Pepino.">
   <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/projetos.html">
   <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftnovo.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261205b">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261206d">
+  <style>
+    :root { --pixel: "Press Start 2P", monospace; }
+    .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 22px; }
+
+    /* ===== atalhos (pulam pra seção; nada fica escondido) ===== */
+    .atalhos {
+      position: sticky; top: calc(var(--nav-h) + 10px); z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      width: fit-content; max-width: 100%; margin: 0 auto 34px; padding: 8px;
+      border-radius: 999px; background: rgba(10, 0, 20, 0.88); border: 1px solid var(--borda);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .atalhos a {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      text-decoration: none; color: var(--texto); font-family: var(--fonte-titulo); font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .atalhos a b { font-family: var(--fonte-texto); font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+    .atalhos a:hover { background: rgba(160, 32, 240, 0.25); color: #fff; }
+    .atalhos a.ativo { background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo)); color: #fff; box-shadow: var(--brilho); }
+
+    /* ===== cabeçalho de cada seção ===== */
+    .grupo { scroll-margin-top: calc(var(--nav-h) + 90px); margin-bottom: 60px; }
+    .grupo-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .grupo-ico {
+      width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px;
+      font-size: 1.8rem; background: color-mix(in srgb, var(--cor) 18%, transparent); border: 1px solid color-mix(in srgb, var(--cor) 55%, transparent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--cor) 35%, transparent);
+    }
+    .grupo-ico img { width: 34px; height: 34px; image-rendering: pixelated; }
+    .grupo-topo h2 { font-family: var(--fonte-titulo); font-size: clamp(1.1rem, 3vw, 1.5rem); letter-spacing: 3px; text-transform: uppercase; color: #fff; }
+    .grupo-topo p { color: var(--texto-fraco); font-size: 0.9rem; margin-top: 2px; }
+
+    /* ===== card de projeto (inclina com o mouse e brilha na cor dele) ===== */
+    .proj {
+      --cor: #a020f0;
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 16px; text-decoration: none; color: var(--texto);
+      background: rgba(13, 4, 22, 0.88); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+      transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s, opacity 0.6s, translate 0.6s;
+      will-change: transform;
+    }
+    .proj:hover, .proj:focus-visible {
+      --ty: -6px; outline: none;
+      border-color: var(--cor);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 32px color-mix(in srgb, var(--cor) 55%, transparent);
+    }
+    .proj .capa { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+    .proj .capa img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+    .proj:hover .capa img { transform: scale(1.07); }
+    /* faixa de brilho que passa no hover */
+    .proj .capa::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-18deg); transition: left 0.7s;
+    }
+    .proj:hover .capa::after { left: 130%; }
+    .proj .corpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .proj h3 { font-family: var(--fonte-titulo); font-size: 1.05rem; letter-spacing: 1px; color: #fff; }
+    .proj .meta { font-size: 0.82rem; color: var(--texto-fraco); }
+    .proj .linha-info { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .pilula { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cor) 50%, transparent); color: color-mix(in srgb, var(--cor) 45%, #fff); background: color-mix(in srgb, var(--cor) 12%, transparent); }
+    .proj .ver { margin-top: auto; padding-top: 8px; font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: color-mix(in srgb, var(--cor) 40%, #fff); transition: letter-spacing 0.3s; }
+    .proj:hover .ver { letter-spacing: 3px; }
+    /* selo de status no canto da imagem */
+    .status {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-family: var(--fonte-titulo); font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.7); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: none;
+    }
+    .status.vivo { border-color: #8dff6a; color: #8dff6a; }
+    .status.vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8dff6a; box-shadow: 0 0 8px #8dff6a; animation: piscar 1.4s infinite; }
+    @keyframes piscar { 50% { opacity: 0.3; } }
+
+    /* ===== saga PepinoCraft: linha do tempo v1 -> v2 -> v3 ===== */
+    .saga { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding-top: 46px; }
+    .saga::before { /* a linha do tempo */
+      content: ""; position: absolute; top: 16px; left: 8%; right: 8%; height: 4px; border-radius: 4px;
+      background: linear-gradient(90deg, #2b8cff, #ff9a1f, #a020f0);
+      box-shadow: 0 0 14px rgba(160, 32, 240, 0.5);
+    }
+    .saga .proj::before { /* bolinha na linha, em cima de cada card */
+      content: attr(data-v); position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+      font-family: var(--pixel); font-size: 0.55rem; color: #fff;
+      background: var(--cor); border: 3px solid #0d0416; box-shadow: 0 0 14px var(--cor);
+    }
+    .saga .proj { overflow: visible; }
+    .saga .proj .capa { border-radius: 16px 16px 0 0; }
+
+    /* ===== destaque "acontecendo agora" ===== */
+    .destaque {
+      --cor: #a020f0;
+      display: grid; grid-template-columns: 1.4fr 1fr; margin-bottom: 60px;
+    }
+    .destaque .capa { aspect-ratio: auto; min-height: 100%; }
+    .destaque .corpo { justify-content: center; padding: 26px; gap: 10px; }
+    .destaque .rotulo-agora { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: #8dff6a; }
+    .destaque .rotulo-agora::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #8dff6a; box-shadow: 0 0 10px #8dff6a; animation: piscar 1.4s infinite; }
+    .destaque h3 { font-size: clamp(1.4rem, 3vw, 2rem); }
+    .destaque .dias { font-family: var(--pixel); font-size: 1.4rem; color: #fff; text-shadow: 3px 3px 0 #3b1a5c; }
+    .destaque .dias small { font-family: var(--fonte-texto); font-size: 0.85rem; color: var(--texto-fraco); text-shadow: none; }
+
+    /* ===== grades das outras seções ===== */
+    .duas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .uma { display: grid; grid-template-columns: minmax(0, 520px); gap: 22px; }
+    .ano-grande { position: absolute; right: 14px; bottom: 6px; z-index: 2; font-family: var(--pixel); font-size: clamp(1.4rem, 4vw, 2.2rem); color: #fff; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.7), 0 0 18px var(--cor); }
+    .misterio { font-family: var(--fonte-titulo); font-weight: 900; letter-spacing: 6px; }
+
+    /* ===== aparecer ao rolar ===== */
+    /* usa "translate" (separado do "transform" da inclinação) pra uma coisa não atrapalhar a outra */
+    .surge { opacity: 0; translate: 0 30px; }
+    .surge.visto { opacity: 1; translate: 0 0; }
+
+    @media (max-width: 900px) {
+      .saga { grid-template-columns: 1fr; padding-top: 0; padding-left: 46px; }
+      .saga::before { top: 0; bottom: 0; left: 16px; right: auto; width: 4px; height: auto; background: linear-gradient(180deg, #2b8cff, #ff9a1f, #a020f0); }
+      .saga .proj::before { top: 20px; left: -46px; transform: none; }
+      .destaque { grid-template-columns: 1fr; }
+      .destaque .capa { aspect-ratio: 16 / 9; }
+    }
+    @media (max-width: 640px) {
+      .duas { grid-template-columns: 1fr; }
+      /* no celular: uma fileira só, que dá pra arrastar pro lado */
+      .atalhos { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; width: 100%; padding: 6px; }
+      .atalhos::-webkit-scrollbar { display: none; }
+      .atalhos a { flex-shrink: 0; padding: 7px 10px; font-size: 0.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .surge { opacity: 1; translate: none; } }
+  </style>
 </head>
 <body>
   <main class="container">
     <h1 class="titulo">Projetos do Pepino</h1>
-    <div class="grade">
-      <a class="item" href="pcv3.html">
-        <img src="images/pepinocraftnovo.jpg" alt="">
-        <div class="info"><h3>PepinoCraft v3</h3><small>Minecraft · 19/12/2026 a 19/01/2027</small><span class="tag">Novo</span></div>
-      </a>
-      <a class="item" href="lanparty2.html">
-        <img src="images/lanparty2.png" alt="">
-        <div class="info"><h3>LanParty II</h3><small>25/07/2026 a 26/07/2026</small></div>
-      </a>
-      <a class="item" href="cpps.html">
-        <img src="images/cpps.png" alt="">
-        <div class="info"><h3>CPPS Pepino</h3><small>Club Penguin AS3 e AS2</small></div>
-      </a>
-      <a class="item" href="rpg.html">
-        <img src="images/rpgdef.png" alt="">
-        <div class="info"><h3>RPG</h3><small>Todas as campanhas do grupo</small></div>
-      </a>
-      <a class="item" href="pcv2.html">
-        <img src="images/anuncio.png" alt="">
-        <div class="info"><h3>PepinoCraft v2</h3><small>Minecraft · dez/24 e jan/25</small></div>
-      </a>
-      <a class="item" href="lanparty.html">
-        <img src="images/lanparty1.png" alt="">
-        <div class="info"><h3>LanParty</h3><small>dez/2019</small></div>
-      </a>
-    </div>
+    <p class="sub">Tudo que o grupo já fez (e ainda vai fazer).</p>
+
+    <!-- atalhos: só rolam até a seção -->
+    <nav class="atalhos" aria-label="Ir para a seção">
+      <a href="#pepinocraft">⛏️ PepinoCraft <b>3</b></a>
+      <a href="#rpg">🎲 RPG <b>2</b></a>
+      <a href="#lan">🎮 LAN Parties <b>2</b></a>
+      <a href="#outros">🐧 Outros <b>1</b></a>
+    </nav>
+
+    <!-- ===== PEPINOCRAFT (a saga) ===== -->
+    <section class="grupo" id="pepinocraft" style="--cor: #5ea83a">
+      <div class="grupo-topo">
+        <div class="grupo-ico"><img src="images/mine/grama.png" alt=""></div>
+        <div><h2>A saga PepinoCraft</h2><p>Os servidores de Minecraft do grupo, do primeiro ao mais novo.</p></div>
+      </div>
+      <div class="saga">
+        <a class="proj surge" href="pcv1.html" data-v="V1" style="--cor: #2b8cff">
+          <div class="capa"><span class="status">Encerrado</span><img src="images/pepinocraftv1.jpg" alt="PepinoCraft v1"></div>
+          <div class="corpo">
+            <h3>PepinoCraft v1</h3>
+            <span class="meta">20/06/2024 a 20/07/2024</span>
+            <div class="linha-info"><span class="pilula">StonksCraft</span><span class="pilula">Industrial</span><span class="pilula">7 jogadores</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+        <a class="proj surge" href="pcv2.html" data-v="V2" style="--cor: #ff9a1f">
+          <div class="capa"><span class="status">Encerrado</span><img src="images/pepinocraftv2.jpg" alt="PepinoCraft v2"></div>
+          <div class="corpo">
+            <h3>PepinoCraft v2</h3>
+            <span class="meta">14/12/2024 a 14/01/2025</span>
+            <div class="linha-info"><span class="pilula">Integrated Minecraft</span><span class="pilula">5 jogadores</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+        <a class="proj surge" href="pcv3.html" data-v="V3" style="--cor: #a020f0">
+          <div class="capa"><span class="status vivo" id="status-pcv3">Começa 19/12</span><img src="images/pepinocraftnovo.jpg" alt="PepinoCraft v3"></div>
+          <div class="corpo">
+            <h3>PepinoCraft v3</h3>
+            <span class="meta">19/12/2026 a 19/01/2027</span>
+            <div class="linha-info"><span class="pilula">Vanilla 26.3</span><span class="pilula">Realms</span><span class="pilula" id="jogadores-pcv3">8 jogadores</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== RPG ===== -->
+    <section class="grupo" id="rpg" style="--cor: #ffd54a">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🎲</div>
+        <div><h2>RPG</h2><p>As campanhas de mesa do grupo, com mestres, datas e histórias.</p></div>
+      </div>
+      <div class="duas">
+        <a class="proj surge" href="rpg-atual.html" style="--cor: #ffd54a">
+          <div class="capa"><span class="status vivo">Em breve</span><img src="images/load.gif" alt="" style="object-fit: contain; background: #000;"></div>
+          <div class="corpo">
+            <h3 class="misterio">??????</h3>
+            <span class="meta">Campanha em andamento · Mestre ???? · ??/??/2026</span>
+            <span class="ver">Ver campanha →</span>
+          </div>
+        </a>
+        <a class="proj surge" href="rpg.html" style="--cor: #c0392b">
+          <div class="capa"><img src="images/rpgdef.png" alt="RPG do Pepino"></div>
+          <div class="corpo">
+            <h3>Repositório de RPG</h3>
+            <span class="meta">Todas as campanhas já jogadas</span>
+            <div class="linha-info"><span class="pilula">9 campanhas</span><span class="pilula">Desde 2020</span></div>
+            <span class="ver">Ver campanhas →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== LAN PARTIES ===== -->
+    <section class="grupo" id="lan" style="--cor: #2bd9ff">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🎮</div>
+        <div><h2>LAN Parties</h2><p>Quando o grupo se junta de verdade, no mesmo lugar.</p></div>
+      </div>
+      <div class="duas">
+        <a class="proj surge" href="lanparty2.html" style="--cor: #2bd9ff">
+          <div class="capa"><img src="images/lanparty2.png" alt="LanParty II"><span class="ano-grande">2026</span></div>
+          <div class="corpo">
+            <h3>LanParty II</h3>
+            <span class="meta">25/07/2026 a 26/07/2026</span>
+            <div class="linha-info"><span class="pilula">GTA Online</span><span class="pilula">7 pessoas</span><span class="pilula">🏆 Troféu</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+        <a class="proj surge" href="lanparty.html" style="--cor: #7b8cff">
+          <div class="capa"><img src="images/lanparty1.png" alt="LanParty"><span class="ano-grande">2019</span></div>
+          <div class="corpo">
+            <h3>LanParty</h3>
+            <span class="meta">dezembro de 2019 · ainda na era Salame</span>
+            <div class="linha-info"><span class="pilula">A primeira</span><span class="pilula">3 pessoas</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== OUTROS ===== -->
+    <section class="grupo" id="outros" style="--cor: #8dff6a">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🐧</div>
+        <div><h2>Outros projetos</h2></div>
+      </div>
+      <div class="uma">
+        <a class="proj surge" href="cpps.html" style="--cor: #2b9bff">
+          <div class="capa"><img src="images/cpps.png" alt="CPPS Pepino"></div>
+          <div class="corpo">
+            <h3>CPPS Pepino</h3>
+            <span class="meta">Club Penguin AS3 e AS2</span>
+            <div class="linha-info"><span class="pilula">Em andamento</span><span class="pilula">Radmin</span></div>
+            <span class="ver">Ver projeto →</span>
+          </div>
+        </a>
+      </div>
+    </section>
   </main>
-  <script src="script.js?v=20261205b"></script>
+  <script src="script.js?v=20261206d"></script>
+  <script>
+    // ===== status automático do PepinoCraft v3 (mesmas datas da página dele) =====
+    try {
+      const INICIO = new Date("2026-12-19T00:00:00-03:00"), FIM = new Date("2027-01-20T00:00:00-03:00");
+      const agora = Date.now();
+      const status = document.getElementById("status-pcv3");
+      if (agora >= INICIO && agora < FIM) status.textContent = "No ar";
+      else if (agora >= FIM) { status.textContent = "Encerrado"; status.classList.remove("vivo"); }
+      if (typeof PARTICIPANTES_PCV3 !== "undefined") document.getElementById("jogadores-pcv3").textContent = PARTICIPANTES_PCV3.length + " jogadores";
+    } catch (e) { console.warn(e); }
+    // (a inclinação dos cards com o mouse agora vem do script.js, igual em todo o site)
+
+    // ===== cards aparecem ao rolar, um depois do outro =====
+    const obsSurge = new IntersectionObserver((itens) => {
+      itens.forEach((it) => {
+        if (!it.isIntersecting) return;
+        const irmaos = [...it.target.parentElement.querySelectorAll(".surge")];
+        it.target.style.transitionDelay = (irmaos.indexOf(it.target) * 0.12) + "s";
+        it.target.classList.add("visto");
+        // depois de aparecer, tira o atraso pra inclinação responder na hora
+        setTimeout(() => (it.target.style.transitionDelay = ""), 1200);
+        obsSurge.unobserve(it.target);
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".surge").forEach((el) => obsSurge.observe(el));
+
+    // ===== o atalho da seção que está na tela fica aceso =====
+    const atalhos = [...document.querySelectorAll(".atalhos a")];
+    const obsSecao = new IntersectionObserver((itens) => {
+      itens.forEach((it) => {
+        if (it.isIntersecting) atalhos.forEach((a) => a.classList.toggle("ativo", a.getAttribute("href") === "#" + it.target.id));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    document.querySelectorAll(".grupo").forEach((s) => obsSecao.observe(s));
+  </script>
 </body>
 </html>

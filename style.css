@@ -315,15 +315,36 @@ main { flex: 1; width: 100%; }
   overflow: hidden;
   color: var(--texto);
   text-decoration: none;
-  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
-a.item:hover, a.item:focus-visible {
-  transform: translateY(-6px);
-  border-color: var(--roxo-claro);
-  box-shadow: 0 10px 30px rgba(160, 32, 240, 0.35);
+.item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #000; transition: transform 0.6s; }
+
+/* ================= CARDS QUE SE MEXEM (todo o site) =================
+   Inclinam em 3D seguindo o mouse (o script.js muda --rx/--ry), sobem um pouco,
+   brilham na cor do card (--cor) e uma faixa de luz passa por cima.
+   Vale pros cards .item, .proj (Projetos), .evento (página inicial)
+   e qualquer card com a classe .efeito. */
+.efeito { overflow: hidden; }
+.item, .proj, .evento, .efeito {
+  --cor: var(--roxo);
+  --rx: 0deg; --ry: 0deg; --ty: 0px;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty));
+  transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s, opacity 0.7s, translate 0.7s;
+}
+.item:hover, .item:focus-visible, .proj:hover, .proj:focus-visible, .evento:hover, .evento:focus-within, .efeito:hover, .efeito:focus-within {
+  --ty: -6px;
+  border-color: var(--cor);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 30px color-mix(in srgb, var(--cor) 50%, transparent);
   outline: none;
 }
-.item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #000; }
+.item:hover img { transform: scale(1.06); }
+/* faixa de luz que passa no hover */
+.item::before, .efeito::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-18deg); transition: left 0.8s; pointer-events: none;
+}
+.item:hover::before, .efeito:hover::before { left: 130%; }
 .item .info { padding: 14px 16px; }
 .item h3 { font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 1px; }
 .item small { color: var(--texto-fraco); display: block; margin-top: 4px; }
@@ -446,8 +467,8 @@ body.natal > main { margin-top: 70px; }
 @keyframes brilha { 0% { opacity: 0; } 4%, 18% { opacity: 0.85; } 22%, 100% { opacity: 0; } }
 
 /* neve acumulada EMBAIXO dos cards (um montinho ondulado na borda de baixo) */
-body.natal .cartao, body.natal .item { position: relative; }
-body.natal .cartao::after, body.natal .item::after {
+body.natal .cartao, body.natal .item, body.natal .proj, body.natal .evento { position: relative; }
+body.natal .cartao::after, body.natal .item::after, body.natal .proj::after, body.natal .evento::after {
   content: "";
   position: absolute; left: 0; right: 0; bottom: 0; height: 20px; z-index: 2;
   pointer-events: none;
@@ -457,11 +478,15 @@ body.natal .cartao::after, body.natal .item::after {
 }
 /* um respiro embaixo pra neve não cobrir o texto */
 body.natal .cartao { padding-bottom: 34px; }
-body.natal .item .info { padding-bottom: 26px; }
+body.natal .item .info, body.natal .proj .corpo { padding-bottom: 26px; }
 
-/* animação de entrada dos elementos */
-.aparecer { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s; }
-.aparecer.visivel { opacity: 1; transform: none; }
+/* animação de entrada dos elementos
+   (usa "translate" e não "transform", pra não brigar com a inclinação dos cards) */
+.aparecer { opacity: 0; translate: 0 24px; transition: opacity 0.7s, translate 0.7s; }
+.aparecer.visivel { opacity: 1; translate: 0 0; }
+.item.aparecer, .proj.aparecer, .evento.aparecer, .efeito.aparecer {
+  transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s, opacity 0.7s, translate 0.7s;
+}
 
 /* ================= CELULAR ================= */
 @media (max-width: 600px) {
@@ -475,5 +500,5 @@ body.natal .item .info { padding-bottom: 26px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .aparecer { opacity: 1; transform: none; }
+  .aparecer { opacity: 1; translate: none; }
 }

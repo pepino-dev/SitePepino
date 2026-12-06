@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261205b">
+  <link rel="stylesheet" href="style.css?v=20261206d">
   <style>
     .caixa { max-width: 420px; margin: 0 auto; text-align: center; }
     .caixa .cadeado { font-size: 2.6rem; margin-bottom: 8px; }
@@ -40,10 +40,42 @@
     .tremer { animation: tremer 0.4s; }
     @keyframes tremer { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 
+    /* boas-vindas */
+    .boas-vindas { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ola { font-family: var(--fonte-titulo); font-size: 1.1rem; letter-spacing: 2px; margin: 0; }
+    .ola b { color: var(--roxo-claro); }
+    .botao-sair { padding: 8px 16px; font-size: 0.7rem; background: transparent; }
+
+    /* já disponível */
+    .secao-area {
+      display: flex; align-items: center; gap: 14px; margin: 34px 0 16px;
+      font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 3px; text-transform: uppercase; color: #8dff6a;
+    }
+    .secao-area::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #8dff6a, transparent); }
+    .disponivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 34px; }
+    .beneficio { margin: 0; display: flex; flex-direction: column; gap: 10px; border-color: rgba(141, 255, 106, 0.4); }
+    .beneficio { --cor: #8dff6a; }
+    .beneficio .cab { display: flex; align-items: center; gap: 14px; }
+    .beneficio .ico-px { width: 44px; height: 44px; image-rendering: pixelated; flex-shrink: 0; }
+    .beneficio .cab .selo-antecipado { margin: 6px 0 0; }
+    .beneficio h3 { font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 1px; color: #fff; line-height: 1.5; }
+    .beneficio p { margin: 0; color: var(--texto); line-height: 1.55; }
+    .beneficio .botao { width: fit-content; margin-top: auto; }
+    .selo-antecipado {
+      display: inline-block; margin-left: 6px; vertical-align: 2px; padding: 2px 9px; border-radius: 999px;
+      font-family: var(--fonte-texto); font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase;
+      color: #ffd54a; border: 1px solid #ffd54a; background: rgba(255, 213, 74, 0.1);
+    }
+    .aviso-dev { padding: 10px 12px; border-radius: 10px; background: rgba(255, 213, 74, 0.08); border-left: 3px solid #ffd54a; font-size: 0.88rem; }
+    /* downloads centralizados no card */
+    .baixar-linha { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: auto; }
+    .baixar-linha .botao { margin-top: 0; }
+    .link-zip { color: var(--roxo-claro); font-size: 0.85rem; }
+    .dica-win { color: var(--texto-fraco); font-size: 0.78rem; line-height: 1.5; text-align: center; }
+    .beneficio > .botao { align-self: center; }
+
     /* em obras */
     .obras { text-align: center; }
-    .obras .ola { font-family: var(--fonte-titulo); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 20px; }
-    .obras .ola b { color: var(--roxo-claro); }
     .faixa {
       height: 18px; border-radius: 6px; margin: 0 auto 28px; max-width: 520px;
       background: repeating-linear-gradient(-45deg, #ffd54a 0 18px, #111 18px 36px);
@@ -71,7 +103,7 @@
     }
     .obras h2 { font-family: var(--fonte-titulo); font-size: clamp(1.3rem, 4vw, 1.8rem); letter-spacing: 3px; margin: 12px 0 10px; color: #fff; text-shadow: 0 0 14px rgba(160, 32, 240, 0.7); }
     .obras p { color: var(--texto-fraco); }
-    .obras .botao { margin-top: 28px; }
+    .obras { min-height: 340px; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -95,19 +127,54 @@
       </form>
     </section>
 
-    <!-- depois de entrar: em obras (troque o conteúdo daqui quando decidir o que vai ter) -->
-    <section id="tela-membro" class="cartao obras" hidden>
-      <p class="ola">Bem-vindo, <b id="nome-membro"></b>!</p>
-      <div class="faixa"></div>
-      <img class="gif-obras" src="images/obraspeng.gif" alt="Pinguim trabalhando na obra">
-      <h2>Em obras</h2>
-      <p>Essa área ainda está sendo construída. Volte em breve!</p>
-      <button class="botao" id="sair" type="button">Sair</button>
-      <img class="rory" id="rory" src="images/rory.webp" alt="Rory">
-      <audio id="audio-rory" src="audio/makitao.mp3" preload="none"></audio>
-    </section>
+    <!-- depois de entrar -->
+    <div id="tela-membro" hidden>
+      <div class="cartao boas-vindas">
+        <p class="ola">Bem-vindo, <b id="nome-membro"></b>!</p>
+        <button class="botao botao-sair" id="sair" type="button">Sair</button>
+      </div>
+
+      <!-- ===== JÁ DISPONÍVEL ===== -->
+      <h2 class="secao-area">✅ Já disponível</h2>
+      <div class="disponivel">
+        <div class="cartao beneficio efeito">
+          <div class="cab">
+            <img class="ico-px" src="images/mine/livro.svg" alt="">
+            <h3>Lore completa</h3>
+          </div>
+          <p>Membros têm acesso à <b>Lore do Pepino</b> na íntegra: todos os livros da estante destrancados.</p>
+          <a class="botao" href="lore.html">📜 Ler a Lore</a>
+        </div>
+        <div class="cartao beneficio efeito" style="--cor: #ffd54a">
+          <div class="cab">
+            <img class="ico-px" src="images/mine/bau.svg" alt="">
+            <div>
+              <h3>Instalador de mods do PCV3</h3>
+              <span class="selo-antecipado">Acesso antecipado</span>
+            </div>
+          </div>
+          <p>Membros podem baixar o instalador de mods do <b>PepinoCraft v3</b> antes do lançamento.</p>
+          <p class="aviso-dev">⚠️ Ainda está em desenvolvimento e pode precisar ser atualizado até o dia do lançamento (19/12).</p>
+          <div class="baixar-linha">
+            <a class="botao" id="area-baixar-exe">⬇ Baixar instalador</a>
+            <a class="link-zip" id="area-baixar-zip">ou baixe a versão .zip</a>
+          </div>
+          <small class="dica-win">Se o Windows avisar que "protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</small>
+        </div>
+      </div>
+
+      <!-- ===== EM OBRAS ===== -->
+      <section class="cartao obras">
+        <div class="faixa"></div>
+        <img class="gif-obras" src="images/obraspeng.gif" alt="Pinguim trabalhando na obra">
+        <h2>Em obras</h2>
+        <p>Mais coisas ainda estão sendo construídas por aqui. Volte em breve!</p>
+        <img class="rory" id="rory" src="images/rory.webp" alt="Rory">
+        <audio id="audio-rory" src="audio/makitao.mp3" preload="none"></audio>
+      </section>
+    </div>
   </main>
-  <script src="script.js?v=20261205b"></script>
+  <script src="script.js?v=20261206d"></script>
   <script>
     const telaLogin = document.getElementById("tela-login");
     const telaMembro = document.getElementById("tela-membro");
@@ -119,6 +186,11 @@
       if (quem) {
         document.getElementById("nome-membro").textContent = "@" + quem;
         recolherLateral(); // logado: a barra lateral já abre recolhida
+        // acesso antecipado ao instalador do PCV3 (links ficam no script.js)
+        if (typeof INSTALADOR_PCV3 !== "undefined") {
+          document.getElementById("area-baixar-exe").href = INSTALADOR_PCV3.exe;
+          document.getElementById("area-baixar-zip").href = INSTALADOR_PCV3.zip;
+        }
       }
     }
 
