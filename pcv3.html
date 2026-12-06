@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepinoCraft v3 · Pepino</title>
   <!-- prévia do link (Discord, WhatsApp etc.) -->
-  <meta name="description" content="Servidor Vanilla 26.3+ de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, o IP e o instalador de mods.">
+  <meta name="description" content="Servidor Vanilla 26.3 de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta name="theme-color" content="#80ff20">
   <meta property="og:site_name" content="Pepino">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PepinoCraft v3 · Servidor de Minecraft do Pepino">
-  <meta property="og:description" content="Servidor Vanilla 26.3+ de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, o IP e o instalador de mods.">
+  <meta property="og:description" content="Servidor Vanilla 26.3 de 19/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/pcv3.html">
   <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftnovo.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -84,8 +84,50 @@
     .copiar { justify-content: center; padding: 10px 16px; font-size: 0.7rem; }
     .copiar:disabled, .baixar.indisponivel { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(0.6); }
     .dica-ip { font-size: 0.8rem; color: var(--texto-fraco); }
+    .realms-texto { margin: 0; color: var(--texto); font-size: 0.9rem; line-height: 1.5; }
+
+    /* ===== card de aviso do Windows (abre ao baixar) ===== */
+    .aviso-win {
+      position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px;
+      background: rgba(3, 0, 6, 0.85);
+      opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+    }
+    .aviso-win.aberto { opacity: 1; visibility: visible; }
+    .aviso-caixa {
+      position: relative; width: min(520px, 100%); max-height: calc(100vh - 40px); overflow-y: auto;
+      padding: 26px 24px 22px; border-radius: 6px;
+      background: #12081f; border: 2px solid #a0a0a0;
+      box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.4), inset 4px 4px 0 rgba(255, 255, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.7);
+      transform: translateY(16px); transition: transform 0.3s;
+    }
+    .aviso-win.aberto .aviso-caixa { transform: none; }
+    .aviso-caixa h3 { display: flex; align-items: center; gap: 10px; font-family: var(--pixel); font-size: 0.85rem; line-height: 1.5; color: #80ff20; margin-bottom: 12px; }
+    .aviso-caixa p { color: var(--texto); font-size: 0.92rem; line-height: 1.55; margin: 0 0 12px; }
+    .passos { list-style: none; counter-reset: passo; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+    .passos li { counter-increment: passo; display: flex; gap: 12px; align-items: flex-start; font-size: 0.9rem; line-height: 1.5; color: var(--texto); }
+    .passos li::before {
+      content: counter(passo); flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center;
+      font-family: var(--pixel); font-size: 0.7rem; color: #000; background: #80ff20; border-radius: 2px;
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+    }
+    .passos b { color: #fff; }
+    .tela-win {
+      margin: 4px 0 14px; padding: 12px 14px; border-radius: 4px;
+      background: #0078d4; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; font-size: 0.8rem; line-height: 1.5;
+    }
+    .tela-win strong { display: block; font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .tela-win u { text-underline-offset: 2px; }
+    .so-zip { display: none; }
+    .aviso-win.zip .so-zip { display: flex; }
+    .aviso-acoes { display: flex; justify-content: flex-end; }
+    .aviso-acoes .botao { padding: 10px 18px; font-size: 0.72rem; }
+    .fechar-aviso { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 3px; border: 1px solid var(--borda); background: rgba(0, 0, 0, 0.3); color: #fff; cursor: pointer; }
+    .fechar-aviso:hover { background: var(--roxo); }
     .bloco-mods p { margin: 0; color: var(--texto); font-size: 0.9rem; line-height: 1.5; }
-    .baixar { justify-content: center; margin-top: auto; font-size: 0.72rem; }
+    .baixar { justify-content: center; text-align: center; margin-top: auto; font-size: 0.72rem; }
+    .baixar-zip { align-self: center; font-size: 0.8rem; color: var(--roxo-claro); text-decoration: underline; text-underline-offset: 3px; }
+    .baixar-zip:hover { color: #fff; }
+    .baixar-zip[hidden] { display: none; }
     @media (max-width: 700px) { .entrar { grid-template-columns: 1fr; } }
 
     /* ===== taxa do servidor ===== */
@@ -202,22 +244,23 @@
     </div>
 
     <!-- ===== ENTRAR NO SERVIDOR =====
-         Quando o servidor abrir, preencha o IP e o link do instalador lá embaixo, em SERVIDOR_PCV3.
-         Os dois se liberam sozinhos. -->
+         O servidor é pelo Minecraft Realms (sem IP). Os links do instalador ficam lá embaixo, em SERVIDOR_PCV3. -->
     <h2 class="secao"><img class="ico-mine" src="images/mine/creeper.png" alt="">Entrar no servidor</h2>
     <div class="entrar">
       <div class="cartao bloco-ip">
-        <small class="rotulo"><img class="ico-mine" src="images/mine/mapa.svg" alt="">IP do servidor</small>
+        <small class="rotulo"><img class="ico-mine" src="images/mine/mapa.svg" alt="">Minecraft Realms</small>
+        <p class="realms-texto">O servidor vai ser pelo <b>Minecraft Realms</b>. Pra jogar no dia <b>19/12</b>, você precisa ter o <b>fekkho</b> adicionado como amigo no Minecraft.</p>
         <div class="ip-linha">
-          <code class="ip" id="ip">Libera em 19/12</code>
-          <button type="button" class="botao botao-mc copiar" id="copiar-ip" disabled>Copiar</button>
+          <code class="ip liberado" id="ip">fekkho</code>
+          <button type="button" class="botao botao-mc copiar" id="copiar-ip">Copiar nick</button>
         </div>
-        <span class="dica-ip" id="dica-ip">Versão: Vanilla 26.3+</span>
+        <span class="dica-ip" id="dica-ip">Versão: Vanilla 26.3</span>
       </div>
       <div class="cartao bloco-mods">
         <small class="rotulo"><img class="ico-mine" src="images/mine/bau.svg" alt="">Mods de otimização <span class="opcional">Opcional</span></small>
         <p>Um instalador de mods que deixa o Minecraft mais leve, com mais FPS e com aumento da distância de visão. Não é obrigatório pra jogar, mas é <b>recomendado</b>.</p>
         <a class="botao botao-mc baixar indisponivel" id="baixar-mods" aria-disabled="true">Libera em 19/12</a>
+        <a class="baixar-zip" id="baixar-zip" hidden>ou baixe a versão .zip</a>
       </div>
     </div>
 
@@ -226,7 +269,7 @@
     <div class="regras">
       <div class="cartao regra"><img class="ico" src="images/mine/relogio.svg" alt=""><small>Início</small><b>19/12/2026</b><span>Data mais votada (4 de 6)</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/cama.svg" alt=""><small>Fim</small><b>19/01/2027</b><span>Um mês de servidor</span></div>
-      <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.3+</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.3</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/mapa.svg" alt=""><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
     </div>
 
@@ -242,7 +285,7 @@
 
     <div class="resultados">
       <section class="cartao pergunta" data-total="6">
-        <h3>Vanilla (26.3+) ou com mods?</h3>
+        <h3>Vanilla (26.3) ou com mods?</h3>
         <span class="n">6 respostas</span>
         <div class="opcao" data-votos="3"><div class="linha"><span class="nome">Tanto faz</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
         <div class="opcao" data-votos="2"><div class="linha"><span class="nome">Vanilla</span><span class="valor"></span></div><div class="trilho"><div class="barra"></div></div></div>
@@ -276,6 +319,29 @@
       </section>
     </div>
   </main>
+
+  <!-- card que abre quando a pessoa baixa o instalador (.exe ou .zip) -->
+  <div class="aviso-win" id="aviso-win" aria-hidden="true">
+    <div class="aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="aviso-win-titulo">
+      <button type="button" class="fechar-aviso" id="fechar-aviso-win" aria-label="Fechar">×</button>
+      <h3 id="aviso-win-titulo"><img class="ico-mine" src="images/mine/bau.svg" alt="">Seu download começou!</h3>
+      <p>Quando abrir o instalador, o Windows pode mostrar um aviso azul dizendo que protegeu o computador. É normal: acontece com programas novos que ainda não são conhecidos pelo Windows. Pra continuar:</p>
+      <div class="tela-win">
+        <strong>O Windows protegeu o computador</strong>
+        O SmartScreen do Microsoft Defender impediu a inicialização de um aplicativo não reconhecido…<br>
+        <u>Mais informações</u>
+      </div>
+      <ol class="passos">
+        <li class="so-zip"><span>Abra o arquivo <b>.zip</b> baixado, clique em <b>Extrair tudo</b> e entre na pasta que foi criada.</span></li>
+        <li><span>Abra o <b>Instalador-PepinoCraft-v3</b>.</span></li>
+        <li><span>Se aparecer o aviso azul acima, clique em <b>Mais informações</b>.</span></li>
+        <li><span>Vai aparecer o botão <b>Executar assim mesmo</b>. Clique nele e siga o instalador.</span></li>
+      </ol>
+      <p style="font-size: 0.8rem; color: var(--texto-fraco);">Se o navegador bloquear o download do .exe, use a versão .zip. Qualquer dúvida, chama o <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a>.</p>
+      <div class="aviso-acoes"><button type="button" class="botao botao-mc" id="ok-aviso-win">Entendi</button></div>
+    </div>
+  </div>
+
   <script src="script.js?v=20261205b"></script>
   <script>
     // preenche as porcentagens e anima as barras
@@ -295,10 +361,12 @@
       });
     });
 
-    // ===== DADOS DO SERVIDOR: preencha quando abrir (entre as aspas) =====
+    // ===== DADOS DO SERVIDOR (entre as aspas) =====
     const SERVIDOR_PCV3 = {
-      ip: "",          // ex: "pepinocraft.exemplo.com"
-      instalador: "",  // link de download do instalador de mods
+      ip: "fekkho",    // o servidor é pelo Realms: aqui fica o nick pra adicionar como amigo
+      // link de download do instalador de mods (.exe) e da versão .zip
+      instalador: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/Instalador-PepinoCraft-v3.exe",
+      instaladorZip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/PepinoCraft-v3-Instalador.zip",
     };
 
     (() => {
@@ -311,18 +379,46 @@
         copiar.addEventListener("click", async () => {
           try { await navigator.clipboard.writeText(SERVIDOR_PCV3.ip); copiar.textContent = "Copiado!"; }
           catch (e) { copiar.textContent = "Selecione e copie"; }
-          setTimeout(() => (copiar.textContent = "Copiar"), 2000);
+          setTimeout(() => (copiar.textContent = "Copiar nick"), 2000);
         });
       }
+      // o download só libera no dia 19/12 às 00h (horário de Brasília); antes disso fica travado
+      const LIBERA_DOWNLOAD = new Date("2026-12-19T00:00:00-03:00");
+      const liberado = Date.now() >= LIBERA_DOWNLOAD.getTime();
       const baixar = document.getElementById("baixar-mods");
-      if (SERVIDOR_PCV3.instalador) {
+      if (liberado && SERVIDOR_PCV3.instalador) {
         baixar.href = SERVIDOR_PCV3.instalador;
-        baixar.target = "_blank";
-        baixar.rel = "noopener";
         baixar.classList.remove("indisponivel");
         baixar.removeAttribute("aria-disabled");
         baixar.textContent = "Baixar instalador de mods";
       }
+      const zip = document.getElementById("baixar-zip");
+      if (liberado && SERVIDOR_PCV3.instaladorZip) {
+        zip.href = SERVIDOR_PCV3.instaladorZip;
+        zip.hidden = false;
+      }
+
+      // ao clicar pra baixar, o download começa e abre o card explicando o aviso do Windows
+      const aviso = document.getElementById("aviso-win");
+      let focoAntes = null;
+      const abrirAviso = (ehZip) => {
+        focoAntes = document.activeElement;
+        aviso.classList.toggle("zip", ehZip);
+        aviso.classList.add("aberto");
+        aviso.setAttribute("aria-hidden", "false");
+        document.getElementById("ok-aviso-win").focus();
+      };
+      const fecharAviso = () => {
+        aviso.classList.remove("aberto");
+        aviso.setAttribute("aria-hidden", "true");
+        if (focoAntes) focoAntes.focus();
+      };
+      baixar.addEventListener("click", () => { if (liberado && SERVIDOR_PCV3.instalador) setTimeout(() => abrirAviso(false), 300); });
+      zip.addEventListener("click", () => setTimeout(() => abrirAviso(true), 300));
+      document.getElementById("ok-aviso-win").addEventListener("click", fecharAviso);
+      document.getElementById("fechar-aviso-win").addEventListener("click", fecharAviso);
+      aviso.addEventListener("click", (e) => { if (e.target === aviso) fecharAviso(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aviso.classList.contains("aberto")) fecharAviso(); });
     })();
 
     // barra da taxa: lê os números do card e calcula a porcentagem
