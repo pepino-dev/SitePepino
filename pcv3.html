@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261205">
+  <link rel="stylesheet" href="style.css?v=20261205b">
   <style>
     /* ===== cara de Minecraft ===== */
     :root { --pixel: "Press Start 2P", monospace; }
@@ -119,6 +119,18 @@
     }
     @keyframes passar-brilho { 60%, 100% { transform: translateX(100%); } }
     .taxa.completa .taxa-pct::after { content: " ✔"; }
+    /* quem vai jogar: verde = pagou, apagado = ainda não */
+    .participantes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .participante {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 3px; text-decoration: none; font-size: 0.85rem;
+      border: 1px solid var(--borda); color: var(--texto-fraco); background: rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .participante:hover { border-color: var(--roxo-claro); transform: translateY(-2px); }
+    .participante::before { content: "⏳"; font-size: 0.8rem; }
+    .participante.pagou { color: #fff; border-color: #80ff20; background: rgba(128, 255, 32, 0.12); box-shadow: 0 0 10px rgba(128, 255, 32, 0.2); }
+    .participante.pagou::before { content: ""; width: 14px; height: 14px; background: url("images/mine/esmeralda.svg") center / contain no-repeat; image-rendering: pixelated; }
     .taxa-texto { margin: 14px 0 0; color: var(--texto-fraco); }
     .taxa-texto a { color: var(--roxo-claro); font-weight: 600; }
 
@@ -184,6 +196,7 @@
       <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
         <div class="taxa-barra"></div>
       </div>
+      <div class="participantes" id="participantes"></div>
       <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
         <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
     </div>
@@ -263,7 +276,7 @@
       </section>
     </div>
   </main>
-  <script src="script.js?v=20261205"></script>
+  <script src="script.js?v=20261205b"></script>
   <script>
     // preenche as porcentagens e anima as barras
     document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
@@ -323,6 +336,11 @@
       const trilho = document.getElementById("taxa-barra");
       trilho.setAttribute("aria-valuenow", pct);
       if (pct >= 100) card.classList.add("completa");
+      // lista de quem vai jogar (cada nome leva pro card da pessoa em Membros)
+      const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      document.getElementById("participantes").innerHTML = PARTICIPANTES_PCV3.map((p) =>
+        `<a class="participante${p.pagou ? " pagou" : ""}" href="membros.html#${slug(p.nome)}" title="${p.pagou ? "Pagou" : "Ainda não pagou"}">${p.nome}</a>`
+      ).join("");
       setTimeout(() => (trilho.firstElementChild.style.width = pct + "%"), 200);
     } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
 

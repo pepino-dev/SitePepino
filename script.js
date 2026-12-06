@@ -20,8 +20,22 @@ const MENU = [
 const GITHUB = "https://github.com/pepino-dev";
 
 // ---------- TAXA DO PEPINOCRAFT V3 ----------
-// Quando alguém pagar, aumente "pagaram". Aparece na página do PCV3 e no card da página inicial.
-const TAXA_PCV3 = { pagaram: 2, total: 6 };
+// Quem vai jogar. Quando alguém pagar, troque o "pagou: false" dele por "pagou: true".
+// A porcentagem, a barra e a lista se atualizam sozinhas (na página do PCV3 e no card da página inicial).
+const PARTICIPANTES_PCV3 = [
+  { nome: "Felipe",  pagou: true },
+  { nome: "Pedro",   pagou: false },
+  { nome: "Daniel",  pagou: false },
+  { nome: "Leo",     pagou: false },
+  { nome: "Lucão",   pagou: false },
+  { nome: "Luiz",    pagou: false },
+  { nome: "Rodrigo", pagou: false },
+  { nome: "Breno",   pagou: false },
+];
+const TAXA_PCV3 = {
+  pagaram: PARTICIPANTES_PCV3.filter((p) => p.pagou).length,
+  total: PARTICIPANTES_PCV3.length,
+};
 const porcentagemTaxa = () =>
   TAXA_PCV3.total ? Math.min(100, Math.round((TAXA_PCV3.pagaram / TAXA_PCV3.total) * 100)) : 0;
 
