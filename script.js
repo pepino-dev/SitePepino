@@ -34,8 +34,8 @@ const PARTICIPANTES_PCV3 = [
 ];
 // Links do instalador de mods do PCV3 (usados na página do PCV3 e na Área de membros).
 const INSTALADOR_PCV3 = {
-  exe: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/Instalador-PepinoCraft-v3.exe",
-  zip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v1/PepinoCraft-v3-Instalador.zip",
+  exe: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v2/Instalador-PepinoCraft-v3.exe",
+  zip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v2/PepinoCraft-v3-Instalador.zip",
 };
 const TAXA_PCV3 = {
   pagaram: PARTICIPANTES_PCV3.filter((p) => p.pagou).length,
