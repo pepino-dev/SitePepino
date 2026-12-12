@@ -124,7 +124,7 @@ body::before {
 .botao .seta { transition: transform 0.3s; font-size: 0.7rem; }
 
 /* ================= BARRA LATERAL (estilo YouTube/Discord) ================= */
-:root { --lat-w: 232px; --lat-mini: 76px; }
+:root { --lat-w: 268px; --lat-mini: 76px; }
 
 .lateral {
   position: fixed;
@@ -156,7 +156,7 @@ body::before {
   font-family: var(--fonte-titulo);
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   white-space: nowrap;
   transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;

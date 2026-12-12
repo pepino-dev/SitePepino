@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212g">
+  <link rel="stylesheet" href="style.css?v=20261212h">
   <style>
     /* ===== estilos só da página inicial ===== */
     .hero {
@@ -255,72 +255,7 @@
     .ano-novo small { display: block; font-size: 0.4em; letter-spacing: 4px; margin-top: 6px; color: #ffd54a; }
     @keyframes brilho-ano { to { background-position: 300% 0; } }
 
-    /* ===== player da música ===== */
-    .player-natal {
-      position: fixed; z-index: 60; bottom: 16px;
-      left: calc(var(--lat-atual, 0px) + 16px);
-      display: flex; align-items: center; gap: 8px;
-      padding: 5px 12px 5px 5px; border-radius: 999px;
-      background: linear-gradient(135deg, rgba(60, 6, 14, 0.95), rgba(10, 0, 20, 0.95) 50%, rgba(8, 40, 18, 0.95));
-      border: 1px solid rgba(255, 213, 74, 0.45);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-      transition: left 0.3s, box-shadow 0.3s, border-color 0.3s;
-    }
-    .player-natal[hidden] { display: none; }
-    .player-natal:hover, .player-natal:focus-within { border-color: #ffd54a; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 213, 74, 0.3); }
-    .p-tocar {
-      width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
-      border: none; color: #fff; font-size: 0.75rem; line-height: 1;
-      background: radial-gradient(circle at 35% 30%, #ff5a5a, #a3101f 70%);
-      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1d8a3a, 0 4px 10px rgba(0, 0, 0, 0.5);
-      transition: transform 0.2s;
-    }
-    .p-tocar:hover { transform: scale(1.08); }
-    .p-tocar:active { transform: scale(0.94); }
-    .player-natal.tocando .p-tocar { animation: pulsar 1.6s ease-in-out infinite; }
-    @keyframes pulsar { 50% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1d8a3a, 0 0 16px 4px rgba(255, 213, 74, 0.55); } }
-
-    /* barrinhas que dançam quando a música toca */
-    .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
-    .eq i { width: 3px; height: 100%; border-radius: 2px; background: #ffd54a; transform-origin: bottom; transform: scaleY(0.25); }
-    .eq i:nth-child(2n) { background: #8dff6a; }
-    .eq i:nth-child(3n) { background: #ff5a5a; }
-    .player-natal.tocando .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
-    .player-natal.tocando .eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
-    .player-natal.tocando .eq i:nth-child(3) { animation-delay: -0.6s; animation-duration: 1.1s; }
-    .player-natal.tocando .eq i:nth-child(4) { animation-delay: -0.2s; animation-duration: 0.8s; }
-    .player-natal.tocando .eq i:nth-child(5) { animation-delay: -0.5s; animation-duration: 1s; }
-    @keyframes eq { 0% { transform: scaleY(0.2); } 100% { transform: scaleY(1); } }
-
-    .p-vol { display: flex; align-items: center; gap: 6px; }
-    .p-mudo { width: 24px; height: 24px; border-radius: 50%; border: none; cursor: pointer; background: rgba(255, 255, 255, 0.08); font-size: 0.75rem; transition: background 0.2s, transform 0.2s; }
-    .p-mudo:hover { background: rgba(255, 213, 74, 0.25); transform: scale(1.1); }
-    /* a porcentagem só aparece enquanto mexe no volume */
-    .p-pct { min-width: 28px; font-family: var(--fonte-titulo); font-size: 0.55rem; color: var(--texto-fraco); font-variant-numeric: tabular-nums; display: none; }
-    .player-natal:hover .p-pct, .player-natal:focus-within .p-pct { display: inline; }
-    /* barra de volume personalizada: dourada até o nível escolhido */
-    #musica-vol {
-      --pct: 5%;
-      -webkit-appearance: none; appearance: none;
-      width: 72px; height: 5px; border-radius: 99px; cursor: pointer; outline: none;
-      background: linear-gradient(90deg, #ffd54a var(--pct), rgba(255, 255, 255, 0.15) var(--pct));
-      box-shadow: 0 0 8px rgba(255, 213, 74, 0.25);
-    }
-    #musica-vol::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fff;
-      box-shadow: 0 0 0 3px #ffd54a, 0 0 10px #ffd54a; transition: transform 0.15s;
-    }
-    #musica-vol::-moz-range-thumb {
-      width: 13px; height: 13px; border: none; border-radius: 50%; background: #fff;
-      box-shadow: 0 0 0 3px #ffd54a, 0 0 10px #ffd54a; transition: transform 0.15s;
-    }
-    #musica-vol::-moz-range-track { background: transparent; }
-    #musica-vol:hover::-webkit-slider-thumb, #musica-vol:active::-webkit-slider-thumb { transform: scale(1.25); }
-    #musica-vol:hover::-moz-range-thumb, #musica-vol:active::-moz-range-thumb { transform: scale(1.25); }
-    #musica-vol:focus-visible { box-shadow: 0 0 0 2px var(--roxo-claro); }
-
     @media (max-width: 700px) {
-      #musica-vol { width: 64px; }
       .evento { grid-template-columns: 1fr; }
       .evento .info { padding: 18px; }
       .card-votacao { aspect-ratio: auto; }
@@ -406,19 +341,7 @@
     </div>
   </div>
 
-  <!-- música de Natal (só com o tema ligado) -->
-  <div class="player-natal" id="player-natal" hidden>
-    <button type="button" class="p-tocar" id="musica-btn" aria-label="Tocar ou pausar a música">▶</button>
-    <span class="eq" aria-hidden="true" title="Música de Natal"><i></i><i></i><i></i><i></i></span>
-    <div class="p-vol">
-      <button type="button" class="p-mudo" id="musica-mudo" aria-label="Silenciar">🔈</button>
-      <input type="range" id="musica-vol" min="0" max="100" value="5" aria-label="Volume">
-      <span class="p-pct" id="musica-pct">5%</span>
-    </div>
-    <audio id="musica-natal" src="audio/natal.mp3" loop preload="none"></audio>
-  </div>
-
-  <script src="script.js?v=20261212g"></script>
+  <script src="script.js?v=20261212h"></script>
   <script>
     // logo do pinguim (fica parada; clicar faz ela pular, mais embaixo)
     const logo = document.getElementById("logo");
@@ -537,71 +460,6 @@
         document.getElementById("natal-texto").textContent = "Feliz Natal! 🎁";
       }
 
-      // música: começa baixinho; o navegador só deixa tocar depois que a pessoa
-      // interage com a página (clique/tecla), então tenta na hora e, se não der, no 1º clique.
-      const player = document.getElementById("player-natal");
-      const musica = document.getElementById("musica-natal");
-      const botao = document.getElementById("musica-btn");
-      const volume = document.getElementById("musica-vol");
-      player.hidden = false;
-      let pausadaPeloUsuario = false;
-      try {
-        const v = localStorage.getItem("pepino-volume");
-        if (v !== null) volume.value = v;
-        pausadaPeloUsuario = localStorage.getItem("pepino-musica-pausada") === "1";
-      } catch (e) {}
-      const mudo = document.getElementById("musica-mudo");
-      const pct = document.getElementById("musica-pct");
-      let volumeAntesDoMudo = 5;
-      musica.volume = volume.value / 100;
-      const atualizar = () => {
-        const tocando = !musica.paused;
-        const v = Number(volume.value);
-        player.classList.toggle("tocando", tocando);
-        botao.textContent = tocando ? "❚❚" : "▶";
-        botao.setAttribute("aria-label", tocando ? "Pausar a música" : "Tocar a música");
-        mudo.textContent = v === 0 ? "🔇" : v < 35 ? "🔈" : v < 70 ? "🔉" : "🔊";
-        pct.textContent = v + "%";
-        volume.style.setProperty("--pct", v + "%");
-      };
-      const tocar = () => musica.play().then(atualizar).catch(atualizar);
-      musica.addEventListener("play", atualizar);
-      musica.addEventListener("pause", atualizar);
-      const mudarVolume = (v) => {
-        volume.value = v;
-        musica.volume = v / 100;
-        try { localStorage.setItem("pepino-volume", v); } catch (e) {}
-        atualizar();
-      };
-      volume.addEventListener("input", () => mudarVolume(Number(volume.value)));
-      // clicar no alto-falante: silencia / volta pro volume de antes
-      mudo.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (Number(volume.value) > 0) { volumeAntesDoMudo = Number(volume.value); mudarVolume(0); }
-        else mudarVolume(volumeAntesDoMudo || 5);
-      });
-      // rodinha do mouse em cima do player também muda o volume
-      player.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        mudarVolume(Math.max(0, Math.min(100, Number(volume.value) + (e.deltaY < 0 ? 5 : -5))));
-      }, { passive: false });
-      botao.addEventListener("click", (e) => {
-        e.stopPropagation();
-        pausadaPeloUsuario = !musica.paused;
-        try { localStorage.setItem("pepino-musica-pausada", pausadaPeloUsuario ? "1" : "0"); } catch (err) {}
-        musica.paused ? tocar() : musica.pause();
-      });
-      if (!pausadaPeloUsuario) {
-        tocar();
-        const primeiro = () => {
-          if (musica.paused && !pausadaPeloUsuario) tocar();
-          removeEventListener("pointerdown", primeiro);
-          removeEventListener("keydown", primeiro);
-        };
-        addEventListener("pointerdown", primeiro);
-        addEventListener("keydown", primeiro);
-      }
-      atualizar();
     }
 
     // clicar no pinguim faz ele pular (e no Natal solta uma nevasca)
