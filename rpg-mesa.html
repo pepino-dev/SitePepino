@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesa de RPG · Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="A mesa de Tormenta do Pepino: rolagens ao vivo e fichas dos personagens.">
+  <meta name="theme-color" content="#c0392b">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mesa de RPG · Tormenta">
+  <meta property="og:description" content="A mesa de Tormenta do Pepino: rolagens ao vivo e fichas dos personagens.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/rpg-mesa.html">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/rpgdef.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /prévia -->
+  <link rel="icon" href="images/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261206e">
+  <style>
+    :root { --rubro: #e0453a; --ouro: #ffd54a; }
+    .topo-mesa { text-align: center; margin: -10px 0 26px; }
+    .status-mesa {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+      font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid var(--borda); color: var(--texto-fraco);
+    }
+    .status-mesa::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #888; }
+    .status-mesa.ao-vivo { border-color: #8dff6a; color: #8dff6a; }
+    .status-mesa.ao-vivo::before { background: #8dff6a; box-shadow: 0 0 8px #8dff6a; animation: piscar 1.4s infinite; }
+    .status-mesa.erro { border-color: var(--rubro); color: var(--rubro); }
+    .status-mesa.erro::before { background: var(--rubro); }
+    @keyframes piscar { 50% { opacity: 0.3; } }
+    .quem { margin-top: 12px; color: var(--texto); }
+    .quem b { color: var(--roxo-claro); }
+    .quem a { color: var(--roxo-claro); }
+
+    .mesa { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .secao-mesa {
+      display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
+      font-family: var(--fonte-titulo); font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; color: var(--ouro);
+    }
+    .secao-mesa::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--ouro), transparent); }
+
+    /* ===== rolador ===== */
+    .rolador { margin-bottom: 24px; }
+    .dados-botoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .dado {
+      min-width: 58px; height: 52px; padding: 0 10px; border-radius: 12px; cursor: pointer;
+      font-family: var(--fonte-titulo); font-weight: 700; font-size: 0.9rem; color: #fff;
+      background: linear-gradient(135deg, #5a0f16, var(--rubro)); border: 1px solid #ff8a80;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .dado:hover, .dado:focus-visible { transform: translateY(-3px) rotate(-5deg); box-shadow: 0 0 16px rgba(224, 69, 58, 0.6); outline: none; }
+    .dado:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .opcoes-rolagem { display: grid; grid-template-columns: 90px 110px 1fr; gap: 10px; margin-bottom: 14px; }
+    .opcoes-rolagem label { font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; color: var(--texto-fraco); display: flex; flex-direction: column; gap: 4px; }
+    .campo-mesa, .ficha input, .ficha textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; font: inherit; font-size: 0.95rem; color: #fff;
+      background: rgba(0, 0, 0, 0.4); border: 1px solid var(--borda);
+    }
+    .campo-mesa:focus, .ficha input:focus, .ficha textarea:focus { outline: none; border-color: var(--roxo-claro); }
+    .testes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .testes span { width: 100%; text-align: center; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); margin-bottom: 2px; }
+    .teste { padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 0.8rem; color: #fff; background: rgba(160, 32, 240, 0.18); border: 1px solid var(--borda); }
+    .teste:hover { background: var(--roxo); }
+    .teste:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ultimo { text-align: center; margin-top: 16px; min-height: 92px; }
+    .ultimo .total {
+      display: inline-grid; place-items: center; width: 84px; height: 84px;
+      font-family: var(--fonte-titulo); font-weight: 900; font-size: 2.2rem; color: #fff;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      background: linear-gradient(160deg, rgba(224, 69, 58, 0.6), rgba(30, 4, 8, 0.95));
+    }
+    .ultimo .total.girando { animation: girar-dado 0.6s ease-out; }
+    .ultimo .total.critico { background: linear-gradient(160deg, var(--ouro), #a8740a); color: #1a0a00; }
+    .ultimo .total.falha { background: linear-gradient(160deg, #555, #111); }
+    .ultimo small { display: block; margin-top: 4px; color: var(--texto-fraco); }
+    @keyframes girar-dado { from { transform: rotate(-200deg) scale(0.5); opacity: 0.2; } }
+
+    /* ===== histórico ao vivo ===== */
+    .feed { max-height: 720px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .rol {
+      display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--borda);
+    }
+    .rol.novo { animation: entrar-rol 0.5s ease; }
+    @keyframes entrar-rol { from { opacity: 0; transform: translateX(14px); background: rgba(255, 213, 74, 0.15); } }
+    .rol .quem-rolou { font-weight: 600; color: #fff; }
+    .rol .quem-rolou small { font-weight: 400; color: var(--texto-fraco); }
+    .rol .detalhe { grid-column: 1; font-size: 0.8rem; color: var(--texto-fraco); }
+    .rol .valor { grid-row: 1 / span 2; grid-column: 2; font-family: var(--fonte-titulo); font-weight: 900; font-size: 1.5rem; color: #fff; min-width: 50px; text-align: right; }
+    .rol.critico { border-color: var(--ouro); }
+    .rol.critico .valor { color: var(--ouro); text-shadow: 0 0 10px rgba(255, 213, 74, 0.6); }
+    .rol.falha .valor { color: #888; }
+    .vazio-feed { color: var(--texto-fraco); text-align: center; padding: 20px 0; }
+
+    /* ===== fichas ===== */
+    .fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 30px; }
+    .ficha { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .ficha .cab-ficha { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ficha h3 { font-family: var(--fonte-titulo); font-size: 1.05rem; color: #fff; }
+    .ficha .sub { font-size: 0.8rem; color: var(--texto-fraco); }
+    .ficha .jogador { font-size: 0.75rem; color: var(--roxo-claro); }
+    .barra-rec { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; font-size: 0.8rem; }
+    .barra-rec .trilho { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .barra-rec .enche { height: 100%; border-radius: 999px; transition: width 0.4s; }
+    .barra-rec.pv .enche { background: linear-gradient(90deg, #8a1020, var(--rubro)); }
+    .barra-rec.pm .enche { background: linear-gradient(90deg, #1d4fa8, #4da3ff); }
+    .barra-rec .num { font-variant-numeric: tabular-nums; color: var(--texto); }
+    .ajuste { display: inline-flex; gap: 4px; }
+    .ajuste button { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; border: 1px solid var(--borda); background: rgba(0, 0, 0, 0.3); color: #fff; }
+    .ajuste button:hover { background: var(--roxo); }
+    .atributos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .atr { text-align: center; padding: 6px 2px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--borda); }
+    .atr small { display: block; font-size: 0.6rem; letter-spacing: 1px; color: var(--texto-fraco); }
+    .atr b { font-family: var(--fonte-titulo); font-size: 1rem; color: #fff; }
+    .defesa { font-size: 0.85rem; color: var(--texto); }
+    .ficha details { font-size: 0.85rem; }
+    .ficha details summary { cursor: pointer; color: var(--roxo-claro); }
+    .ficha details p { white-space: pre-wrap; margin: 6px 0 0; color: var(--texto); }
+    .botao-editar { padding: 6px 12px; font-size: 0.65rem; }
+    /* formulário de edição */
+    .form-ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-ficha label { display: flex; flex-direction: column; gap: 3px; font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase; color: var(--texto-fraco); }
+    .form-ficha .inteiro { grid-column: 1 / -1; }
+    .form-ficha .seis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .form-ficha textarea { min-height: 70px; resize: vertical; }
+    .acoes-form { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+    .acoes-form .botao { padding: 8px 14px; font-size: 0.7rem; }
+    .msg-mesa { min-height: 1.2em; font-size: 0.8rem; color: var(--texto-fraco); text-align: center; }
+
+    /* ===== abas ===== */
+    .abas-mesa {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+      width: fit-content; max-width: 100%; margin: 0 auto 28px; padding: 6px; border-radius: 999px;
+      background: rgba(10, 0, 20, 0.85); border: 1px solid var(--borda);
+    }
+    .abas-mesa button {
+      padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer; background: transparent; color: var(--texto);
+      font-family: var(--fonte-titulo); font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .abas-mesa button:hover { background: rgba(160, 32, 240, 0.2); }
+    .abas-mesa button[aria-selected="true"] { background: linear-gradient(135deg, #5a0f16, var(--rubro)); color: #fff; box-shadow: 0 0 14px rgba(224, 69, 58, 0.45); }
+    .painel[hidden] { display: none; }
+
+    /* ===== anotações ===== */
+    .notas-aviso { color: var(--texto-fraco); text-align: center; line-height: 1.6; }
+    .notas-aviso a { color: var(--roxo-claro); }
+    .pin-form { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; margin: 0 auto; text-align: center; }
+    .pin-form .campo-mesa { text-align: center; letter-spacing: 4px; font-size: 1.1rem; }
+    .pin-form label.lembrar { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--texto-fraco); }
+    .notas-texto {
+      width: 100%; min-height: 420px; resize: vertical; padding: 16px; border-radius: 12px;
+      font-family: Georgia, "Times New Roman", serif; font-size: 1rem; line-height: 1.7; color: #fff;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda);
+    }
+    .notas-texto:focus { outline: none; border-color: var(--roxo-claro); }
+    .notas-rodape { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--texto-fraco); }
+    .notas-rodape .botao { padding: 6px 12px; font-size: 0.65rem; background: transparent; }
+
+    /* ===== lore ===== */
+    .lore-lista { display: flex; flex-direction: column; gap: 16px; }
+    .trecho { margin: 0; }
+    .trecho h3 { font-family: var(--fonte-titulo); font-size: 1.1rem; letter-spacing: 1px; color: var(--ouro); margin-bottom: 4px; }
+    .trecho time { font-size: 0.75rem; color: var(--texto-fraco); }
+    .trecho .texto-lore { margin-top: 12px; white-space: pre-wrap; font-family: Georgia, "Times New Roman", serif; font-size: 1.02rem; line-height: 1.8; color: var(--texto); }
+    .trecho .acoes-trecho { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .trecho .acoes-trecho .botao { padding: 6px 12px; font-size: 0.65rem; background: transparent; }
+    .lore-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .lore-form .campo-mesa { font-size: 1rem; }
+    .lore-form textarea.campo-mesa { min-height: 200px; resize: vertical; font-family: Georgia, "Times New Roman", serif; line-height: 1.7; }
+    .lore-form .acoes-form { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+
+    @media (max-width: 900px) {
+      .mesa { grid-template-columns: 1fr; }
+      .feed { max-height: 420px; }
+    }
+    @media (max-width: 520px) {
+      .opcoes-rolagem { grid-template-columns: 1fr 1fr; }
+      .opcoes-rolagem label:last-child { grid-column: 1 / -1; }
+      .atributos, .form-ficha .seis { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body data-menu="rpg.html">
+  <main class="container">
+    <h1 class="titulo">Mesa de Tormenta</h1>
+    <div class="topo-mesa">
+      <span class="status-mesa" id="status-mesa">Conectando…</span>
+      <p class="quem" id="quem"></p>
+    </div>
+
+    <!-- ===== ABAS ===== -->
+    <nav class="abas-mesa" role="tablist" aria-label="Seções da mesa">
+      <button role="tab" data-aba="mesa" aria-selected="true">🎲 Mesa</button>
+      <button role="tab" data-aba="notas" aria-selected="false" id="aba-notas-botao">📝 Minhas anotações</button>
+      <button role="tab" data-aba="lore" aria-selected="false">📖 Lore da campanha</button>
+    </nav>
+
+    <section class="painel" data-painel="mesa">
+    <div class="mesa">
+      <!-- ===== ROLADOR ===== -->
+      <div>
+        <h2 class="secao-mesa">🎲 Rolar dados</h2>
+        <div class="cartao rolador">
+          <div class="opcoes-rolagem">
+            <label>Quantos<input class="campo-mesa" id="qtd" type="number" min="1" max="20" value="1"></label>
+            <label>Bônus<input class="campo-mesa" id="bonus" type="number" min="-99" max="99" value="0"></label>
+            <label>Pra quê? (opcional)<input class="campo-mesa" id="motivo" type="text" maxlength="60" placeholder="ex: Ataque, Furtividade…"></label>
+          </div>
+          <div class="dados-botoes" id="dados-botoes">
+            <button class="dado" data-lados="4">d4</button>
+            <button class="dado" data-lados="6">d6</button>
+            <button class="dado" data-lados="8">d8</button>
+            <button class="dado" data-lados="10">d10</button>
+            <button class="dado" data-lados="12">d12</button>
+            <button class="dado" data-lados="20">d20</button>
+            <button class="dado" data-lados="100">d100</button>
+          </div>
+          <div class="testes" id="testes">
+            <span>Teste de atributo (d20 + atributo da sua ficha)</span>
+          </div>
+          <div class="ultimo" id="ultimo"></div>
+          <p class="msg-mesa" id="msg-rolagem"></p>
+        </div>
+      </div>
+
+      <!-- ===== HISTÓRICO AO VIVO ===== -->
+      <div>
+        <h2 class="secao-mesa">📜 Rolagens da mesa</h2>
+        <div class="cartao">
+          <div class="feed" id="feed"><p class="vazio-feed">Carregando…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FICHAS ===== -->
+    <h2 class="secao-mesa" style="margin-top: 34px;">⚔️ Fichas dos aventureiros</h2>
+    <div class="fichas" id="fichas"></div>
+    </section>
+
+    <!-- ===== ANOTAÇÕES PRIVADAS (cada um vê só a sua) ===== -->
+    <section class="painel" data-painel="notas" hidden>
+      <h2 class="secao-mesa" id="titulo-notas">📝 Minhas anotações</h2>
+      <div class="cartao" id="notas"></div>
+    </section>
+
+    <!-- ===== LORE DA CAMPANHA (o mestre escreve, todo mundo lê) ===== -->
+    <section class="painel" data-painel="lore" hidden>
+      <h2 class="secao-mesa">📖 Lore da campanha</h2>
+      <div id="lore-editor"></div>
+      <div id="lore-lista" class="lore-lista"><p class="vazio-feed">Carregando…</p></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+  <script src="script.js?v=20261206e"></script>
+  <script>
+    // ===== CONFIGURAÇÃO DO SUPABASE (a chave "publishable" é feita pra ficar no site) =====
+    const SUPABASE_URL = "https://bqyttasksnvdwaksnwci.supabase.co";
+    const SUPABASE_CHAVE = "sb_publishable_msj8-DKMYMZxR0K781Jh-A_PWuecUtL";
+    const MESTRE = "luizz1603"; // o mestre pode editar todas as fichas
+
+    const ATRIBUTOS = [
+      ["forca", "FOR", "Força"], ["destreza", "DES", "Destreza"], ["constituicao", "CON", "Constituição"],
+      ["inteligencia", "INT", "Inteligência"], ["sabedoria", "SAB", "Sabedoria"], ["carisma", "CAR", "Carisma"],
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const eu = usuarioLogado();
+    let fichas = {};   // jogador -> ficha
+    let sb = null;
+
+    function nomeDe(jogador) {
+      if (jogador === MESTRE) return "Luiz (Mestre)";
+      return fichas[jogador]?.nome_jogador || jogador;
+    }
+    const souDaMesa = () => !!eu && (eu === MESTRE || !!fichas[eu]);
+    const possoEditar = (jogador) => !!eu && (eu === MESTRE || eu === jogador);
+
+    function status(texto, classe) { const s = $("status-mesa"); s.textContent = texto; s.className = "status-mesa " + (classe || ""); }
+
+    function mostrarQuem() {
+      const q = $("quem");
+      if (!eu) { q.innerHTML = 'Você está só assistindo. <a href="area.html?voltar=rpg-mesa.html">Entre na Área de membros</a> pra rolar dados.'; }
+      else if (!souDaMesa()) { q.innerHTML = `Você está logado como <b>@${esc(eu)}</b>, mas não está nessa mesa. Pode assistir as rolagens!`; }
+      else {
+        const f = fichas[eu];
+        q.innerHTML = eu === MESTRE ? "Você é o <b>Mestre</b> 👑 e pode editar todas as fichas."
+          : `Você está jogando como <b>${esc(f.nome_jogador)}</b>${f.personagem ? ` (${esc(f.personagem)})` : ""}.`;
+      }
+      const pode = souDaMesa();
+      document.querySelectorAll(".dado, .teste").forEach((b) => (b.disabled = !pode));
+    }
+
+    // ===== ROLAR =====
+    function d(lados) { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0] % lados) + 1; }
+    let ultimaRolagem = 0;
+    async function rolar(qtd, lados, bonus, motivo) {
+      if (!souDaMesa()) return;
+      if (Date.now() - ultimaRolagem < 700) return; // evita clique duplo
+      ultimaRolagem = Date.now();
+      qtd = Math.min(20, Math.max(1, qtd | 0)); bonus = Math.min(99, Math.max(-99, bonus | 0));
+      const dados = Array.from({ length: qtd }, () => d(lados));
+      const total = dados.reduce((a, b) => a + b, 0) + bonus;
+      const expressao = `${qtd}d${lados}${bonus ? (bonus > 0 ? "+" : "") + bonus : ""}`;
+      mostrarUltimo(total, dados, lados, expressao);
+      const linha = {
+        autor: nomeDe(eu), personagem: eu === MESTRE ? null : (fichas[eu]?.personagem || null),
+        expressao, dados, modificador: bonus, total, motivo: motivo ? motivo.slice(0, 60) : null,
+      };
+      const { error } = await sb.from("rolagens").insert(linha);
+      $("msg-rolagem").textContent = error ? "⚠️ Não consegui mandar pra mesa: " + error.message : "";
+    }
+    function mostrarUltimo(total, dados, lados, expressao) {
+      const nat = lados === 20 && dados.length === 1 ? dados[0] : null;
+      $("ultimo").innerHTML = `<span class="total girando ${nat === 20 ? "critico" : nat === 1 ? "falha" : ""}">${total}</span>
+        <small>${esc(expressao)} → [${dados.join(", ")}]${nat === 20 ? " · ⭐ 20 natural!" : nat === 1 ? " · 💀 1 natural" : ""}</small>`;
+    }
+    document.querySelectorAll(".dado").forEach((b) => b.addEventListener("click", () =>
+      rolar(+$("qtd").value, +b.dataset.lados, +$("bonus").value, $("motivo").value.trim())));
+
+    function montarTestes() {
+      const t = $("testes");
+      t.querySelectorAll(".teste").forEach((x) => x.remove());
+      ATRIBUTOS.forEach(([campo, sigla, nome]) => {
+        const b = document.createElement("button");
+        b.className = "teste"; b.type = "button";
+        const valor = fichas[eu]?.[campo] ?? 0;
+        b.textContent = `${sigla} ${valor >= 0 ? "+" : ""}${valor}`;
+        b.title = `Teste de ${nome}: 1d20 ${valor >= 0 ? "+" : ""}${valor}`;
+        b.addEventListener("click", () => rolar(1, 20, fichas[eu]?.[campo] ?? 0, `Teste de ${nome}`));
+        t.append(b);
+      });
+      if (eu === MESTRE || !fichas[eu]) t.style.display = "none";
+    }
+
+    // ===== HISTÓRICO =====
+    function tempo(iso) {
+      const s = Math.round((Date.now() - new Date(iso)) / 1000);
+      if (s < 60) return "agora"; if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+      if (s < 86400) return `há ${Math.floor(s / 3600)} h`; return new Date(iso).toLocaleDateString("pt-BR");
+    }
+    function linhaRol(r, nova) {
+      const umD20 = /^1d20/.test(r.expressao) && r.dados.length === 1;
+      const nat = umD20 ? r.dados[0] : null;
+      const div = document.createElement("div");
+      div.className = "rol" + (nova ? " novo" : "") + (nat === 20 ? " critico" : nat === 1 ? " falha" : "");
+      div.innerHTML = `
+        <span class="quem-rolou">${esc(r.autor)}${r.personagem ? ` <small>(${esc(r.personagem)})</small>` : ""}</span>
+        <span class="valor">${r.total}</span>
+        <span class="detalhe">${r.motivo ? esc(r.motivo) + " · " : ""}${esc(r.expressao)} → [${r.dados.join(", ")}]${nat === 20 ? " ⭐" : nat === 1 ? " 💀" : ""} · <time data-t="${esc(r.criado_em)}">${tempo(r.criado_em)}</time></span>`;
+      return div;
+    }
+    async function carregarFeed() {
+      const { data, error } = await sb.from("rolagens").select("*").order("id", { ascending: false }).limit(40);
+      const feed = $("feed");
+      if (error) { feed.innerHTML = `<p class="vazio-feed">⚠️ ${esc(error.message)}</p>`; return false; }
+      feed.innerHTML = data.length ? "" : '<p class="vazio-feed">Nenhuma rolagem ainda. Role o primeiro dado!</p>';
+      data.forEach((r) => feed.append(linhaRol(r)));
+      return true;
+    }
+    setInterval(() => document.querySelectorAll("#feed time").forEach((t) => (t.textContent = tempo(t.dataset.t))), 30000);
+
+    // ===== FICHAS =====
+    const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0);
+    function cardFicha(f) {
+      const pode = possoEditar(f.jogador);
+      const el = document.createElement("article");
+      el.className = "cartao ficha";
+      el.dataset.jogador = f.jogador;
+      el.innerHTML = `
+        <div class="cab-ficha">
+          <div>
+            <h3>${esc(f.personagem) || "<i>Sem nome ainda</i>"}</h3>
+            <div class="sub">${[f.raca, f.classe].filter(Boolean).map(esc).join(" · ") || "Raça e classe a definir"} · Nível ${f.nivel}</div>
+            <div class="jogador">Jogador: ${esc(f.nome_jogador)}</div>
+          </div>
+          ${pode ? '<button class="botao botao-editar" type="button">Editar</button>' : ""}
+        </div>
+        <div class="barra-rec pv"><b>PV</b><div class="trilho"><div class="enche" style="width:${pct(f.pv, f.pv_max)}%"></div></div>
+          <span class="num">${f.pv}/${f.pv_max} ${pode ? '<span class="ajuste"><button data-rec="pv" data-d="-1" aria-label="Tirar 1 PV">−</button><button data-rec="pv" data-d="1" aria-label="Dar 1 PV">+</button></span>' : ""}</span></div>
+        <div class="barra-rec pm"><b>PM</b><div class="trilho"><div class="enche" style="width:${pct(f.pm, f.pm_max)}%"></div></div>
+          <span class="num">${f.pm}/${f.pm_max} ${pode ? '<span class="ajuste"><button data-rec="pm" data-d="-1" aria-label="Tirar 1 PM">−</button><button data-rec="pm" data-d="1" aria-label="Dar 1 PM">+</button></span>' : ""}</span></div>
+        <div class="defesa">🛡️ Defesa <b>${f.defesa}</b>${f.origem ? ` · Origem: ${esc(f.origem)}` : ""}${f.divindade ? ` · Devoto de ${esc(f.divindade)}` : ""}</div>
+        <div class="atributos">${ATRIBUTOS.map(([c, s]) => `<div class="atr"><small>${s}</small><b>${f[c] >= 0 ? "+" : ""}${f[c]}</b></div>`).join("")}</div>
+        ${f.pericias ? `<details><summary>Perícias</summary><p>${esc(f.pericias)}</p></details>` : ""}
+        ${f.inventario ? `<details><summary>Inventário</summary><p>${esc(f.inventario)}</p></details>` : ""}
+        ${f.anotacoes ? `<details><summary>Anotações</summary><p>${esc(f.anotacoes)}</p></details>` : ""}`;
+      if (pode) {
+        el.querySelector(".botao-editar").addEventListener("click", () => abrirEdicao(el, f));
+        el.querySelectorAll(".ajuste button").forEach((b) => b.addEventListener("click", () => {
+          const campo = b.dataset.rec, max = f[campo + "_max"];
+          salvarFicha(f.jogador, { [campo]: Math.max(0, Math.min(max || 9999, f[campo] + +b.dataset.d)) });
+        }));
+      }
+      return el;
+    }
+    function abrirEdicao(el, f) {
+      const campo = (nome, rotulo, tipo = "text", extra = "") =>
+        `<label${extra}>${rotulo}<input name="${nome}" type="${tipo}" value="${esc(f[nome])}"${tipo === "number" ? ' step="1"' : ' maxlength="60"'}></label>`;
+      const area = (nome, rotulo) => `<label class="inteiro">${rotulo}<textarea name="${nome}" maxlength="${nome === "anotacoes" ? 4000 : 2000}">${esc(f[nome])}</textarea></label>`;
+      el.innerHTML = `
+        <form class="form-ficha">
+          ${campo("personagem", "Personagem", "text", ' class="inteiro"')}
+          ${campo("raca", "Raça")}${campo("classe", "Classe")}
+          ${campo("origem", "Origem")}${campo("divindade", "Divindade")}
+          ${campo("nivel", "Nível", "number")}${campo("defesa", "Defesa", "number")}
+          ${campo("pv", "PV atual", "number")}${campo("pv_max", "PV máximo", "number")}
+          ${campo("pm", "PM atual", "number")}${campo("pm_max", "PM máximo", "number")}
+          <div class="seis">${ATRIBUTOS.map(([c, s]) => campo(c, s, "number")).join("")}</div>
+          ${area("pericias", "Perícias")}${area("inventario", "Inventário")}${area("anotacoes", "Anotações")}
+          <p class="msg-mesa inteiro" data-msg></p>
+          <div class="acoes-form"><button class="botao vazado" type="button" data-cancelar>Cancelar</button><button class="botao" type="submit">Salvar</button></div>
+        </form>`;
+      const form = el.querySelector("form");
+      form.querySelector("[data-cancelar]").addEventListener("click", () => desenharFichas());
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dados = {};
+        new FormData(form).forEach((v, k) => { dados[k] = form.elements[k].type === "number" ? (parseInt(v, 10) || 0) : String(v).trim(); });
+        dados.nivel = Math.min(20, Math.max(1, dados.nivel));
+        form.querySelector("[data-msg]").textContent = "Salvando…";
+        const ok = await salvarFicha(f.jogador, dados);
+        if (!ok) form.querySelector("[data-msg]").textContent = "⚠️ Não consegui salvar. Tenta de novo.";
+      });
+    }
+    async function salvarFicha(jogador, mudancas) {
+      const { data, error } = await sb.from("fichas").update({ ...mudancas, atualizado_em: new Date().toISOString() }).eq("jogador", jogador).select().single();
+      if (error) { console.warn(error); return false; }
+      fichas[jogador] = data; desenharFichas(); montarTestes(); mostrarQuem();
+      return true;
+    }
+    function desenharFichas() {
+      const box = $("fichas");
+      const editando = box.querySelector("form");
+      if (editando) return; // não atrapalha quem está editando
+      box.innerHTML = "";
+      Object.values(fichas).sort((a, b) => a.nome_jogador.localeCompare(b.nome_jogador)).forEach((f) => box.append(cardFicha(f)));
+    }
+    async function carregarFichas() {
+      const { data, error } = await sb.from("fichas").select("*");
+      if (error) { $("fichas").innerHTML = `<p class="vazio-feed">⚠️ ${esc(error.message)}</p>`; return false; }
+      fichas = Object.fromEntries(data.map((f) => [f.jogador, f]));
+      desenharFichas();
+      return true;
+    }
+
+    // ===== ABAS (a aba aberta fica no endereço: rpg-mesa.html#notas, #lore) =====
+    function abrirAba(nome) {
+      if (!["mesa", "notas", "lore"].includes(nome)) nome = "mesa";
+      document.querySelectorAll(".abas-mesa button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
+      document.querySelectorAll(".painel").forEach((p) => (p.hidden = p.dataset.painel !== nome));
+      if (nome === "notas") montarNotas();
+      history.replaceState(null, "", nome === "mesa" ? location.pathname : "#" + nome);
+    }
+    document.querySelectorAll(".abas-mesa button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+
+    // ===== PIN pessoal (protege as anotações e a escrita da Lore) =====
+    const chavePin = () => "pepino-pin-" + eu;
+    const pinGuardado = () => { try { return localStorage.getItem(chavePin()); } catch (e) { return null; } };
+    const guardarPin = (pin) => { try { localStorage.setItem(chavePin(), pin); } catch (e) {} };
+    const esquecerPin = () => { try { localStorage.removeItem(chavePin()); } catch (e) {} };
+    let pinAtual = null; // PIN conferido nessa visita
+
+    function formPin(titulo, texto, botao, aoEnviar, criar) {
+      return `<form class="pin-form" data-pin-form>
+          <h3 style="font-family: var(--fonte-titulo); color:#fff;">${titulo}</h3>
+          <p class="notas-aviso">${texto}</p>
+          <input class="campo-mesa" name="pin" type="password" inputmode="text" autocomplete="off" minlength="4" maxlength="40" placeholder="PIN" required>
+          ${criar ? '<input class="campo-mesa" name="pin2" type="password" autocomplete="off" minlength="4" maxlength="40" placeholder="Repita o PIN" required>' : ""}
+          <label class="lembrar"><input type="checkbox" name="lembrar" checked> Lembrar neste navegador</label>
+          <button class="botao" type="submit">${botao}</button>
+          <p class="msg-mesa" data-msg></p>
+        </form>`;
+    }
+
+    // ===== ANOTAÇÕES PRIVADAS =====
+    let salvarDepois = null;
+    async function montarNotas() {
+      const box = $("notas");
+      $("titulo-notas").textContent = eu === MESTRE ? "📝 Anotações do Mestre" : "📝 Minhas anotações";
+      if (!eu) { box.innerHTML = '<p class="notas-aviso">Suas anotações são privadas. <a href="area.html?voltar=rpg-mesa.html">Entre na Área de membros</a> pra ver as suas.</p>'; return; }
+      if (!sb) { box.innerHTML = '<p class="notas-aviso">Conectando…</p>'; return; }
+      const { data: st, error } = await sb.rpc("anotacao_status", { p_jogador: eu });
+      if (error) { box.innerHTML = `<p class="notas-aviso">⚠️ ${esc(error.message)}</p>`; return; }
+      if (st === "fora_da_mesa") { box.innerHTML = '<p class="notas-aviso">Você não está nessa mesa, então não tem anotações aqui.</p>'; return; }
+      if (st === "sem_pin") {
+        box.innerHTML = formPin("Crie seu PIN", "Suas anotações são <b>só suas</b>: nem o mestre nem os outros jogadores conseguem ler. Crie um PIN (mínimo 4 caracteres) pra proteger. <b>Não esqueça!</b>", "Criar PIN", null, true);
+        box.querySelector("[data-pin-form]").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const f = e.target, msg = f.querySelector("[data-msg]");
+          if (f.pin.value !== f.pin2.value) { msg.textContent = "Os dois PINs não batem."; return; }
+          const { data: ok, error: err } = await sb.rpc("anotacao_criar_pin", { p_jogador: eu, p_pin: f.pin.value });
+          if (err || !ok) { msg.textContent = "⚠️ " + (err ? err.message : "Não consegui criar o PIN."); return; }
+          if (f.lembrar.checked) guardarPin(f.pin.value);
+          pinAtual = f.pin.value;
+          abrirNotas();
+        });
+        return;
+      }
+      // já tem PIN
+      if (pinAtual || pinGuardado()) { pinAtual = pinAtual || pinGuardado(); abrirNotas(); return; }
+      pedirPinNotas();
+    }
+    function pedirPinNotas(erro) {
+      const box = $("notas");
+      box.innerHTML = formPin("Digite seu PIN", erro || "Suas anotações estão trancadas. Digite o PIN que você criou.", "Abrir anotações");
+      box.querySelector("[data-pin-form]").addEventListener("submit", (e) => {
+        e.preventDefault();
+        pinAtual = e.target.pin.value;
+        if (e.target.lembrar.checked) guardarPin(pinAtual);
+        abrirNotas();
+      });
+    }
+    async function abrirNotas() {
+      const box = $("notas");
+      const { data: texto, error } = await sb.rpc("anotacao_ler", { p_jogador: eu, p_pin: pinAtual });
+      if (error) { pinAtual = null; esquecerPin(); pedirPinNotas("⚠️ PIN errado. Tenta de novo."); return; }
+      box.innerHTML = `
+        <textarea class="notas-texto" id="notas-texto" maxlength="20000" placeholder="${eu === MESTRE ? "Segredos da campanha, planos, NPCs, ganchos… só você vê." : "Pistas, nomes, coisas que seu personagem sabe… só você vê."}"></textarea>
+        <div class="notas-rodape"><span id="notas-status">🔒 Só você vê isso · salva sozinho</span>
+          <button class="botao" type="button" id="trancar">Trancar e esquecer PIN neste navegador</button></div>`;
+      const ta = $("notas-texto");
+      ta.value = texto || "";
+      ta.addEventListener("input", () => {
+        $("notas-status").textContent = "Salvando…";
+        clearTimeout(salvarDepois);
+        salvarDepois = setTimeout(async () => {
+          const { error: err } = await sb.rpc("anotacao_salvar", { p_jogador: eu, p_pin: pinAtual, p_texto: ta.value });
+          $("notas-status").textContent = err ? "⚠️ Não salvou: " + err.message : "✓ Salvo · só você vê isso";
+        }, 1000);
+      });
+      $("trancar").addEventListener("click", () => { pinAtual = null; esquecerPin(); pedirPinNotas("Trancado. Digite o PIN pra abrir de novo."); });
+    }
+
+    // ===== LORE DA CAMPANHA =====
+    let lore = [];
+    async function carregarLore() {
+      const { data, error } = await sb.from("lore_campanha").select("*").order("ordem").order("id");
+      if (error) { $("lore-lista").innerHTML = `<p class="vazio-feed">⚠️ ${esc(error.message)}</p>`; return; }
+      lore = data; desenharLore();
+    }
+    function desenharLore() {
+      const lista = $("lore-lista");
+      const mestre = eu === MESTRE;
+      lista.innerHTML = lore.length ? "" : `<p class="vazio-feed">${mestre ? "A Lore ainda está em branco. Escreva o primeiro trecho acima!" : "O mestre ainda não escreveu nada. Aguarde…"}</p>`;
+      lore.forEach((t) => {
+        const el = document.createElement("article");
+        el.className = "cartao trecho";
+        el.innerHTML = `<h3>${esc(t.titulo)}</h3><time>${new Date(t.criado_em).toLocaleDateString("pt-BR")}</time>
+          <div class="texto-lore">${esc(t.texto)}</div>
+          ${mestre ? '<div class="acoes-trecho"><button class="botao" data-editar type="button">Editar</button><button class="botao" data-apagar type="button">Apagar</button></div>' : ""}`;
+        if (mestre) {
+          el.querySelector("[data-editar]").addEventListener("click", () => editorLore(t));
+          el.querySelector("[data-apagar]").addEventListener("click", async () => {
+            if (!confirm(`Apagar o trecho "${t.titulo}"? Não dá pra desfazer.`)) return;
+            const pin = await pinDoMestre(); if (!pin) return;
+            const { error } = await sb.rpc("lore_apagar", { p_pin: pin, p_id: t.id });
+            if (error) { alert("⚠️ " + error.message); pinAtual = null; esquecerPin(); return; }
+            carregarLore();
+          });
+        }
+        lista.append(el);
+      });
+    }
+    async function pinDoMestre() {
+      if (pinAtual || pinGuardado()) return pinAtual || pinGuardado();
+      const pin = prompt("Digite seu PIN de mestre (o mesmo das suas anotações):");
+      if (pin) pinAtual = pin;
+      return pin;
+    }
+    function editorLore(trecho) {
+      const box = $("lore-editor");
+      if (eu !== MESTRE) { box.innerHTML = ""; return; }
+      box.innerHTML = `<form class="cartao lore-form">
+          <h3 style="font-family: var(--fonte-titulo); color:#fff;">${trecho ? "✏️ Editando trecho" : "✍️ Escrever novo trecho da Lore"}</h3>
+          <input class="campo-mesa" name="titulo" maxlength="120" placeholder="Título (ex: Capítulo 1 — A chegada a Valkaria)" required value="${trecho ? esc(trecho.titulo) : ""}">
+          <textarea class="campo-mesa" name="texto" maxlength="20000" placeholder="Escreva a história… todo mundo vai ver.">${trecho ? esc(trecho.texto) : ""}</textarea>
+          <div class="acoes-form"><span class="msg-mesa" data-msg></span>
+            ${trecho ? '<button class="botao vazado" type="button" data-cancelar>Cancelar</button>' : ""}
+            <button class="botao" type="submit">${trecho ? "Salvar" : "Publicar"}</button></div>
+        </form>`;
+      const f = box.querySelector("form");
+      f.querySelector("[data-cancelar]")?.addEventListener("click", () => editorLore(null));
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = f.querySelector("[data-msg]");
+        if (eu === MESTRE && !(pinAtual || pinGuardado())) {
+          const { data: st } = await sb.rpc("anotacao_status", { p_jogador: eu });
+          if (st === "sem_pin") { msg.textContent = "Crie seu PIN primeiro na aba 📝 Anotações do Mestre."; return; }
+        }
+        const pin = await pinDoMestre(); if (!pin) return;
+        msg.textContent = "Salvando…";
+        const { error } = await sb.rpc("lore_salvar", { p_pin: pin, p_id: trecho ? trecho.id : null, p_titulo: f.titulo.value.trim(), p_texto: f.texto.value, p_ordem: trecho ? trecho.ordem : 0 });
+        if (error) { msg.textContent = "⚠️ " + error.message; pinAtual = null; esquecerPin(); return; }
+        editorLore(null); carregarLore();
+      });
+    }
+
+    // ===== LIGAR TUDO =====
+    (async () => {
+      if (!window.supabase) { status("Sem conexão", "erro"); $("feed").innerHTML = '<p class="vazio-feed">⚠️ Não consegui carregar a conexão com a mesa.</p>'; return; }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE);
+      const [okF, okR] = await Promise.all([carregarFichas(), carregarFeed()]);
+      mostrarQuem(); montarTestes();
+      if (eu === MESTRE) $("aba-notas-botao").textContent = "📝 Anotações do Mestre";
+      carregarLore(); editorLore(null);
+      abrirAba(location.hash.slice(1));
+      if (!okF || !okR) { status("Mesa não configurada", "erro"); return; }
+      sb.channel("mesa")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "rolagens" }, ({ new: r }) => {
+          const feed = $("feed"); feed.querySelector(".vazio-feed")?.remove();
+          feed.prepend(linhaRol(r, true));
+          while (feed.children.length > 60) feed.lastChild.remove();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "fichas" }, ({ new: f }) => {
+          fichas[f.jogador] = f; desenharFichas(); montarTestes();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "lore_campanha" }, () => carregarLore())
+        .subscribe((st) => {
+          if (st === "SUBSCRIBED") status("Ao vivo", "ao-vivo");
+          else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") status("Ao vivo indisponível", "erro");
+        });
+    })();
+  </script>
+</body>
+</html>
