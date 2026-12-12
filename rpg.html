@@ -17,29 +17,77 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206e">
+  <link rel="stylesheet" href="style.css?v=20261212a">
+  <style>
+    .mesa-luiz { --cor: #e0453a; text-align: center; margin-bottom: 40px; border-color: rgba(224, 69, 58, 0.45); }
+    .mesa-luiz.aberta { border-color: rgba(141, 255, 106, 0.6); box-shadow: 0 0 26px rgba(141, 255, 106, 0.18); }
+    .mesa-topo h2 { font-family: var(--fonte-titulo); font-size: clamp(1.2rem, 3.5vw, 1.6rem); letter-spacing: 3px; color: #fff; margin: 10px 0 6px; }
+    .mesa-status {
+      display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.8rem; letter-spacing: 1px;
+      border: 1px solid var(--borda); background: rgba(10, 0, 20, 0.7);
+    }
+    .mesa-luiz.aberta .mesa-status { border-color: #8dff6a; color: #8dff6a; animation: pulsar-mesa 1.8s ease-in-out infinite; }
+    @keyframes pulsar-mesa { 50% { box-shadow: 0 0 14px rgba(141, 255, 106, 0.55); } }
+    .mesa-sub { color: var(--texto-fraco); margin: 0 auto; max-width: 520px; }
+    .mesa-botoes { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .mesa-botoes .botao { font-size: 0.8rem; padding: 12px 20px; }
+    .botao.vazado { background: transparent; }
+    .mesa-tela { margin-top: 18px; }
+    .mesa-tela iframe { width: 100%; height: min(80vh, 760px); border: 1px solid var(--borda); border-radius: 12px; background: #000; }
+    .mesa-tela small { display: block; margin-top: 6px; color: var(--texto-fraco); }
+    .mesa-mestre { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgba(255, 213, 74, 0.4); }
+    .rotulo-mestre { font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: #ffd54a; margin-bottom: 10px; }
+    .linha-mestre { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .linha-mestre input {
+      flex: 1 1 280px; padding: 10px 12px; border-radius: 10px; font: inherit; color: #fff;
+      background: rgba(10, 0, 20, 0.8); border: 1px solid var(--borda);
+    }
+    .linha-mestre input:focus { outline: none; border-color: #ffd54a; }
+    .linha-mestre .botao { padding: 10px 16px; font-size: 0.68rem; }
+    .msg-mestre { min-height: 1.2em; margin: 8px 0 0; font-size: 0.85rem; color: var(--texto-fraco); }
+    .msg-mestre a { color: var(--roxo-claro); }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
   <main class="container">
     <h1 class="titulo">RPG</h1>
 
+    <!-- ===== MESA DO LUIZ: o link fica no Supabase e o mestre troca aqui pelo site ===== -->
+    <section class="cartao mesa-luiz" id="mesa-luiz">
+      <div class="mesa-topo">
+        <span class="mesa-status" id="mesa-status">⏳ Conferindo a mesa…</span>
+        <h2>🎲 Mesa de RPG</h2>
+        <p class="mesa-sub" id="mesa-sub">O site da mesa roda no PC do mestre. Quando ele abrir, o botão aparece aqui.</p>
+      </div>
+      <div class="mesa-botoes" id="mesa-botoes" hidden>
+        <a class="botao" id="mesa-entrar" target="_blank" rel="noopener">🚪 Entrar na mesa</a>
+        <button class="botao vazado" type="button" id="mesa-aqui">🖥️ Jogar aqui na página</button>
+      </div>
+      <div class="mesa-tela" id="mesa-tela" hidden>
+        <iframe id="mesa-iframe" title="Mesa de RPG" allow="clipboard-write; fullscreen; autoplay" referrerpolicy="no-referrer"></iframe>
+        <small>Se a mesa não aparecer aqui dentro, use o botão <b>Entrar na mesa</b>.</small>
+      </div>
+      <!-- só o mestre (e o admin) veem isso -->
+      <form class="mesa-mestre" id="mesa-mestre" hidden>
+        <div class="rotulo-mestre">👑 Controle do mestre</div>
+        <div class="linha-mestre">
+          <input id="mesa-link" type="url" maxlength="500" placeholder="Cole o link novo (https://....trycloudflare.com)" required>
+          <button class="botao" type="submit">Abrir mesa</button>
+          <button class="botao vazado" type="button" id="mesa-fechar">Fechar mesa</button>
+        </div>
+        <p class="msg-mestre" id="msg-mestre"></p>
+      </form>
+    </section>
+
     <h2 class="cartao" style="text-align:center; font-family: var(--fonte-titulo); letter-spacing: 2px; font-size: 1rem;">Em andamento</h2>
-    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 40px;">
+    <div style="display: flex; justify-content: center; margin-bottom: 40px;">
       <a class="item centro" href="rpg-atual.html" style="width: 100%; max-width: 300px;">
         <img src="images/load.gif" alt="">
         <div class="info">
           <h3>??????</h3>
-          <small>Tormenta · Mestrado por Luiz · ??/??/2026</small>
+          <small>Mestrado por ???? · ??/??/2026</small>
           <span class="tag">Em breve</span>
-        </div>
-      </a>
-      <!-- mesa ao vivo: rolagens e fichas compartilhadas (Supabase) -->
-      <a class="item centro" href="rpg-mesa.html" style="width: 100%; max-width: 300px; --cor: #e0453a;">
-        <img src="images/rpgdef.png" alt="">
-        <div class="info">
-          <h3>🎲 Mesa ao vivo</h3>
-          <small>Rolagens que todo mundo vê na hora + fichas de Tormenta</small>
-          <span class="tag" style="border-color:#8dff6a; color:#8dff6a;">Ao vivo</span>
         </div>
       </a>
     </div>
@@ -86,6 +134,75 @@
       </div>
     </div>
   </main>
-  <script src="script.js?v=20261206e"></script>
+  <script src="script.js?v=20261212a"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const linkOk = (l) => /^https:\/\/[^\s"'<>]+$/i.test(l || "");
+    let linkAtual = "";
+
+    function mostrarMesa(link, quando) {
+      linkAtual = linkOk(link) ? link : "";
+      const aberta = !!linkAtual;
+      $("mesa-luiz").classList.toggle("aberta", aberta);
+      $("mesa-status").textContent = aberta ? "🟢 Mesa aberta" : "🔴 Mesa fechada";
+      $("mesa-sub").textContent = aberta
+        ? "O mestre abriu a mesa" + (quando ? " às " + new Date(quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "") + ". Bora jogar!"
+        : "Mesa fechada no momento. Quando o mestre abrir, o botão aparece aqui sozinho.";
+      $("mesa-botoes").hidden = !aberta;
+      $("mesa-entrar").href = aberta ? linkAtual : "#";
+      // se a mesa mudou ou fechou, tira a versão "aqui dentro"
+      const iframe = $("mesa-iframe");
+      if (!aberta) { $("mesa-tela").hidden = true; iframe.removeAttribute("src"); }
+      else if (!$("mesa-tela").hidden && iframe.getAttribute("src") !== linkAtual) iframe.src = linkAtual;
+    }
+
+    $("mesa-aqui").addEventListener("click", () => {
+      const tela = $("mesa-tela");
+      tela.hidden = !tela.hidden;
+      $("mesa-aqui").textContent = tela.hidden ? "🖥️ Jogar aqui na página" : "✖ Fechar daqui";
+      if (!tela.hidden) { $("mesa-iframe").src = linkAtual; tela.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else $("mesa-iframe").removeAttribute("src");
+    });
+
+    async function ligarMesa() {
+      let sb;
+      try { sb = await pepinoSB(); } catch (e) { $("mesa-status").textContent = "⚠️ Sem conexão"; return; }
+      const { data, error } = await sb.from("config_site").select("valor, atualizado_em").eq("chave", "link_mesa_rpg").maybeSingle();
+      if (error) { $("mesa-status").textContent = "⚠️ " + error.message; return; }
+      mostrarMesa(data && data.valor, data && data.atualizado_em);
+
+      // atualiza sozinho quando o mestre troca o link
+      sb.channel("mesa-rpg")
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "config_site", filter: "chave=eq.link_mesa_rpg" },
+          ({ new: n }) => mostrarMesa(n.valor, n.atualizado_em))
+        .subscribe();
+
+      // controle do mestre
+      if (membroAtivo() && ["mestre", "admin"].includes(papelLogado())) {
+        $("mesa-mestre").hidden = false;
+        $("mesa-link").value = linkAtual;
+        const salvar = async (valor) => {
+          const msg = $("msg-mestre");
+          msg.textContent = "Salvando…";
+          const { data: linhas, error: err } = await sb.from("config_site")
+            .update({ valor, atualizado_em: new Date().toISOString() }).eq("chave", "link_mesa_rpg").select();
+          if (err) { msg.textContent = "⚠️ " + err.message; return; }
+          if (!linhas || !linhas.length) { msg.innerHTML = '⚠️ Não salvou. Sua sessão pode ter expirado: <a href="area.html?voltar=rpg.html">entre de novo</a>.'; return; }
+          mostrarMesa(linhas[0].valor, linhas[0].atualizado_em);
+          msg.textContent = valor ? "✓ Mesa aberta pra todo mundo!" : "✓ Mesa fechada.";
+        };
+        $("mesa-mestre").addEventListener("submit", (e) => {
+          e.preventDefault();
+          let l = $("mesa-link").value.trim();
+          if (!/^https?:\/\//i.test(l)) l = "https://" + l;
+          l = l.replace(/^http:\/\//i, "https://");
+          if (!linkOk(l)) { $("msg-mestre").textContent = "⚠️ Link inválido."; return; }
+          salvar(l);
+        });
+        $("mesa-fechar").addEventListener("click", () => { $("mesa-link").value = ""; salvar(""); });
+      }
+    }
+    ligarMesa();
+  </script>
 </body>
 </html>

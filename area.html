@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206e">
+  <link rel="stylesheet" href="style.css?v=20261212a">
   <style>
     .caixa { max-width: 420px; margin: 0 auto; text-align: center; }
     .caixa .cadeado { font-size: 2.6rem; margin-bottom: 8px; }
@@ -36,7 +36,11 @@
     .form #usuario { padding-left: 32px; }
     .form input:focus { outline: none; border-color: var(--roxo-claro); box-shadow: 0 0 14px rgba(160, 32, 240, 0.5); }
     .form .botao { justify-content: center; margin-top: 6px; border: 1px solid var(--roxo-claro); }
-    .erro { min-height: 1.4em; color: #ff7a7a; font-size: 0.85rem; text-align: center; }
+    .erro { min-height: 1.4em; color: #ff7a7a; font-size: 0.9rem; text-align: center; margin-bottom: 10px; }
+    .botao-discord { justify-content: center; gap: 10px; background: #5865f2; border: 1px solid #8891f7; font-size: 0.85rem; padding: 14px 22px; }
+    .botao-discord:hover { background: #4752c4; }
+    .botao-discord img { width: 22px; height: 22px; }
+    .botao-discord[disabled] { opacity: 0.6; cursor: wait; }
     .tremer { animation: tremer 0.4s; }
     @keyframes tremer { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 
@@ -112,26 +116,34 @@
     <h1 class="titulo">Área de membros</h1>
 
     <!-- tela de login -->
-    <section id="tela-login" class="cartao caixa" hidden>
-      <div class="cadeado">🔒</div>
-      <p class="sub">Só pra quem é do Pepino. Entre com seu @ do Discord.</p>
-      <form class="form" id="form-login" autocomplete="off">
-        <label>Seu @
-          <span class="campo"><span class="arroba-fixa">@</span><input id="usuario" type="text" required autocapitalize="none" spellcheck="false"></span>
-        </label>
-        <label>Senha
-          <input id="senha" type="password" placeholder="••••" required>
-        </label>
-        <div class="erro" id="erro"></div>
-        <button class="botao" type="submit">Entrar</button>
-      </form>
+    <section id="tela-login" class="cartao caixa">
+      <div class="cadeado" id="cadeado">🔒</div>
+      <p class="sub" id="sub-login">Só pra quem é do Pepino. Entre com a sua conta do Discord.</p>
+      <div class="erro" id="erro"></div>
+      <button class="botao botao-discord" id="entrar-discord" type="button">
+        <img src="images/disc.png" alt=""> Entrar com Discord
+      </button>
+    </section>
+
+    <!-- membro ocioso: está logado, mas não acessa a área -->
+    <section id="tela-ocioso" class="cartao caixa" hidden>
+      <div class="cadeado">⏸️</div>
+      <p class="ola" style="margin-bottom: 12px;">Olá, <b id="nome-ocioso"></b>!</p>
+      <p class="sub">Atualmente você não está autorizado a entrar aqui. Mas você ainda pode editar seu perfil na página de membros.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a class="botao" href="membros.html?editar=1">✏️ Editar meu perfil</a>
+        <button class="botao botao-sair" type="button" data-sair>Sair</button>
+      </div>
     </section>
 
     <!-- depois de entrar -->
     <div id="tela-membro" hidden>
       <div class="cartao boas-vindas">
         <p class="ola">Bem-vindo, <b id="nome-membro"></b>!</p>
-        <button class="botao botao-sair" id="sair" type="button">Sair</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="botao botao-sair" href="membros.html?editar=1">✏️ Editar meu perfil</a>
+          <button class="botao botao-sair" type="button" data-sair>Sair</button>
+        </div>
       </div>
 
       <!-- ===== JÁ DISPONÍVEL ===== -->
@@ -161,6 +173,18 @@
           </div>
           <small class="dica-win">Se o Windows avisar que "protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</small>
         </div>
+        <div class="cartao beneficio efeito" style="--cor: #c07bff">
+          <div class="cab">
+            <img class="ico-px" src="images/unknown.png" alt="" style="image-rendering: auto; border-radius: 8px; object-fit: cover;">
+            <div>
+              <h3>Vanae, o jogo</h3>
+              <span class="selo-antecipado" style="color:#c07bff; border-color:#c07bff; background: rgba(192,123,255,0.1);">Protótipo</span>
+            </div>
+          </div>
+          <p>Um jogo baseado na história do <b>RPG Vanae</b>, sendo desenvolvido pelo <b>Felipe</b>. Membros podem jogar o protótipo.</p>
+          <p class="aviso-dev" style="border-left-color:#c07bff; background: rgba(192,123,255,0.08);">💜 Quem tiver interesse em ajudar a custear o projeto, entre em contato com o <b>@fekkho</b>.</p>
+          <a class="botao" id="area-vanae" target="_blank" rel="noopener">🎮 Jogar o protótipo</a>
+        </div>
       </div>
 
       <!-- ===== EM OBRAS ===== -->
@@ -174,58 +198,87 @@
       </section>
     </div>
   </main>
-  <script src="script.js?v=20261206e"></script>
+  <script src="script.js?v=20261212a"></script>
   <script>
     const telaLogin = document.getElementById("tela-login");
     const telaMembro = document.getElementById("tela-membro");
+    const telaOcioso = document.getElementById("tela-ocioso");
+    const erro = document.getElementById("erro");
+    const botaoDiscord = document.getElementById("entrar-discord");
+    // se veio de outra página (ex: area.html?voltar=lore.html), volta pra ela depois de entrar
+    const voltar = new URLSearchParams(location.search).get("voltar");
+    const voltarValido = voltar && /^[a-z0-9-]+\.html$/.test(voltar) ? voltar : null;
 
-    function mostrar() {
-      const quem = usuarioLogado();
-      telaLogin.hidden = !!quem;
-      telaMembro.hidden = !quem;
-      if (quem) {
-        document.getElementById("nome-membro").textContent = "@" + quem;
-        recolherLateral(); // logado: a barra lateral já abre recolhida
-        // acesso antecipado ao instalador do PCV3 (links ficam no script.js)
-        if (typeof INSTALADOR_PCV3 !== "undefined") {
-          document.getElementById("area-baixar-exe").href = INSTALADOR_PCV3.exe;
-          document.getElementById("area-baixar-zip").href = INSTALADOR_PCV3.zip;
-        }
+    function tela(qual) {
+      telaLogin.hidden = qual !== "login";
+      telaMembro.hidden = qual !== "ativo";
+      telaOcioso.hidden = qual !== "ocioso";
+    }
+    function recusar(mensagem) {
+      erro.textContent = mensagem;
+      tela("login");
+      telaLogin.classList.remove("tremer"); void telaLogin.offsetWidth; telaLogin.classList.add("tremer");
+    }
+
+    function mostrarAtivo() {
+      tela("ativo");
+      document.getElementById("nome-membro").textContent = "@" + usuarioLogado();
+      recolherLateral(); // logado: a barra lateral já abre recolhida
+      // acesso antecipado ao instalador do PCV3 (links ficam no script.js)
+      if (typeof INSTALADOR_PCV3 !== "undefined") {
+        document.getElementById("area-baixar-exe").href = INSTALADOR_PCV3.exe;
+        document.getElementById("area-baixar-zip").href = INSTALADOR_PCV3.zip;
       }
+      document.getElementById("area-vanae").href = LINK_VANAE;
     }
 
-    async function hash(texto) {
-      const dados = new TextEncoder().encode(texto);
-      const h = await crypto.subtle.digest("SHA-256", dados);
-      return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
+    // confere com o Supabase quem é a pessoa logada no Discord
+    async function conferir() {
+      // enquanto confere, já mostra o que o navegador lembra (evita "piscar" a tela de login)
+      if (membroAtivo()) mostrarAtivo();
+      else if (usuarioLogado()) { tela("ocioso"); document.getElementById("nome-ocioso").textContent = "@" + usuarioLogado(); }
+      let sb;
+      try { sb = await pepinoSB(); } catch (e) { erro.textContent = "⚠️ " + e.message; return; }
+      const { data } = await sb.auth.getSession();
+      if (!data.session) { const tinha = usuarioLogado(); limparLogin(); tela("login"); if (tinha) location.reload(); return; }
 
-    document.getElementById("form-login").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const erro = document.getElementById("erro");
-      const usuario = document.getElementById("usuario").value.trim().replace(/^@/, "").toLowerCase();
-      const senha = document.getElementById("senha").value;
-      let mensagem = "";
-      if (LOGIN_EX.includes(usuario)) mensagem = "Você não pode entrar aqui.";
-      else if (LOGIN_OCIOSOS.includes(usuario)) mensagem = "Atualmente você não está autorizado a entrar aqui.";
-      else if (!LOGIN_ATIVOS.includes(usuario)) mensagem = "Esse usuário não faz parte dos membros do Pepino.";
-      else if ((await hash(senha)) !== senhaHashDe(usuario)) mensagem = "Senha incorreta.";
-      if (mensagem) {
-        erro.textContent = mensagem;
-        telaLogin.classList.remove("tremer"); void telaLogin.offsetWidth; telaLogin.classList.add("tremer");
+      const { data: info, error } = await sb.rpc("vincular_membro");
+      if (error) { recusar("⚠️ Erro ao conferir seu login: " + error.message); return; }
+      const antes = usuarioLogado() + "|" + situacaoLogado();
+      if (info.situacao === "ativo" || info.situacao === "ocioso") {
+        guardarLogin(info);
+        if (voltarValido && info.situacao === "ativo") { location.href = voltarValido; return; }
+        // recarrega uma vez pra atualizar o botão do cabeçalho
+        if (antes !== info.usuario + "|" + info.situacao) { location.replace(location.pathname); return; }
+        if (info.situacao === "ativo") mostrarAtivo();
+        else { tela("ocioso"); document.getElementById("nome-ocioso").textContent = "@" + info.usuario; }
         return;
       }
-      try { localStorage.setItem("pepino-membro", usuario); } catch (err) {}
-      // se veio de outra página (ex: area.html?voltar=lore.html), volta pra ela
-      const voltar = new URLSearchParams(location.search).get("voltar");
-      if (voltar && /^[a-z0-9-]+\.html$/.test(voltar)) location.href = voltar;
-      else location.reload(); // recarrega pra atualizar o botão do cabeçalho
+      await sairDoSite();
+      if (info.situacao === "ex") recusar("Você não pode entrar aqui.");
+      else if (info.situacao === "conflito") recusar("Esse membro já está ligado a outra conta do Discord. Fale com o @fekkho.");
+      else recusar(`A conta @${info.usuario || "?"} não faz parte dos membros do Pepino.`);
+    }
+
+    botaoDiscord.addEventListener("click", async () => {
+      botaoDiscord.disabled = true;
+      erro.textContent = "";
+      try {
+        const sb = await pepinoSB();
+        const volta = location.origin + location.pathname + (voltarValido ? "?voltar=" + voltarValido : "");
+        const { error } = await sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: volta, scopes: "identify" } });
+        if (error) throw error;
+      } catch (e) {
+        botaoDiscord.disabled = false;
+        recusar("⚠️ " + (e.message || "Não consegui abrir o Discord."));
+      }
     });
 
-    document.getElementById("sair").addEventListener("click", () => {
-      try { localStorage.removeItem("pepino-membro"); } catch (err) {}
-      location.reload();
-    });
+    document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      await sairDoSite();
+      location.replace(location.pathname);
+    }));
 
     // easter egg: clicar no Rory toca o áudio (clicar de novo recomeça)
     const rory = document.getElementById("rory");
@@ -236,7 +289,7 @@
       rory.classList.remove("falando"); void rory.offsetWidth; rory.classList.add("falando");
     });
 
-    mostrar();
+    conferir();
   </script>
 </body>
 </html>

@@ -372,19 +372,10 @@ main { flex: 1; width: 100%; }
   border-top: 1px solid var(--borda);
   background: linear-gradient(to top, rgba(90, 24, 154, 0.25), transparent);
 }
-.portal {
-  display: inline-block;
-  width: 64px;
-  transition: transform 0.4s, filter 0.4s;
-  filter: drop-shadow(0 0 10px rgba(160, 32, 240, 0.5));
-}
-.portal:hover, .portal:focus-visible {
-  transform: scale(1.1) rotate(-3deg);
-  filter: drop-shadow(0 0 28px rgba(199, 125, 255, 0.95));
-  outline: none;
-}
-.portal img { animation: flutuar 3s ease-in-out infinite; }
 .rodape p {
+  width: 100%;
+  margin: 0;
+  text-align: center;
   font-family: var(--fonte-titulo);
   font-size: 0.75rem;
   letter-spacing: 3px;
@@ -494,7 +485,6 @@ body.natal .item .info, body.natal .proj .corpo { padding-bottom: 26px; }
   .container { padding: 32px 16px; }
   .cartao { padding: 18px; }
   .rodape { gap: 10px; padding: 16px 12px; flex-wrap: nowrap; }
-  .portal { width: 44px; flex-shrink: 0; }
   .rodape p { font-size: 0.6rem; letter-spacing: 1px; }
 }
 

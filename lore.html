@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206e">
+  <link rel="stylesheet" href="style.css?v=20261212a">
   <style>
     .dica-estante { text-align: center; color: var(--texto-fraco); margin: -16px 0 28px; font-size: 0.9rem; }
     .dica-estante a { color: var(--roxo-claro); }
@@ -394,7 +394,7 @@
     <p>Junto com essa saída, uma menina que tinha entrado recentemente na call e conversava com o Bandeco sentiu pena dele e saiu também. Até hoje, os dois namoram.</p>
   </template>
 
-  <script src="script.js?v=20261206e"></script>
+  <script src="script.js?v=20261212a"></script>
   <script>
     const livros = [...document.querySelectorAll(".livro[data-cap]")];
     const romanos = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -510,12 +510,12 @@
     document.getElementById("fechar-aviso").addEventListener("click", fecharAviso);
     aviso.addEventListener("click", (e) => { if (e.target === aviso) fecharAviso(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aviso.classList.contains("aberto")) fecharAviso(); });
-    if (!usuarioLogado()) {
+    if (!membroAtivo()) {
       document.getElementById("dica-estante").innerHTML =
         '🔒 Os livros são lacrados. <a href="area.html?voltar=lore.html">Entre na Área de membros</a> pra ler.';
     }
 
-    livros.forEach((livro, i) => livro.addEventListener("click", () => (usuarioLogado() ? abrir(i) : mostrarAviso())));
+    livros.forEach((livro, i) => livro.addEventListener("click", () => (membroAtivo() ? abrir(i) : mostrarAviso())));
     document.querySelectorAll(".livro.trancado").forEach((l) =>
       l.addEventListener("click", () => { l.classList.remove("balanca"); void l.offsetWidth; l.classList.add("balanca"); })
     );

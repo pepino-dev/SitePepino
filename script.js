@@ -17,7 +17,6 @@ const MENU = [
 ];
 // (use "icone" pra emoji ou "imagem" pra um arquivo da pasta images)
 
-const GITHUB = "https://github.com/pepino-dev";
 
 // ---------- TAXA DO PEPINOCRAFT V3 ----------
 // Quem vai jogar. Quando alguém pagar, troque o "pagou: false" dele por "pagou: true".
@@ -199,29 +198,66 @@ function montarDebug() {
   });
 }
 
-// ---------- Área de membros (login "de mentirinha") ----------
-// Os @ do Discord (sem o @), separados por situação. Só os ATIVOS conseguem entrar.
-// Pra mudar alguém de situação, recorte o @ e cole na outra lista.
-const LOGIN_ATIVOS = [
-  "fekkho", "httpspedru", "brenex5212", "leothenard", "luizz1603", "lucasbcc",
-  "furmelancholy", "seupaidecalcinha6026", "rodrekee", "ouhkaes",
-];
-const LOGIN_OCIOSOS = ["gabigrc", "gisicolin", "furyed_"];
-const LOGIN_EX = ["bandeco", "fencer"];
-// A senha não fica escrita aqui, só um "código" dela (SHA-256).
-// Pra trocar a senha, peça pro Claude gerar o código da senha nova.
-const LOGIN_SENHA_HASH = "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3";
-// quem tem senha própria (em vez da senha geral)
-const LOGIN_SENHAS_PROPRIAS = {
-  fekkho: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
-};
-// quem é administrador (vê os botões de teste de tema)
+// ---------- Login com Discord (Supabase) ----------
+// Quem é ativo, ocioso ou ex-membro fica na tabela "membros" do Supabase
+// (Supabase > Table Editor > membros). Pra mudar alguém de situação, edite lá.
+//   ativo  -> entra e acessa a Área de membros
+//   ocioso -> entra (edita o próprio perfil), mas não acessa a Área de membros
+//   ex     -> não consegue entrar
+const SUPABASE_URL = "https://bqyttasksnvdwaksnwci.supabase.co";
+const SUPABASE_CHAVE = "sb_publishable_msj8-DKMYMZxR0K781Jh-A_PWuecUtL"; // chave pública, pode ficar no site
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
+// link do protótipo do Vanae (jogo) — só aparece pra membros ativos e ociosos logados
+const LINK_VANAE = "https://fekkho.github.io/Vanae/";
+// quem é administrador (vê o painel de Debug)
 const ADMINS = ["fekkho"];
-function senhaHashDe(usuario) { return LOGIN_SENHAS_PROPRIAS[usuario] || LOGIN_SENHA_HASH; }
-function ehAdmin() { return ADMINS.includes(usuarioLogado()); }
 
-function usuarioLogado() {
-  try { return localStorage.getItem("pepino-membro"); } catch (e) { return null; }
+// carrega o Supabase só quando alguma página precisa
+let _pepinoSB = null;
+function pepinoSB() {
+  if (!_pepinoSB) {
+    _pepinoSB = new Promise((ok, falha) => {
+      const criar = () => ok(window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE));
+      if (window.supabase && window.supabase.createClient) return criar();
+      const s = document.createElement("script");
+      s.src = SUPABASE_JS;
+      s.onload = criar;
+      s.onerror = () => { _pepinoSB = null; falha(new Error("Não consegui conectar ao Supabase.")); };
+      document.head.append(s);
+    });
+  }
+  return _pepinoSB;
+}
+
+// quem está logado fica lembrado no navegador (conferido com o Supabase a cada visita)
+function lerLocal(chave) { try { return localStorage.getItem(chave); } catch (e) { return null; } }
+function usuarioLogado() { return lerLocal("pepino-membro"); }
+function situacaoLogado() { return lerLocal("pepino-situacao"); }
+function papelLogado() { return lerLocal("pepino-papel"); }
+function membroAtivo() { return !!usuarioLogado() && situacaoLogado() === "ativo"; }
+function ehAdmin() { return membroAtivo() && ADMINS.includes(usuarioLogado()); }
+function guardarLogin(info) {
+  try {
+    localStorage.setItem("pepino-membro", info.usuario);
+    localStorage.setItem("pepino-situacao", info.situacao);
+    localStorage.setItem("pepino-papel", info.papel || "membro");
+  } catch (e) {}
+}
+function limparLogin() {
+  try { ["pepino-membro", "pepino-situacao", "pepino-papel"].forEach((c) => localStorage.removeItem(c)); } catch (e) {}
+}
+async function sairDoSite() {
+  try { const sb = await pepinoSB(); await sb.auth.signOut(); } catch (e) {}
+  limparLogin();
+}
+// se o navegador acha que está logado mas a sessão do Discord acabou, desloga
+async function conferirSessao() {
+  if (!usuarioLogado() || /area\.html$/.test(location.pathname)) return;
+  try {
+    const sb = await pepinoSB();
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { limparLogin(); location.reload(); }
+  } catch (e) {}
 }
 
 // ---------- monta a barra de cima e a barra lateral ----------
@@ -285,15 +321,11 @@ function montarNav() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("lateral-aberta"); });
 }
 
-// ---------- monta o rodapé com a caixa portal ----------
+// ---------- monta o rodapé ----------
 function montarRodape() {
   const rodape = document.createElement("footer");
   rodape.className = "rodape";
-  rodape.innerHTML = `
-    <a class="portal" href="${GITHUB}" target="_blank" rel="noopener" title="GitHub do Pepino">
-      <img src="images/Portal_Box_sprite_001.webp" alt="Caixa portal — abre o GitHub">
-    </a>
-    <p>Site Oficial do Pepino - by <a href="membros.html#felipe">@fekkho</a></p>`;
+  rodape.innerHTML = `<p>Site Oficial do Pepino - by <a href="membros.html#felipe">@fekkho</a></p>`;
   document.body.append(rodape);
 }
 
@@ -632,3 +664,4 @@ ativarInclinacao();
 aplicarLogos();
 if (temaNatal()) montarVaral();
 if (ehAdmin()) montarDebug();
+conferirSessao();

@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206e">
+  <link rel="stylesheet" href="style.css?v=20261212a">
   <style>
     .categoria {
       display: flex;
@@ -158,6 +158,33 @@
       .extra .cargos { align-items: center; }
       .extra .redes { justify-content: center; }
     }
+    /* ===== editar meu perfil ===== */
+    .barra-editar { display: flex; justify-content: center; margin: -10px 0 24px; }
+    .editor-fundo {
+      position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 16px;
+      background: rgba(5, 0, 12, 0.78); backdrop-filter: blur(6px); animation: abrir-card 0.25s ease;
+    }
+    .editor-perfil { width: min(520px, 100%); max-height: 92vh; overflow-y: auto; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .editor-perfil h2 { font-family: var(--fonte-titulo); font-size: 1.1rem; letter-spacing: 2px; color: #fff; text-align: center; }
+    .foto-editar { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .foto-editar img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--roxo-claro); box-shadow: 0 0 18px rgba(160, 32, 240, 0.5); }
+    .foto-editar small { color: var(--texto-fraco); font-size: 0.75rem; }
+    .editor-perfil .rotulo { display: flex; flex-direction: column; gap: 6px; font-family: var(--fonte-titulo); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--roxo-claro); }
+    .editor-perfil .rotulo small { font-family: var(--fonte-texto); letter-spacing: 0; color: var(--texto-fraco); text-transform: none; align-self: flex-end; margin-top: -18px; }
+    .campo-perfil {
+      width: 100%; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 0.95rem; text-transform: none; letter-spacing: 0;
+      color: #fff; background: rgba(10, 0, 20, 0.8); border: 1px solid var(--borda);
+    }
+    .campo-perfil:focus { outline: none; border-color: var(--roxo-claro); box-shadow: 0 0 12px rgba(160, 32, 240, 0.45); }
+    textarea.campo-perfil { resize: vertical; line-height: 1.5; }
+    .linha-rede { display: grid; grid-template-columns: 130px 1fr 34px; gap: 8px; margin-bottom: 8px; }
+    .linha-rede .tirar { border: 1px solid var(--borda); border-radius: 10px; background: transparent; color: #ff7a7a; font-size: 1.2rem; cursor: pointer; }
+    .botao-pequeno { padding: 8px 14px; font-size: 0.65rem; cursor: pointer; width: fit-content; }
+    .botao.vazado { background: transparent; }
+    .msg-perfil { min-height: 1.2em; color: #ffb4b4; font-size: 0.85rem; text-align: center; margin: 0; }
+    .msg-perfil a { color: var(--roxo-claro); }
+    .acoes-perfil { display: flex; justify-content: flex-end; gap: 10px; }
+    @media (max-width: 500px) { .linha-rede { grid-template-columns: 1fr 34px; } .linha-rede input { grid-column: 1 / -1; grid-row: 2; } }
   </style>
 </head>
 <body>
@@ -228,16 +255,30 @@
       return c.startsWith("*") ? `<span class="fundador-antigo">${esc(c.slice(1))}</span>` : `<span>${esc(c)}</span>`;
     }
 
+    // redes sociais: ícone de imagem (pasta images) ou emoji
+    const TIPOS_REDE = {
+      Discord: { img: "disc.png" }, Instagram: { emoji: "📸" }, "Twitter/X": { emoji: "🐦" }, TikTok: { emoji: "🎵" },
+      YouTube: { emoji: "▶️" }, Twitch: { emoji: "🟣" }, Steam: { emoji: "🎮" }, Spotify: { emoji: "🎧" }, Site: { emoji: "🔗" },
+    };
+    const linkSeguro = (l) => /^https:\/\/[^\s"'<>]+$/i.test(String(l || ""));
+    function redesHTML(redes) {
+      return (redes || []).filter((r) => linkSeguro(r.link)).map((r) => {
+        const tipo = TIPOS_REDE[r.nome] || {};
+        const img = r.icone || tipo.img;
+        const ico = img ? `<img src="images/${esc(img)}" alt="">` : tipo.emoji ? `<span aria-hidden="true">${tipo.emoji}</span> ` : "";
+        return `<a href="${esc(r.link)}" target="_blank" rel="noopener">${ico}${esc(r.nome)}</a>`;
+      }).join("");
+    }
+
     function cardHTML(m) {
       const principal = m.ex ? "" : m.fundador
         ? `<span class="fundador">Fundador Pepino</span>`
         : `<span class="pepino">Membro Pepino</span>`;
       const cargos = (m.cargos || []).length
         ? `<h4>Outros cargos</h4><div class="cargos">${m.cargos.map(cargoHTML).join("")}</div>` : "";
-      const redes = `<h4>Redes sociais</h4><div class="redes">${(m.redes || [])
-            .map((r) => `<a href="${esc(r.link)}" target="_blank" rel="noopener">${r.icone ? `<img src="images/${esc(r.icone)}" alt="">` : ""}${esc(r.nome)}</a>`).join("")}</div>`;
+      const redes = `<h4>Redes sociais</h4><div class="redes">${redesHTML(m.redes)}</div>`;
       return `
-        <div class="item membro" tabindex="0" id="${slug(m.nome)}">
+        <div class="item membro" tabindex="0" id="${slug(m.nome)}" data-usuario="${esc((m.arroba || "").replace(/^@/, "").toLowerCase())}">
           <button class="fechar" type="button" aria-label="Fechar">×</button>
           <div class="topo">
             <span class="foto"><img src="images/${esc(m.foto)}" alt=""><img class="gorro" src="images/hat.webp" alt="" loading="lazy"></span>
@@ -289,6 +330,155 @@
       });
     });
   </script>
-  <script src="script.js?v=20261206e"></script>
+  <script src="script.js?v=20261212a"></script>
+  <script>
+    /* ================= PERFIS EDITÁVEIS (Supabase) ================= */
+    const dadosMembro = {}; // usuario -> { foto, descricao, redes, foto_url }
+    Object.values(MEMBROS).flat().forEach((m) => {
+      if (!m.arroba) return;
+      const u = m.arroba.replace(/^@/, "").toLowerCase();
+      dadosMembro[u] = { nome: m.nome, foto: "images/" + m.foto, descricao: m.descricao || "", redes: (m.redes || []).map((r) => ({ nome: r.nome, link: r.link })) };
+    });
+
+    function aplicarPerfil(p) {
+      const card = document.querySelector(`.membro[data-usuario="${CSS.escape(p.usuario)}"]`);
+      const d = dadosMembro[p.usuario];
+      if (!card || !d) return;
+      if (p.foto_url && linkSeguro(p.foto_url)) { d.foto = p.foto_url; card.querySelector(".foto img").src = p.foto_url; }
+      d.descricao = p.descricao || "";
+      d.redes = Array.isArray(p.redes) ? p.redes : [];
+      card.querySelector(".descricao").textContent = d.descricao;
+      card.querySelector(".extra .redes").innerHTML = redesHTML(d.redes);
+    }
+
+    async function carregarPerfis() {
+      try {
+        const sb = await pepinoSB();
+        const { data, error } = await sb.from("perfis").select("usuario, foto_url, descricao, redes");
+        if (!error && data) data.forEach(aplicarPerfil);
+      } catch (e) {}
+    }
+
+    /* ---------- editor do próprio perfil ---------- */
+    const eu = usuarioLogado();
+    if (eu && dadosMembro[eu]) {
+      const barra = document.createElement("div");
+      barra.className = "barra-editar";
+      barra.innerHTML = `<button class="botao" type="button" id="abrir-editor">✏️ Editar meu perfil</button>`;
+      document.querySelector(".titulo").after(barra);
+      document.getElementById("abrir-editor").addEventListener("click", abrirEditor);
+    }
+
+    let fotoNova = null;
+    function linhaRede(r = { nome: "Discord", link: "" }) {
+      const opcoes = Object.keys(TIPOS_REDE).map((t) => `<option${t === r.nome ? " selected" : ""}>${t}</option>`).join("");
+      const div = document.createElement("div");
+      div.className = "linha-rede";
+      div.innerHTML = `<select class="campo-perfil">${opcoes}</select>
+        <input class="campo-perfil" type="url" maxlength="300" placeholder="https://..." value="${esc(r.link || "")}">
+        <button type="button" class="tirar" aria-label="Remover rede">×</button>`;
+      div.querySelector(".tirar").addEventListener("click", () => div.remove());
+      return div;
+    }
+
+    function abrirEditor() {
+      const d = dadosMembro[eu];
+      fotoNova = null;
+      const fundo = document.createElement("div");
+      fundo.className = "editor-fundo";
+      fundo.innerHTML = `
+        <form class="cartao editor-perfil" role="dialog" aria-modal="true" aria-label="Editar meu perfil">
+          <h2>✏️ Meu perfil</h2>
+          <div class="foto-editar">
+            <img id="previa-foto" src="${esc(d.foto)}" alt="Sua foto">
+            <label class="botao botao-pequeno">📷 Trocar foto<input type="file" id="arquivo-foto" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+            <small>A foto é cortada em quadrado e reduzida automaticamente.</small>
+          </div>
+          <label class="rotulo">Descrição <small id="conta-desc"></small>
+            <textarea class="campo-perfil" id="desc" maxlength="600" rows="4" placeholder="Fale um pouco sobre você...">${esc(d.descricao)}</textarea>
+          </label>
+          <div class="rotulo">Redes sociais</div>
+          <div id="lista-redes"></div>
+          <button class="botao botao-pequeno vazado" type="button" id="mais-rede">+ Adicionar rede</button>
+          <p class="msg-perfil" id="msg-perfil"></p>
+          <div class="acoes-perfil">
+            <button class="botao vazado" type="button" id="cancelar-perfil">Cancelar</button>
+            <button class="botao" type="submit" id="salvar-perfil">Salvar</button>
+          </div>
+        </form>`;
+      document.body.append(fundo);
+      const lista = fundo.querySelector("#lista-redes");
+      d.redes.forEach((r) => lista.append(linhaRede(r)));
+      fundo.querySelector("#mais-rede").addEventListener("click", () => { if (lista.children.length < 8) lista.append(linhaRede()); });
+      const desc = fundo.querySelector("#desc"), conta = fundo.querySelector("#conta-desc");
+      const contar = () => (conta.textContent = `${desc.value.length}/600`);
+      desc.addEventListener("input", contar); contar();
+      const fechar = () => fundo.remove();
+      fundo.querySelector("#cancelar-perfil").addEventListener("click", fechar);
+      fundo.addEventListener("click", (e) => { if (e.target === fundo) fechar(); });
+      fundo.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+      fundo.querySelector("#arquivo-foto").addEventListener("change", async (e) => {
+        const arq = e.target.files[0];
+        if (!arq) return;
+        try {
+          fotoNova = await reduzirFoto(arq);
+          fundo.querySelector("#previa-foto").src = URL.createObjectURL(fotoNova);
+        } catch (err) { fundo.querySelector("#msg-perfil").textContent = "⚠️ Não consegui abrir essa imagem."; }
+      });
+      fundo.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); salvarPerfil(fundo); });
+      desc.focus();
+    }
+
+    // corta em quadrado e reduz pra 400x400 (foto leve)
+    async function reduzirFoto(arquivo) {
+      const bmp = await createImageBitmap(arquivo);
+      const lado = Math.min(bmp.width, bmp.height), tam = Math.min(400, lado);
+      const c = document.createElement("canvas");
+      c.width = c.height = tam;
+      c.getContext("2d").drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, tam, tam);
+      return new Promise((ok, falha) => c.toBlob((b) => (b ? ok(b) : falha()), "image/webp", 0.85));
+    }
+
+    async function salvarPerfil(fundo) {
+      const msg = fundo.querySelector("#msg-perfil"), botao = fundo.querySelector("#salvar-perfil");
+      const redes = [];
+      for (const linha of fundo.querySelectorAll(".linha-rede")) {
+        let link = linha.querySelector("input").value.trim();
+        if (!link) continue;
+        if (!/^https?:\/\//i.test(link)) link = "https://" + link;
+        link = link.replace(/^http:\/\//i, "https://");
+        if (!linkSeguro(link)) { msg.textContent = "⚠️ Tem um link inválido nas redes."; return; }
+        redes.push({ nome: linha.querySelector("select").value, link });
+      }
+      botao.disabled = true; msg.textContent = "Salvando…";
+      try {
+        const sb = await pepinoSB();
+        const { data: s } = await sb.auth.getSession();
+        if (!s.session) { msg.innerHTML = 'Sua sessão expirou. <a href="area.html">Entre de novo</a>.'; botao.disabled = false; return; }
+        let foto_url = dadosMembro[eu].foto.startsWith("https://") ? dadosMembro[eu].foto : null;
+        if (fotoNova) {
+          const ext = fotoNova.type === "image/png" ? "png" : "webp";
+          const caminho = `${s.session.user.id}/avatar.${ext}`;
+          const { error: errFoto } = await sb.storage.from("avatars").upload(caminho, fotoNova, { upsert: true, contentType: fotoNova.type, cacheControl: "3600" });
+          if (errFoto) throw errFoto;
+          foto_url = sb.storage.from("avatars").getPublicUrl(caminho).data.publicUrl + "?v=" + Date.now();
+        }
+        const perfil = { usuario: eu, foto_url, descricao: fundo.querySelector("#desc").value.trim(), redes, atualizado_em: new Date().toISOString() };
+        const { error } = await sb.from("perfis").upsert(perfil);
+        if (error) throw error;
+        aplicarPerfil(perfil);
+        fundo.remove();
+        const card = document.querySelector(`.membro[data-usuario="${CSS.escape(eu)}"]`);
+        if (card) { card.classList.add("aparecer", "visivel"); abrirCard(card); }
+      } catch (e) {
+        msg.textContent = "⚠️ Não salvou: " + (e.message || e);
+        botao.disabled = false;
+      }
+    }
+
+    carregarPerfis().then(() => {
+      if (eu && dadosMembro[eu] && new URLSearchParams(location.search).get("editar")) abrirEditor();
+    });
+  </script>
 </body>
 </html>
