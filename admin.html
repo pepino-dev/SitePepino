@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de Admin · Pepino</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#a020f0">
+  <link rel="icon" href="images/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261212g">
+  <style>
+    [hidden] { display: none !important; }
+    .abas-admin {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: fit-content; max-width: 100%;
+      margin: 0 auto 24px; padding: 6px; border-radius: 999px; background: rgba(10, 0, 20, 0.85); border: 1px solid var(--borda);
+    }
+    .abas-admin button {
+      padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer; background: transparent; color: var(--texto);
+      font-family: var(--fonte-titulo); font-size: 0.66rem; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .abas-admin button:hover { background: rgba(160, 32, 240, 0.2); }
+    .abas-admin button[aria-selected="true"] { background: linear-gradient(135deg, var(--roxo), var(--roxo-claro)); color: #fff; box-shadow: var(--brilho); }
+    .painel-admin h2 { font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 2px; color: #fff; margin: 0 0 6px; }
+    .painel-admin .nota { color: var(--texto-fraco); font-size: 0.85rem; margin: 0 0 16px; line-height: 1.5; }
+    .cartao + .cartao { margin-top: 16px; }
+
+    .campo-adm, .painel-admin select {
+      padding: 8px 10px; border-radius: 9px; font: inherit; font-size: 0.9rem; color: #fff;
+      background: rgba(10, 0, 20, 0.85); border: 1px solid var(--borda);
+    }
+    .campo-adm:focus, .painel-admin select:focus { outline: none; border-color: var(--roxo-claro); }
+    .botao-adm { padding: 8px 14px; font-size: 0.65rem; cursor: pointer; }
+    .botao-adm.vazado { background: transparent; }
+    .botao-adm.perigo { background: transparent; border-color: #ff7a7a; color: #ff7a7a; }
+
+    /* tabela de membros */
+    .tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .tabela th { text-align: left; font-family: var(--fonte-titulo); font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--roxo-claro); padding: 8px; border-bottom: 1px solid var(--borda); }
+    .tabela td { padding: 8px; border-bottom: 1px solid rgba(160, 32, 240, 0.15); vertical-align: middle; }
+    .tabela .pessoa { display: flex; align-items: center; gap: 10px; }
+    .tabela .pessoa img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .tabela .pessoa small { display: block; color: var(--texto-fraco); font-size: 0.75rem; }
+    .bolinha { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #555; margin-right: 4px; }
+    .bolinha.on { background: #8dff6a; box-shadow: 0 0 8px #8dff6a; }
+    .rolar { overflow-x: auto; }
+    .linha-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+    .linha-add .campo-adm { flex: 1 1 140px; }
+    .salvo { color: #8dff6a; font-size: 0.8rem; margin-left: 6px; transition: opacity 0.6s; }
+
+    /* pcv3 */
+    .status-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-opcoes button { padding: 10px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--texto); background: rgba(10, 0, 20, 0.7); border: 1px solid var(--borda); }
+    .status-opcoes button[aria-pressed="true"] { border-color: var(--roxo-claro); color: #fff; box-shadow: var(--brilho); }
+    .lista-pcv3 { display: flex; flex-direction: column; gap: 6px; }
+    .item-pcv3 { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(10, 0, 20, 0.55); border: 1px solid rgba(160, 32, 240, 0.2); }
+    .item-pcv3 .nome { flex: 1; font-weight: 600; }
+    .item-pcv3 label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem; }
+    .item-pcv3.pagou { border-color: rgba(141, 255, 106, 0.5); }
+    .item-pcv3.pagou label { color: #8dff6a; }
+    .resumo-taxa { font-family: var(--fonte-titulo); color: #8dff6a; margin-bottom: 10px; font-size: 0.9rem; }
+
+    /* votações */
+    .votacao-adm { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(10, 0, 20, 0.55); border: 1px solid rgba(160, 32, 240, 0.2); margin-bottom: 10px; }
+    .votacao-adm .topo-v { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .votacao-adm b { color: #fff; }
+    .votacao-adm .contagem { color: var(--texto-fraco); font-size: 0.85rem; }
+    .votacao-adm .acoes-v { display: flex; gap: 6px; flex-wrap: wrap; }
+    .form-vot { display: flex; flex-direction: column; gap: 8px; }
+    .form-vot textarea { min-height: 80px; resize: vertical; }
+
+    /* temas */
+    .dbg-linha { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(160, 32, 240, 0.15); }
+    .temas-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    .msg-adm { min-height: 1.2em; color: #ffb4b4; font-size: 0.85rem; margin: 8px 0 0; }
+    .bloqueado { text-align: center; }
+  </style>
+</head>
+<body data-menu="admin.html">
+  <main class="container">
+    <h1 class="titulo">Painel de Admin</h1>
+
+    <section class="cartao bloqueado" id="bloqueado" hidden>
+      <p style="font-size: 2.4rem; margin: 0;">⛔</p>
+      <p>Essa página é só pro administrador do site.</p>
+      <a class="botao" href="index.html">Voltar pra Home</a>
+    </section>
+
+    <div id="painel" hidden>
+      <nav class="abas-admin" role="tablist">
+        <button role="tab" data-aba="membros" aria-selected="true">👥 Membros</button>
+        <button role="tab" data-aba="pcv3" aria-selected="false">⛏️ PCV3</button>
+        <button role="tab" data-aba="votacoes" aria-selected="false">🗳️ Votações</button>
+        <button role="tab" data-aba="temas" aria-selected="false">🎨 Temas</button>
+      </nav>
+
+      <!-- ===== MEMBROS ===== -->
+      <section class="painel-admin" data-painel="membros">
+        <div class="cartao">
+          <h2>👥 Membros e acessos</h2>
+          <p class="nota"><b>Ativo</b>: entra em tudo · <b>Ocioso</b>: entra, mas não acessa a Área de membros · <b>Ex</b>: não consegue entrar.
+            <b>Mestre</b> pode abrir a mesa de RPG e criar votações. Salva sozinho ao mudar.</p>
+          <div class="rolar"><table class="tabela" id="tabela-membros"><tbody><tr><td>Carregando…</td></tr></tbody></table></div>
+          <form class="linha-add" id="form-membro">
+            <input class="campo-adm" name="usuario" placeholder="@ do Discord (sem o @)" required pattern="[a-z0-9_.]{2,32}" title="Só letras minúsculas, números, _ e .">
+            <input class="campo-adm" name="nome" placeholder="Nome" required maxlength="40">
+            <select name="situacao"><option value="ativo">Ativo</option><option value="ocioso">Ocioso</option></select>
+            <button class="botao botao-adm" type="submit">+ Adicionar membro</button>
+          </form>
+          <p class="nota" style="margin-top:8px">Membro novo consegue entrar com o Discord na hora. Pra ele aparecer com card na página de Membros, ainda precisa adicionar no código.</p>
+          <p class="msg-adm" id="msg-membros"></p>
+        </div>
+      </section>
+
+      <!-- ===== PCV3 ===== -->
+      <section class="painel-admin" data-painel="pcv3" hidden>
+        <div class="cartao">
+          <h2>📡 Status do servidor</h2>
+          <p class="nota">Aparece na página do PCV3, no card da Home e em Projetos. No <b>Automático</b>, segue as datas (começa 19/12, acaba 19/01).</p>
+          <div class="status-opcoes" id="status-opcoes">
+            <button type="button" data-status="auto">🗓 Automático</button>
+            <button type="button" data-status="online">🟢 Online</button>
+            <button type="button" data-status="offline">🔴 Offline</button>
+            <button type="button" data-status="manutencao">🛠️ Manutenção</button>
+          </div>
+          <p class="msg-adm" id="msg-status"></p>
+        </div>
+        <div class="cartao">
+          <h2>💰 Taxa do servidor</h2>
+          <p class="nota">Marque quem pagou. A barra e a porcentagem atualizam sozinhas no site todo.</p>
+          <div class="resumo-taxa" id="resumo-taxa"></div>
+          <div class="lista-pcv3" id="lista-pcv3"></div>
+          <form class="linha-add" id="form-pcv3">
+            <input class="campo-adm" name="nome" placeholder="Nome de quem vai jogar" required maxlength="40">
+            <button class="botao botao-adm" type="submit">+ Adicionar</button>
+          </form>
+          <p class="msg-adm" id="msg-pcv3"></p>
+        </div>
+      </section>
+
+      <!-- ===== VOTAÇÕES ===== -->
+      <section class="painel-admin" data-painel="votacoes" hidden>
+        <div class="cartao">
+          <h2>🗳️ Votações</h2>
+          <p class="nota">A votação do RPG aparece na página de RPG. Encerrar trava os votos, mas o resultado continua aparecendo.</p>
+          <div id="lista-votacoes">Carregando…</div>
+          <p class="msg-adm" id="msg-votacoes"></p>
+        </div>
+        <div class="cartao">
+          <h2>✍️ Nova votação</h2>
+          <p class="nota">Por enquanto, só a votação de chave <b>rpg-luiz</b> aparece no site (na página de RPG). Novas votações ficam salvas aqui; me peça pra colocar numa página.</p>
+          <form class="form-vot" id="form-votacao">
+            <input class="campo-adm" name="titulo" placeholder="Pergunta (ex: Qual dia da próxima LAN?)" required maxlength="120">
+            <input class="campo-adm" name="descricao" placeholder="Explicação (opcional)" maxlength="600">
+            <textarea class="campo-adm" name="opcoes" placeholder="Uma opção por linha (de 2 a 10)" required></textarea>
+            <button class="botao botao-adm" type="submit" style="align-self:flex-end">Criar votação</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== TEMAS (o antigo painel de Debug) ===== -->
+      <section class="painel-admin" data-painel="temas" hidden>
+        <div class="cartao" id="temas"></div>
+      </section>
+    </div>
+  </main>
+  <script src="script.js?v=20261212g"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let sb;
+
+    // ---------- abas ----------
+    function abrirAba(nome) {
+      if (!document.querySelector(`.painel-admin[data-painel="${nome}"]`)) nome = "membros";
+      document.querySelectorAll(".abas-admin button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
+      document.querySelectorAll(".painel-admin").forEach((p) => (p.hidden = p.dataset.painel !== nome));
+      history.replaceState(null, "", "#" + nome);
+    }
+    document.querySelectorAll(".abas-admin button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+
+    function piscarSalvo(el) {
+      const s = document.createElement("span"); s.className = "salvo"; s.textContent = "✓ salvo";
+      el.after(s); setTimeout(() => (s.style.opacity = 0), 900); setTimeout(() => s.remove(), 1600);
+    }
+
+    // ---------- MEMBROS ----------
+    let membros = [], fotos = {};
+    function desenharMembros() {
+      const papeis = { membro: "Membro", mestre: "Mestre 🔮", admin: "Admin ⚙️" };
+      const sit = { ativo: "Ativo", ocioso: "Ocioso", ex: "Ex-membro" };
+      const ordem = { ativo: 0, ocioso: 1, ex: 2 };
+      const lista = [...membros].sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || a.nome.localeCompare(b.nome));
+      $("tabela-membros").innerHTML = `<thead><tr><th>Membro</th><th>Situação</th><th>Cargo no site</th></tr></thead><tbody>${lista.map((m) => {
+        const foto = fotos[m.usuario] || "images/" + ((MEMBROS_SITE[m.usuario] || [])[1] || "favicon.png");
+        const eu = m.usuario === usuarioLogado();
+        return `<tr data-usuario="${esc(m.usuario)}">
+          <td><div class="pessoa"><img src="${esc(foto)}" alt="" onerror="this.onerror=null;this.src='images/favicon.png'">
+            <div>${esc(m.nome)}<small><span class="bolinha${window.pepinoOnline.has(m.usuario) ? " on" : ""}"></span>@${esc(m.usuario)}</small></div></div></td>
+          <td><select data-campo="situacao"${eu ? " disabled title='Você não pode mudar a sua própria situação'" : ""}>${Object.entries(sit).map(([v, n]) => `<option value="${v}"${v === m.situacao ? " selected" : ""}>${n}</option>`).join("")}</select></td>
+          <td><select data-campo="papel"${eu ? " disabled title='Você não pode tirar seu próprio admin'" : ""}>${Object.entries(papeis).map(([v, n]) => `<option value="${v}"${v === m.papel ? " selected" : ""}>${n}</option>`).join("")}</select></td>
+        </tr>`;
+      }).join("")}</tbody>`;
+    }
+    async function carregarMembros() {
+      const [m, p] = await Promise.all([
+        sb.from("membros").select("usuario, nome, situacao, papel"),
+        sb.from("perfis").select("usuario, foto_url"),
+      ]);
+      if (m.error) { $("msg-membros").textContent = "⚠️ " + m.error.message; return; }
+      membros = m.data;
+      (p.data || []).forEach((x) => { if (/^https:\/\//.test(x.foto_url || "")) fotos[x.usuario] = x.foto_url; });
+      desenharMembros();
+    }
+    $("tabela-membros").addEventListener("change", async (e) => {
+      const sel = e.target.closest("select[data-campo]");
+      if (!sel) return;
+      const usuario = sel.closest("tr").dataset.usuario;
+      const { data, error } = await sb.from("membros").update({ [sel.dataset.campo]: sel.value }).eq("usuario", usuario).select();
+      if (error || !data.length) { $("msg-membros").textContent = "⚠️ Não salvou" + (error ? ": " + error.message : " (rodou o SQL de recursos?)"); carregarMembros(); return; }
+      Object.assign(membros.find((x) => x.usuario === usuario), data[0]);
+      $("msg-membros").textContent = "";
+      piscarSalvo(sel);
+    });
+    $("form-membro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const novo = { usuario: f.usuario.value.trim().toLowerCase().replace(/^@/, ""), nome: f.nome.value.trim(), situacao: f.situacao.value, papel: "membro" };
+      const { error } = await sb.from("membros").insert(novo);
+      if (error) { $("msg-membros").textContent = "⚠️ " + (error.code === "23505" ? "Esse @ já está na lista." : error.message); return; }
+      f.reset(); $("msg-membros").textContent = ""; carregarMembros();
+    });
+    document.addEventListener("online-mudou", () => { if (membros.length) desenharMembros(); });
+
+    // ---------- PCV3 ----------
+    let participantes = [];
+    function desenharPCV3() {
+      const pagaram = participantes.filter((p) => p.pagou).length;
+      $("resumo-taxa").textContent = `${pagaram} de ${participantes.length} pagaram · ${participantes.length ? Math.round((pagaram / participantes.length) * 100) : 0}%`;
+      $("lista-pcv3").innerHTML = participantes.map((p) => `
+        <div class="item-pcv3${p.pagou ? " pagou" : ""}" data-nome="${esc(p.nome)}">
+          <span class="nome">${esc(p.nome)}</span>
+          <label><input type="checkbox" data-pagou${p.pagou ? " checked" : ""}> ${p.pagou ? "Pagou ✅" : "Não pagou"}</label>
+          <button class="botao botao-adm perigo" type="button" data-tirar title="Tirar da lista">×</button>
+        </div>`).join("") || '<p class="nota">Ninguém na lista.</p>';
+    }
+    async function carregarPCV3Admin() {
+      const [p, s] = await Promise.all([
+        sb.from("pcv3_participantes").select("*").order("ordem").order("nome"),
+        sb.from("config_site").select("valor").eq("chave", "status_pcv3").maybeSingle(),
+      ]);
+      if (p.error) { $("msg-pcv3").textContent = "⚠️ " + p.error.message; return; }
+      participantes = p.data; desenharPCV3();
+      marcarStatus((s.data && s.data.valor) || "auto");
+    }
+    function marcarStatus(v) { document.querySelectorAll("#status-opcoes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === v))); }
+    $("status-opcoes").addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-status]");
+      if (!b) return;
+      const { data, error } = await sb.from("config_site").update({ valor: b.dataset.status, atualizado_em: new Date().toISOString() }).eq("chave", "status_pcv3").select();
+      if (error || !data.length) { $("msg-status").textContent = "⚠️ Não salvou" + (error ? ": " + error.message : ""); return; }
+      $("msg-status").textContent = ""; marcarStatus(b.dataset.status); piscarSalvo(b.parentElement.lastElementChild);
+    });
+    $("lista-pcv3").addEventListener("change", async (e) => {
+      if (!e.target.matches("[data-pagou]")) return;
+      const nome = e.target.closest(".item-pcv3").dataset.nome;
+      const { error } = await sb.from("pcv3_participantes").update({ pagou: e.target.checked }).eq("nome", nome);
+      if (error) { $("msg-pcv3").textContent = "⚠️ " + error.message; return; }
+      participantes.find((p) => p.nome === nome).pagou = e.target.checked; desenharPCV3();
+    });
+    $("lista-pcv3").addEventListener("click", async (e) => {
+      if (!e.target.closest("[data-tirar]")) return;
+      const nome = e.target.closest(".item-pcv3").dataset.nome;
+      if (!confirm(`Tirar ${nome} da lista do PCV3?`)) return;
+      const { error } = await sb.from("pcv3_participantes").delete().eq("nome", nome);
+      if (error) { $("msg-pcv3").textContent = "⚠️ " + error.message; return; }
+      participantes = participantes.filter((p) => p.nome !== nome); desenharPCV3();
+    });
+    $("form-pcv3").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = e.target.nome.value.trim();
+      const ordem = Math.max(0, ...participantes.map((p) => p.ordem || 0)) + 1;
+      const { error } = await sb.from("pcv3_participantes").insert({ nome, pagou: false, ordem });
+      if (error) { $("msg-pcv3").textContent = "⚠️ " + (error.code === "23505" ? "Esse nome já está na lista." : error.message); return; }
+      e.target.reset(); $("msg-pcv3").textContent = ""; carregarPCV3Admin();
+    });
+
+    // ---------- VOTAÇÕES ----------
+    async function carregarVotacoes() {
+      const [v, vt] = await Promise.all([
+        sb.from("votacoes").select("*").order("criado_em", { ascending: false }),
+        sb.from("votos").select("votacao_id, usuario, opcao"),
+      ]);
+      if (v.error) { $("lista-votacoes").innerHTML = `<p class="msg-adm">⚠️ ${esc(v.error.message)}</p>`; return; }
+      const votos = vt.data || [];
+      $("lista-votacoes").innerHTML = v.data.map((x) => {
+        const dela = votos.filter((y) => y.votacao_id === x.id);
+        const resumo = x.opcoes.map((op) => `${esc(op)}: <b>${dela.filter((y) => y.opcao === op).length}</b>`).join(" · ");
+        return `<div class="votacao-adm" data-id="${x.id}">
+          <div class="topo-v"><b>${esc(x.titulo)}</b><span>${x.aberta ? "🟢 Aberta" : "🔒 Encerrada"}${x.chave ? ` · <small>${esc(x.chave)}</small>` : ""}</span></div>
+          <span class="contagem">${dela.length} voto(s) — ${resumo}</span>
+          <div class="acoes-v">
+            <button class="botao botao-adm vazado" type="button" data-alternar>${x.aberta ? "Encerrar" : "Reabrir"}</button>
+            <button class="botao botao-adm perigo" type="button" data-apagar>Apagar</button>
+          </div>
+        </div>`;
+      }).join("") || '<p class="nota">Nenhuma votação.</p>';
+    }
+    $("lista-votacoes").addEventListener("click", async (e) => {
+      const caixa = e.target.closest(".votacao-adm");
+      if (!caixa) return;
+      const id = Number(caixa.dataset.id);
+      if (e.target.closest("[data-alternar]")) {
+        const aberta = e.target.textContent.trim() === "Reabrir";
+        const { error } = await sb.from("votacoes").update({ aberta }).eq("id", id);
+        if (error) { $("msg-votacoes").textContent = "⚠️ " + error.message; return; }
+        carregarVotacoes();
+      } else if (e.target.closest("[data-apagar]")) {
+        if (!confirm("Apagar essa votação e todos os votos dela? Não dá pra desfazer.")) return;
+        const { error } = await sb.from("votacoes").delete().eq("id", id);
+        if (error) { $("msg-votacoes").textContent = "⚠️ " + error.message; return; }
+        carregarVotacoes();
+      }
+    });
+    $("form-votacao").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const opcoes = [...new Set(f.opcoes.value.split("\n").map((s) => s.trim()).filter(Boolean))].slice(0, 10);
+      if (opcoes.length < 2) { $("msg-votacoes").textContent = "⚠️ Coloque pelo menos 2 opções (uma por linha)."; return; }
+      const { error } = await sb.from("votacoes").insert({ titulo: f.titulo.value.trim(), descricao: f.descricao.value.trim(), opcoes });
+      if (error) { $("msg-votacoes").textContent = "⚠️ " + error.message; return; }
+      f.reset(); $("msg-votacoes").textContent = ""; carregarVotacoes();
+    });
+
+    // ---------- TEMAS (o antigo painel de Debug) ----------
+    function montarTemas() {
+      const opcoes = [["auto", "🗓 Automático"], ["natal", "🎄 Natal"], ["anonovo", "🎆 Ano Novo"], ["nenhum", "⚪ Sem tema"]];
+      const nomes = { natal: "🎄 Natal", anonovo: "🎆 Natal + Ano Novo", nenhum: "⚪ Sem tema" };
+      const f = temaForcado();
+      $("temas").innerHTML = `
+        <h2>🎨 Temas</h2>
+        <p class="nota">Forçar um tema vale só no seu navegador, pra testar. Pros outros é sempre automático pela data.</p>
+        <div class="dbg-linha"><span>Pela data de hoje</span><b>${nomes[temaPelaData()]}</b></div>
+        <div class="dbg-linha"><span>Aparecendo pra você</span><b>${nomes[temaAtual()]}</b></div>
+        <div class="temas-botoes status-opcoes">${opcoes.map(([v, n]) => `<button type="button" data-tema="${v}" aria-pressed="${v === f}">${n}</button>`).join("")}</div>`;
+      $("temas").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-tema]");
+        if (!b || b.dataset.tema === f) return;
+        try { localStorage.setItem("pepino-tema", b.dataset.tema); } catch (err) {}
+        location.reload();
+      });
+    }
+
+    // ---------- liga tudo ----------
+    (async () => {
+      if (!ehAdmin()) { $("bloqueado").hidden = false; return; }
+      try { sb = await pepinoSB(); } catch (e) { $("bloqueado").hidden = false; return; }
+      const { data } = await sb.auth.getSession();
+      if (!data.session) { $("bloqueado").hidden = false; return; }
+      $("painel").hidden = false;
+      abrirAba(location.hash.slice(1));
+      montarTemas();
+      carregarMembros(); carregarPCV3Admin(); carregarVotacoes();
+    })();
+  </script>
+</body>
+</html>

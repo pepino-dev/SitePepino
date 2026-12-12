@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
     .caixa { max-width: 420px; margin: 0 auto; text-align: center; }
     .caixa .cadeado { font-size: 2.6rem; margin-bottom: 8px; }
@@ -109,6 +109,30 @@
     .obras p { color: var(--texto-fraco); }
     .obras { min-height: 340px; }
     [hidden] { display: none !important; }
+    /* ===== mural de recados ===== */
+    .secao-area[style*="--linha"]::after { background: linear-gradient(90deg, var(--linha), transparent); }
+    .mural { margin-bottom: 34px; --cor: #c77dff; }
+    .mural-form { display: grid; grid-template-columns: 40px 1fr; gap: 10px 12px; align-items: start; }
+    .mural-eu { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--roxo-claro); }
+    .mural-form textarea {
+      width: 100%; resize: vertical; min-height: 52px; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 0.95rem;
+      color: #fff; background: rgba(10, 0, 20, 0.8); border: 1px solid var(--borda);
+    }
+    .mural-form textarea:focus { outline: none; border-color: var(--roxo-claro); box-shadow: 0 0 12px rgba(160, 32, 240, 0.45); }
+    .mural-acoes { grid-column: 2; display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+    .mural-acoes small { color: var(--texto-fraco); font-size: 0.75rem; }
+    .mural-acoes .botao { padding: 8px 18px; font-size: 0.7rem; }
+    .mural-msg { min-height: 1em; margin: 6px 0 0; font-size: 0.85rem; color: #ffb4b4; text-align: center; }
+    .mural-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
+    .recado { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(10, 0, 20, 0.55); border: 1px solid rgba(160, 32, 240, 0.25); animation: abrir-recado 0.35s ease; }
+    @keyframes abrir-recado { from { opacity: 0; transform: translateY(-6px); } }
+    .recado img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .recado .quem { font-weight: 600; color: #fff; }
+    .recado time { margin-left: 8px; font-size: 0.75rem; color: var(--texto-fraco); }
+    .recado p { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; line-height: 1.5; color: var(--texto); }
+    .recado .apagar { align-self: start; background: transparent; border: none; color: var(--texto-fraco); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; }
+    .recado .apagar:hover { color: #ff7a7a; background: rgba(255, 122, 122, 0.1); }
+    .mural-vazio { text-align: center; color: var(--texto-fraco); margin: 10px 0; }
   </style>
 </head>
 <body>
@@ -187,6 +211,18 @@
         </div>
       </div>
 
+      <!-- ===== MURAL DE RECADOS (só membros ativos veem) ===== -->
+      <h2 class="secao-area" style="color:#c77dff; --linha:#c77dff">📌 Mural de recados</h2>
+      <div class="cartao mural">
+        <form class="mural-form" id="mural-form">
+          <img class="mural-eu" data-foto-logado alt="">
+          <textarea id="mural-texto" maxlength="500" rows="2" placeholder="Deixe um recado pra galera…" required></textarea>
+          <div class="mural-acoes"><small id="mural-conta">0/500</small><button class="botao" type="submit">Postar</button></div>
+        </form>
+        <p class="mural-msg" id="mural-msg"></p>
+        <div class="mural-lista" id="mural-lista"><p class="mural-vazio">Carregando recados…</p></div>
+      </div>
+
       <!-- ===== EM OBRAS ===== -->
       <section class="cartao obras">
         <div class="faixa"></div>
@@ -198,7 +234,7 @@
       </section>
     </div>
   </main>
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     const telaLogin = document.getElementById("tela-login");
     const telaMembro = document.getElementById("tela-membro");
@@ -230,6 +266,74 @@
         document.getElementById("area-baixar-zip").href = INSTALADOR_PCV3.zip;
       }
       document.getElementById("area-vanae").href = LINK_VANAE;
+      document.querySelector(".mural-eu").src = fotoLogado();
+    }
+
+    // ===== MURAL DE RECADOS =====
+    const escM = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let recados = [], fotosPerfil = {};
+    function quando(data) {
+      const s = (Date.now() - new Date(data)) / 1000;
+      if (s < 60) return "agora";
+      if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+      if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
+      return new Date(data).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + new Date(data).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+    function desenharMural() {
+      const lista = document.getElementById("mural-lista");
+      if (!recados.length) { lista.innerHTML = '<p class="mural-vazio">Nenhum recado ainda. Seja o primeiro!</p>'; return; }
+      const eu = usuarioLogado(), admin = ehAdmin();
+      lista.innerHTML = recados.map((r) => {
+        const info = MEMBROS_SITE[r.usuario] || [r.usuario, "favicon.png"];
+        const foto = fotosPerfil[r.usuario] || "images/" + info[1];
+        return `<article class="recado" data-id="${r.id}">
+          <img src="${escM(foto)}" alt="" onerror="this.onerror=null;this.src='images/favicon.png'">
+          <div><span class="quem">${escM(info[0])}</span><time datetime="${escM(r.criado_em)}">${quando(r.criado_em)}</time><p>${escM(r.texto)}</p></div>
+          ${r.usuario === eu || admin ? '<button class="apagar" type="button" title="Apagar recado" aria-label="Apagar recado">🗑</button>' : "<span></span>"}
+        </article>`;
+      }).join("");
+    }
+    async function ligarMural(sb) {
+      const [rec, perf] = await Promise.all([
+        sb.from("recados").select("*").order("criado_em", { ascending: false }).limit(100),
+        sb.from("perfis").select("usuario, foto_url"),
+      ]);
+      (perf.data || []).forEach((p) => { if (/^https:\/\//.test(p.foto_url || "")) fotosPerfil[p.usuario] = p.foto_url; });
+      if (rec.error) { document.getElementById("mural-lista").innerHTML = `<p class="mural-vazio">⚠️ ${escM(rec.error.message)}</p>`; return; }
+      recados = rec.data; desenharMural();
+      // recados novos aparecem na hora pra todo mundo
+      sb.channel("mural")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "recados" }, ({ new: r }) => {
+          if (!recados.some((x) => x.id === r.id)) { recados.unshift(r); desenharMural(); }
+        })
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "recados" }, ({ old: r }) => {
+          recados = recados.filter((x) => x.id !== r.id); desenharMural();
+        })
+        .subscribe();
+      setInterval(desenharMural, 60000); // atualiza o "há X min"
+
+      const texto = document.getElementById("mural-texto"), msg = document.getElementById("mural-msg");
+      texto.addEventListener("input", () => (document.getElementById("mural-conta").textContent = texto.value.length + "/500"));
+      texto.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) document.getElementById("mural-form").requestSubmit(); });
+      document.getElementById("mural-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const t = texto.value.trim();
+        if (!t) return;
+        const botao = e.target.querySelector("button"); botao.disabled = true; msg.textContent = "";
+        const { data, error } = await sb.from("recados").insert({ usuario: usuarioLogado(), texto: t }).select().single();
+        botao.disabled = false;
+        if (error) { msg.textContent = "⚠️ Não postou: " + error.message; return; }
+        texto.value = ""; document.getElementById("mural-conta").textContent = "0/500";
+        if (!recados.some((x) => x.id === data.id)) { recados.unshift(data); desenharMural(); }
+      });
+      document.getElementById("mural-lista").addEventListener("click", async (e) => {
+        const b = e.target.closest(".apagar");
+        if (!b || !confirm("Apagar esse recado?")) return;
+        const id = Number(b.closest(".recado").dataset.id);
+        const { error } = await sb.from("recados").delete().eq("id", id);
+        if (error) { msg.textContent = "⚠️ Não apagou: " + error.message; return; }
+        recados = recados.filter((x) => x.id !== id); desenharMural();
+      });
     }
 
     // confere com o Supabase quem é a pessoa logada no Discord
@@ -247,11 +351,13 @@
       const antes = usuarioLogado() + "|" + situacaoLogado();
       if (info.situacao === "ativo" || info.situacao === "ocioso") {
         guardarLogin(info);
+        await atualizarFotoLogado(sb).catch(() => {});
         if (voltarValido && info.situacao === "ativo") { location.href = voltarValido; return; }
         // recarrega uma vez pra atualizar o botão do cabeçalho
         if (antes !== info.usuario + "|" + info.situacao) { location.replace(location.pathname); return; }
-        if (info.situacao === "ativo") mostrarAtivo();
+        if (info.situacao === "ativo") { mostrarAtivo(); ligarMural(sb); }
         else { tela("ocioso"); document.getElementById("nome-ocioso").textContent = "@" + info.usuario; }
+        ligarOnline();
         return;
       }
       await sairDoSite();

@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
     .categoria {
       display: flex;
@@ -45,6 +45,15 @@
 
     /* gorro de Natal em cima da foto (só aparece com o tema de Natal) */
     .foto { position: relative; display: inline-block; }
+    /* online agora: bolinha verde no canto da foto */
+    .membro .foto::after {
+      content: ""; position: absolute; right: 4%; bottom: 4%; width: 18%; height: 18%; min-width: 12px; min-height: 12px; border-radius: 50%;
+      background: #8dff6a; border: 3px solid #12041f; box-shadow: 0 0 10px #8dff6a; z-index: 2;
+      transform: scale(0); transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .membro.online .foto::after { transform: scale(1); }
+    .online-agora { text-align: center; color: var(--texto-fraco); font-size: 0.9rem; margin: -14px 0 20px; }
+    .online-agora b { color: #8dff6a; }
     /* fica "pendurado" na borda de cima-direita do círculo, inclinado de lado */
     /* a aba do gorro fica apoiada na borda do círculo (no ponto de cima-direita),
        e o resto do gorro fica pra FORA da foto */
@@ -330,7 +339,7 @@
       });
     });
   </script>
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     /* ================= PERFIS EDITÁVEIS (Supabase) ================= */
     const dadosMembro = {}; // usuario -> { foto, descricao, redes, foto_url }
@@ -467,6 +476,7 @@
         const { error } = await sb.from("perfis").upsert(perfil);
         if (error) throw error;
         aplicarPerfil(perfil);
+        mostrarFotoLogado(foto_url); // atualiza a foto do botão do topo também
         fundo.remove();
         const card = document.querySelector(`.membro[data-usuario="${CSS.escape(eu)}"]`);
         if (card) { card.classList.add("aparecer", "visivel"); abrirCard(card); }
@@ -475,6 +485,25 @@
         botao.disabled = false;
       }
     }
+
+    // ---------- quem está online agora ----------
+    const avisoOnline = document.createElement("p");
+    avisoOnline.className = "online-agora";
+    avisoOnline.hidden = true;
+    document.querySelector(".titulo").after(avisoOnline);
+    function marcarOnline() {
+      const on = window.pepinoOnline;
+      document.querySelectorAll(".membro[data-usuario]").forEach((c) => {
+        const estou = !!c.dataset.usuario && on.has(c.dataset.usuario);
+        c.classList.toggle("online", estou);
+        c.querySelector(".foto").title = estou ? "Online agora" : "";
+      });
+      const nomes = [...on].map((u) => (dadosMembro[u] || {}).nome).filter(Boolean);
+      avisoOnline.hidden = !nomes.length;
+      avisoOnline.innerHTML = `<b>●</b> Online agora: ${nomes.map((n) => esc(n)).join(", ")}`;
+    }
+    document.addEventListener("online-mudou", marcarOnline);
+    ligarOnline();
 
     carregarPerfis().then(() => {
       if (eu && dadosMembro[eu] && new URLSearchParams(location.search).get("editar")) abrirEditor();

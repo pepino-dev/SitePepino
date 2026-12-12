@@ -12,6 +12,8 @@ const MENU = [
   { nome: "Projetos",   link: "projetos.html", icone: "🛠️" },
   { nome: "RPG",        link: "rpg.html",      icone: "🎲" },
   { nome: "Lore",       link: "lore.html",     icone: "📜" },
+  { nome: "Área de membros", link: "area.html", icone: "🔐", soLogado: true }, // só aparece pra quem está logado
+  { nome: "Admin",      link: "admin.html",    icone: "⚙️", soAdmin: true },   // só aparece pro admin
   { separador: true },
   { nome: "Discord",    link: "https://discord.gg/Jna6Ru8eWD", imagem: "disc.png", externo: true },
 ];
@@ -19,8 +21,8 @@ const MENU = [
 
 
 // ---------- TAXA DO PEPINOCRAFT V3 ----------
-// Quem vai jogar. Quando alguém pagar, troque o "pagou: false" dele por "pagou: true".
-// A porcentagem, a barra e a lista se atualizam sozinhas (na página do PCV3 e no card da página inicial).
+// Quem vai jogar e quem pagou agora é editado pelo site: Painel de Admin > PCV3.
+// Essa lista aqui é só a reserva, usada enquanto o Supabase carrega (ou se ele estiver fora do ar).
 const PARTICIPANTES_PCV3 = [
   { nome: "Felipe",  pagou: true },
   { nome: "Pedro",   pagou: false },
@@ -42,6 +44,26 @@ const TAXA_PCV3 = {
 };
 const porcentagemTaxa = () =>
   TAXA_PCV3.total ? Math.min(100, Math.round((TAXA_PCV3.pagaram / TAXA_PCV3.total) * 100)) : 0;
+// status do servidor (Painel de Admin > PCV3): "auto" segue as datas; ou "online", "offline", "manutencao"
+let STATUS_PCV3 = "auto";
+const NOMES_STATUS_PCV3 = { online: "🟢 Servidor online", offline: "🔴 Servidor offline", manutencao: "🛠️ Em manutenção" };
+// busca a taxa e o status no Supabase e avisa a página (evento "pcv3-atualizado") pra redesenhar
+async function carregarPCV3() {
+  try {
+    const sb = await pepinoSB();
+    const [p, s] = await Promise.all([
+      sb.from("pcv3_participantes").select("nome, pagou").order("ordem").order("nome"),
+      sb.from("config_site").select("valor").eq("chave", "status_pcv3").maybeSingle(),
+    ]);
+    if (!p.error && p.data) {
+      PARTICIPANTES_PCV3.splice(0, PARTICIPANTES_PCV3.length, ...p.data);
+      TAXA_PCV3.pagaram = PARTICIPANTES_PCV3.filter((x) => x.pagou).length;
+      TAXA_PCV3.total = PARTICIPANTES_PCV3.length;
+    }
+    if (!s.error && s.data) STATUS_PCV3 = s.data.valor || "auto";
+    document.dispatchEvent(new CustomEvent("pcv3-atualizado"));
+  } catch (e) {}
+}
 
 // ---------- TEMAS DE FIM DE ANO ----------
 // Automático, todo ano:
@@ -125,77 +147,28 @@ function montarVaral() {
   addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(desenhar, 200); });
 }
 
-// botão de teste (canto de baixo à direita) — vai sair quando o tema ligar sozinho por data
-// ---------- PAINEL DE DEBUG (só pra admin logado) ----------
-// Pra adicionar uma aba nova: coloque um item em ABAS_DEBUG com { id, nome, montar }.
-// "montar" recebe a div da aba e preenche o conteúdo dela.
-const ABAS_DEBUG = [
-  {
-    id: "temas",
-    nome: "🎨 Temas",
-    montar(div) {
-      const opcoes = [
-        ["auto", "🗓 Automático"],
-        ["natal", "🎄 Natal"],
-        ["anonovo", "🎆 Ano Novo"],
-        ["nenhum", "⚪ Sem tema"],
-      ];
-      const nomes = { natal: "🎄 Natal", anonovo: "🎆 Natal + Ano Novo", nenhum: "⚪ Sem tema" };
-      const f = temaForcado();
-      div.innerHTML = `
-        <div class="dbg-linha"><span>Pela data de hoje</span><b>${nomes[temaPelaData()]}</b></div>
-        <div class="dbg-linha"><span>Aparecendo agora</span><b>${nomes[temaAtual()]}</b></div>
-        <div class="dbg-botoes">${opcoes.map(([v, nome]) =>
-          `<button type="button" data-tema="${v}" class="${v === f ? "ativo" : ""}"${v === f ? ' aria-pressed="true"' : ""}>${nome}</button>`).join("")}
-        </div>
-        <p class="dbg-nota">Forçar um tema vale só no seu navegador. Pros outros é sempre automático.</p>`;
-      div.addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-tema]");
-        if (!b || b.dataset.tema === f) return;
-        try { localStorage.setItem("pepino-tema", b.dataset.tema); } catch (err) {}
-        location.reload();
-      });
-    },
-  },
-];
+// (o antigo painel de Debug virou a página admin.html, com a aba de Temas dentro dela)
 
-function montarDebug() {
-  let fechado = false, abaAtiva = ABAS_DEBUG[0].id;
+// ---------- QUEM ESTÁ ONLINE AGORA ----------
+// Cada membro logado com o site aberto aparece como "online" (Realtime Presence do Supabase).
+// window.pepinoOnline = Set com os @ de quem está online; o evento "online-mudou" avisa quando muda.
+window.pepinoOnline = new Set();
+let _canalOnline = null, _ligandoOnline = false;
+async function ligarOnline() {
+  if (_ligandoOnline) return;
+  _ligandoOnline = true;
   try {
-    fechado = localStorage.getItem("pepino-debug-fechado") === "1";
-    abaAtiva = localStorage.getItem("pepino-debug-aba") || abaAtiva;
+    const sb = await pepinoSB();
+    const { data } = await sb.auth.getSession();
+    const eu = data.session ? usuarioLogado() : null;
+    _canalOnline = sb.channel("pepino-online", { config: { presence: { key: eu || "visitante-" + Math.random().toString(36).slice(2) } } });
+    _canalOnline
+      .on("presence", { event: "sync" }, () => {
+        window.pepinoOnline = new Set(Object.keys(_canalOnline.presenceState()).filter((k) => !k.startsWith("visitante-")));
+        document.dispatchEvent(new CustomEvent("online-mudou"));
+      })
+      .subscribe(async (status) => { if (status === "SUBSCRIBED" && eu) await _canalOnline.track({ desde: new Date().toISOString() }); });
   } catch (e) {}
-  if (!ABAS_DEBUG.some((a) => a.id === abaAtiva)) abaAtiva = ABAS_DEBUG[0].id;
-
-  const card = document.createElement("aside");
-  card.className = "debug" + (fechado ? " fechado" : "");
-  card.setAttribute("aria-label", "Painel de debug");
-  card.innerHTML = `
-    <header class="dbg-topo">
-      <span>🛠 Debug <small>@${usuarioLogado()}</small></span>
-      <button type="button" class="dbg-min" aria-label="Minimizar ou abrir o painel">${fechado ? "▴" : "▾"}</button>
-    </header>
-    <div class="dbg-corpo">
-      <nav class="dbg-abas" role="tablist">${ABAS_DEBUG.map((a) =>
-        `<button type="button" role="tab" data-aba="${a.id}" aria-selected="${a.id === abaAtiva}">${a.nome}</button>`).join("")}
-      </nav>
-      ${ABAS_DEBUG.map((a) => `<div class="dbg-aba" role="tabpanel" data-aba="${a.id}"${a.id === abaAtiva ? "" : " hidden"}></div>`).join("")}
-    </div>`;
-  document.body.append(card);
-  ABAS_DEBUG.forEach((a) => a.montar(card.querySelector(`.dbg-aba[data-aba="${a.id}"]`)));
-
-  card.querySelector(".dbg-min").addEventListener("click", (e) => {
-    const f = card.classList.toggle("fechado");
-    e.currentTarget.textContent = f ? "▴" : "▾";
-    try { localStorage.setItem("pepino-debug-fechado", f ? "1" : "0"); } catch (err) {}
-  });
-  card.querySelector(".dbg-abas").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-aba]");
-    if (!b) return;
-    card.querySelectorAll(".dbg-abas button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    card.querySelectorAll(".dbg-aba").forEach((d) => (d.hidden = d.dataset.aba !== b.dataset.aba));
-    try { localStorage.setItem("pepino-debug-aba", b.dataset.aba); } catch (err) {}
-  });
 }
 
 // ---------- Login com Discord (Supabase) ----------
@@ -236,15 +209,44 @@ function situacaoLogado() { return lerLocal("pepino-situacao"); }
 function papelLogado() { return lerLocal("pepino-papel"); }
 function membroAtivo() { return !!usuarioLogado() && situacaoLogado() === "ativo"; }
 function ehAdmin() { return membroAtivo() && ADMINS.includes(usuarioLogado()); }
+// nome e foto padrão de cada membro (a foto muda se a pessoa trocar no perfil)
+const MEMBROS_SITE = {
+  fekkho: ["Felipe", "felipe.webp"], httpspedru: ["Pedro", "pedro.webp"], brenex5212: ["Breno", "breno.webp"],
+  leothenard: ["Leo", "oleel.png"], luizz1603: ["Luiz", "luul.png"], lucasbcc: ["Lucas", "lulas.png"],
+  furmelancholy: ["Mary", "mary.webp"], seupaidecalcinha6026: ["Daniel", "daad.png"], rodrekee: ["Rodrigo", "rodrigo.webp"],
+  ouhkaes: ["Lucão", "lucao.webp"], gabigrc: ["Gabi", "gabi.webp"], gisicolin: ["Giovanni", "giovanni.webp"], furyed_: ["Maria", "maria.webp"],
+};
+function nomeLogado() {
+  const u = usuarioLogado();
+  return lerLocal("pepino-nome") || (MEMBROS_SITE[u] ? MEMBROS_SITE[u][0] : u || "");
+}
+function fotoLogado() {
+  const u = usuarioLogado();
+  return lerLocal("pepino-foto") || (MEMBROS_SITE[u] ? "images/" + MEMBROS_SITE[u][1] : "images/favicon.png");
+}
+// troca a foto do botão do topo (quando a pessoa muda a foto no perfil)
+function mostrarFotoLogado(url) {
+  try { if (url) localStorage.setItem("pepino-foto", url); else localStorage.removeItem("pepino-foto"); } catch (e) {}
+  document.querySelectorAll("[data-foto-logado]").forEach((img) => (img.src = fotoLogado()));
+}
+// busca a foto que a pessoa escolheu no perfil
+async function atualizarFotoLogado(sb) {
+  const u = usuarioLogado();
+  if (!u) return;
+  const { data } = await sb.from("perfis").select("foto_url").eq("usuario", u).maybeSingle();
+  const url = data && /^https:\/\//.test(data.foto_url || "") ? data.foto_url : null;
+  if (url !== lerLocal("pepino-foto")) mostrarFotoLogado(url);
+}
 function guardarLogin(info) {
   try {
     localStorage.setItem("pepino-membro", info.usuario);
     localStorage.setItem("pepino-situacao", info.situacao);
     localStorage.setItem("pepino-papel", info.papel || "membro");
+    if (info.nome) localStorage.setItem("pepino-nome", info.nome);
   } catch (e) {}
 }
 function limparLogin() {
-  try { ["pepino-membro", "pepino-situacao", "pepino-papel"].forEach((c) => localStorage.removeItem(c)); } catch (e) {}
+  try { ["pepino-membro", "pepino-situacao", "pepino-papel", "pepino-nome", "pepino-foto"].forEach((c) => localStorage.removeItem(c)); } catch (e) {}
 }
 async function sairDoSite() {
   try { const sb = await pepinoSB(); await sb.auth.signOut(); } catch (e) {}
@@ -256,7 +258,9 @@ async function conferirSessao() {
   try {
     const sb = await pepinoSB();
     const { data } = await sb.auth.getSession();
-    if (!data.session) { limparLogin(); location.reload(); }
+    if (!data.session) { limparLogin(); location.reload(); return; }
+    atualizarFotoLogado(sb);
+    ligarOnline();
   } catch (e) {}
 }
 
@@ -264,7 +268,7 @@ async function conferirSessao() {
 function montarNav() {
   // <body data-menu="rpg.html"> faz uma página "filha" acender o botão da página mãe
   const paginaAtual = document.body.dataset.menu || location.pathname.split("/").pop() || "index.html";
-  const itens = MENU.map((i) =>
+  const itens = MENU.filter((i) => (!i.soLogado || usuarioLogado()) && (!i.soAdmin || ehAdmin())).map((i) =>
     i.separador
       ? "<hr>"
       : `<a href="${i.link}" title="${i.nome}"${i.link === paginaAtual ? ' class="atual" aria-current="page"' : ""}${i.externo ? ' target="_blank" rel="noopener"' : ""}>
@@ -279,8 +283,10 @@ function montarNav() {
     <a class="nav-marca" href="index.html">
       <img src="${logoAtual()}" data-logo alt=""><span>PEPINO</span>
     </a>
-    <a class="botao botao-area${paginaAtual === "area.html" ? " atual" : ""}" href="area.html">
-      ${usuarioLogado() ? `<span class="ico">🟢</span><span class="txt">@${usuarioLogado()}</span>` : `<span class="ico">🔒</span><span class="txt">Área de membros</span>`}
+    <a class="botao botao-area${paginaAtual === "area.html" ? " atual" : ""}${usuarioLogado() ? " logado" : ""}" href="area.html">
+      ${usuarioLogado()
+        ? `<img class="foto-nav" data-foto-logado src="${fotoLogado()}" alt="" onerror="this.onerror=null;this.src='images/favicon.png'"><span class="txt">${nomeLogado().replace(/[&<>"]/g, "")}</span>`
+        : `<span class="ico">🔒</span><span class="txt">Login</span>`}
     </a>`;
   const lateral = document.createElement("nav");
   lateral.className = "lateral";
@@ -663,5 +669,4 @@ animarEntrada();
 ativarInclinacao();
 aplicarLogos();
 if (temaNatal()) montarVaral();
-if (ehAdmin()) montarDebug();
 conferirSessao();

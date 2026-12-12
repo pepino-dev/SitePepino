@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
     /* ===== cara de Minecraft ===== */
     :root { --pixel: "Press Start 2P", monospace; }
@@ -212,6 +212,16 @@
       padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--roxo);
       background: rgba(160, 32, 240, 0.08); color: var(--texto); font-style: italic;
     }
+    /* status do servidor (escolhido no Painel de Admin) */
+    .status-servidor {
+      display: inline-block; width: fit-content; margin: 8px 0 4px; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid currentColor; background: rgba(0, 0, 0, 0.3);
+    }
+    .status-servidor[data-status="online"] { color: #8dff6a; animation: pulsar-status 1.8s ease-in-out infinite; }
+    .status-servidor[data-status="offline"] { color: #ff7a7a; }
+    .status-servidor[data-status="manutencao"] { color: #ffd54a; }
+    @keyframes pulsar-status { 50% { box-shadow: 0 0 14px currentColor; } }
+    .status-servidor[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -249,6 +259,7 @@
     <div class="entrar">
       <div class="cartao bloco-ip">
         <small class="rotulo"><img class="ico-mine" src="images/mine/mapa.svg" alt="">Minecraft Realms</small>
+        <span class="status-servidor" id="status-servidor" hidden></span>
         <p class="realms-texto">O servidor vai ser pelo <b>Minecraft Realms</b>. Pra jogar no dia <b>19/12</b>, você precisa ter o <b>fekkho</b> adicionado como amigo no Minecraft.</p>
         <div class="ip-linha">
           <code class="ip liberado" id="ip">fekkho</code>
@@ -342,7 +353,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     // preenche as porcentagens e anima as barras
     document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
@@ -423,22 +434,34 @@
 
     // barra da taxa: lê os números do card e calcula a porcentagem
     // (protegido: se der erro aqui, a contagem e o resto continuam funcionando)
-    try {
-      const card = document.getElementById("taxa");
-      const pct = porcentagemTaxa();
-      document.getElementById("taxa-pagaram").textContent = TAXA_PCV3.pagaram;
-      document.getElementById("taxa-total").textContent = TAXA_PCV3.total;
-      document.getElementById("taxa-pct").textContent = pct + "%";
-      const trilho = document.getElementById("taxa-barra");
-      trilho.setAttribute("aria-valuenow", pct);
-      if (pct >= 100) card.classList.add("completa");
-      // lista de quem vai jogar (cada nome leva pro card da pessoa em Membros)
-      const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-      document.getElementById("participantes").innerHTML = PARTICIPANTES_PCV3.map((p) =>
-        `<a class="participante${p.pagou ? " pagou" : ""}" href="membros.html#${slug(p.nome)}" title="${p.pagou ? "Pagou" : "Ainda não pagou"}">${p.nome}</a>`
-      ).join("");
-      setTimeout(() => (trilho.firstElementChild.style.width = pct + "%"), 200);
-    } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
+    // (os dados vêm do Supabase: Painel de Admin > PCV3; enquanto carrega, usa a lista reserva do script.js)
+    function desenharTaxa() {
+      try {
+        const card = document.getElementById("taxa");
+        const pct = porcentagemTaxa();
+        document.getElementById("taxa-pagaram").textContent = TAXA_PCV3.pagaram;
+        document.getElementById("taxa-total").textContent = TAXA_PCV3.total;
+        document.getElementById("taxa-pct").textContent = pct + "%";
+        const trilho = document.getElementById("taxa-barra");
+        trilho.setAttribute("aria-valuenow", pct);
+        card.classList.toggle("completa", pct >= 100);
+        // lista de quem vai jogar (cada nome leva pro card da pessoa em Membros)
+        const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const esc = (t) => String(t).replace(/[&<>"]/g, "");
+        document.getElementById("participantes").innerHTML = PARTICIPANTES_PCV3.map((p) =>
+          `<a class="participante${p.pagou ? " pagou" : ""}" href="membros.html#${slug(esc(p.nome))}" title="${p.pagou ? "Pagou" : "Ainda não pagou"}">${esc(p.nome)}</a>`
+        ).join("");
+        setTimeout(() => (trilho.firstElementChild.style.width = pct + "%"), 200);
+        // status do servidor (o admin escolhe; no "automático" não mostra nada além da contagem)
+        const st = document.getElementById("status-servidor");
+        st.hidden = !NOMES_STATUS_PCV3[STATUS_PCV3];
+        st.textContent = NOMES_STATUS_PCV3[STATUS_PCV3] || "";
+        st.dataset.status = STATUS_PCV3;
+      } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
+    }
+    desenharTaxa();
+    document.addEventListener("pcv3-atualizado", desenharTaxa);
+    carregarPCV3();
 
     // contagem de dias até o servidor abrir (19/12/2026, horário de Brasília)
     const INICIO = new Date("2026-12-19T00:00:00-03:00");

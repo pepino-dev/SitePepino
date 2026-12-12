@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
     /* ===== estilos só da página inicial ===== */
     .hero {
@@ -108,13 +108,23 @@
 
     /* tela larga: pinguim do lado do nome */
     @media (min-width: 1250px) {
-      .hero { flex-direction: row; gap: clamp(40px, 4vw, 80px); }
-      .logo-box { width: clamp(170px, 13vw, 240px); }
-      .nome { font-size: clamp(4rem, 6.5vw, 8rem); }
+      /* mais baixo, pra o "Acontecendo agora" caber na tela sem rolar */
+      .hero { flex-direction: row; gap: clamp(40px, 4vw, 80px); min-height: 0; padding: 36px 16px 30px; }
+      .logo-box { width: clamp(150px, 10vw, 200px); }
+      .nome { font-size: clamp(3.6rem, 5.5vw, 7rem); }
+      body.natal .hero { padding-top: 96px; } /* espaço pras luzinhas de Natal */
+    }
+    /* notebook com tela baixa: aperta mais o topo */
+    @media (min-width: 1250px) and (max-height: 820px) {
+      .hero { padding: 20px 16px 16px; }
+      body.natal .hero { padding-top: 62px; }
+      .logo-box { width: 120px; }
+      .nome { font-size: clamp(3rem, 4.6vw, 5rem); }
+      .divisoria { margin-bottom: 16px; }
     }
 
     /* ===== divisória "Acontecendo agora" ===== */
-    .agora { max-width: 1000px; margin: 0 auto; padding: 0 20px 64px; }
+    .agora { max-width: 1240px; margin: 0 auto; padding: 0 20px 64px; }
     .divisoria {
       display: flex; align-items: center; gap: 16px;
       margin-bottom: 24px;
@@ -130,19 +140,42 @@
     }
     @keyframes piscar { 50% { opacity: 0.3; } }
 
-    .eventos { display: grid; gap: 20px; }
+    .eventos { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 250px; align-items: stretch; }
+    /* card da votação do RPG (ao lado do PCV3, com a mesma altura) */
+    .card-votacao {
+      --cor: #ffd54a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      padding: 18px; text-align: center; text-decoration: none; color: var(--texto);
+      background: radial-gradient(circle at 50% 0%, rgba(255, 213, 74, 0.14), transparent 60%), rgba(10, 0, 20, 0.75);
+      border: 1px solid rgba(255, 213, 74, 0.45); border-radius: 18px; box-shadow: 0 0 30px rgba(255, 213, 74, 0.12);
+    }
+    .card-votacao .urna { font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 0 10px rgba(255, 213, 74, 0.6)); animation: balancar-urna 3s ease-in-out infinite; }
+    @keyframes balancar-urna { 50% { transform: rotate(-8deg) scale(1.05); } }
+    .card-votacao .selo-vot { font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase; color: #ffd54a; border: 1px solid #ffd54a; border-radius: 999px; padding: 2px 10px; }
+    .card-votacao h3 { font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 1px; color: #fff; line-height: 1.4; margin: 0; }
+    .card-votacao .vai { font-size: 0.82rem; color: var(--texto-fraco); }
+    .card-votacao .vai b { color: #ffd54a; }
+    .card-votacao .rostos { display: flex; justify-content: center; min-height: 26px; }
+    .card-votacao .rostos img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #12041f; margin-left: -7px; }
+    .card-votacao .rostos img:first-child { margin-left: 0; }
+    .card-votacao .ir { font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 1.5px; color: #ffd54a; text-transform: uppercase; }
+    .card-votacao:hover .ir { text-shadow: 0 0 10px #ffd54a; }
+    /* tela média: o card da votação vai pra baixo do PCV3, deitado */
+    @media (max-width: 1100px) {
+      .eventos { grid-template-columns: 1fr; }
+      .card-votacao { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px 16px; }
+    }
     .evento {
-      display: grid; grid-template-columns: 1.3fr 1fr;
+      display: grid; grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr); align-items: center;
       background: rgba(10, 0, 20, 0.75);
       border: 1px solid var(--borda); border-radius: 18px; overflow: hidden;
       box-shadow: 0 0 30px rgba(160, 32, 240, 0.2);
       /* o efeito de passar o mouse (inclinar, subir e brilhar) vem do style.css */
     }
-    /* a imagem preenche o quadrado todo (sem barras), centralizada */
-    .evento .capa { display: block; overflow: hidden; }
-    .evento .capa img { width: 100%; height: 100%; min-height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s; }
-    .evento:hover .capa img { transform: scale(1.05); }
-    .evento .info { padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; align-items: center; }
+    /* a imagem aparece inteira (16:9), sem cortar as bordas */
+    .evento .capa { display: block; overflow: hidden; align-self: stretch; background: #0b0314; }
+    .evento .capa img { display: block; width: 100%; height: 100%; aspect-ratio: 1672 / 941; object-fit: contain; object-position: center; transition: transform 0.5s; }
+    .evento:hover .capa img { transform: scale(1.03); }
+    .evento .info { padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; align-items: center; }
     .evento .selo {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 4px 12px; border-radius: 999px; border: 1px solid #8dff6a; color: #8dff6a;
@@ -290,6 +323,7 @@
       #musica-vol { width: 64px; }
       .evento { grid-template-columns: 1fr; }
       .evento .info { padding: 18px; }
+      .card-votacao { aspect-ratio: auto; }
       .mini-contador div { min-width: 52px; }
     }
 
@@ -349,6 +383,16 @@
             </div>
           </div>
         </article>
+
+        <!-- card quadradinho: votação de quem vai jogar o RPG do Luiz (números ao vivo do Supabase) -->
+        <a class="card-votacao efeito" href="rpg.html#votacao-rpg" id="card-votacao-rpg">
+          <span class="urna" aria-hidden="true">🗳️</span>
+          <span class="selo-vot" id="cv-selo">Votação aberta</span>
+          <h3>Quem vai jogar o RPG do Luiz?</h3>
+          <span class="vai" id="cv-vai">Carregando…</span>
+          <span class="rostos" id="cv-rostos"></span>
+          <span class="ir">Votar →</span>
+        </a>
       </div>
     </section>
   </main>
@@ -374,7 +418,7 @@
     <audio id="musica-natal" src="audio/natal.mp3" loop preload="none"></audio>
   </div>
 
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     // logo do pinguim (fica parada; clicar faz ela pular, mais embaixo)
     const logo = document.getElementById("logo");
@@ -382,8 +426,9 @@
     const INICIO_PCV3 = new Date("2026-12-19T00:00:00-03:00");
     function atualizarEvento() {
       const dias = Math.ceil((INICIO_PCV3 - Date.now()) / 86400000);
+      const forcado = typeof NOMES_STATUS_PCV3 !== "undefined" && NOMES_STATUS_PCV3[STATUS_PCV3];
+      document.getElementById("pcv3-status").textContent = forcado || (dias <= 0 ? "No ar!" : "Começa dia 19/12");
       if (dias <= 0) {
-        document.getElementById("pcv3-status").textContent = "No ar!";
         document.getElementById("pcv3-sub").textContent = "O servidor já começou";
         document.getElementById("pcv3-timer").style.display = "none";
         return;
@@ -395,12 +440,49 @@
     atualizarEvento();
 
     // taxa do PepinoCraft v3 no card (protegido: se der erro aqui, o resto da página continua funcionando)
-    try {
-      document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
-      document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
-      document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
-      setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
-    } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
+    function desenharTaxaHome() {
+      try {
+        document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
+        document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
+        document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
+        setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
+        // status escolhido no Painel de Admin (no "automático" o selo segue a data)
+        atualizarEvento();
+      } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
+    }
+    desenharTaxaHome();
+
+    // card da votação do RPG: quantos vão jogar (com as fotos)
+    (async () => {
+      try {
+        const sb = await pepinoSB();
+        const { data: vot } = await sb.from("votacoes").select("id, aberta, opcoes").eq("chave", "rpg-luiz").maybeSingle();
+        if (!vot) { document.getElementById("card-votacao-rpg").hidden = true; return; }
+        const desenhar = async () => {
+          const [{ data: votos }, { data: perfis }] = await Promise.all([
+            sb.from("votos").select("usuario, opcao").eq("votacao_id", vot.id),
+            sb.from("perfis").select("usuario, foto_url"),
+          ]);
+          const fotos = {};
+          (perfis || []).forEach((p) => { if (/^https:\/\//.test(p.foto_url || "")) fotos[p.usuario] = p.foto_url; });
+          const vao = (votos || []).filter((v) => v.opcao === vot.opcoes[0]); // 1ª opção = "Vou jogar"
+          const talvez = (votos || []).filter((v) => v.opcao === vot.opcoes[1]).length;
+          document.getElementById("cv-vai").innerHTML = vao.length
+            ? `<b>${vao.length}</b> vão jogar${talvez ? ` · ${talvez} talvez` : ""}`
+            : "Ninguém confirmou ainda. Seja o primeiro!";
+          document.getElementById("cv-rostos").innerHTML = vao.slice(0, 6).map((v) => {
+            const info = MEMBROS_SITE[v.usuario] || [v.usuario, "favicon.png"];
+            const src = (fotos[v.usuario] || "images/" + info[1]).replace(/"/g, "");
+            return `<img src="${src}" alt="" title="${info[0].replace(/"/g, "")}" onerror="this.onerror=null;this.src='images/favicon.png'">`;
+          }).join("");
+          document.getElementById("cv-selo").textContent = vot.aberta ? "Votação aberta" : "Votação encerrada";
+        };
+        await desenhar();
+        sb.channel("home-votos").on("postgres_changes", { event: "*", schema: "public", table: "votos", filter: "votacao_id=eq." + vot.id }, desenhar).subscribe();
+      } catch (e) { document.getElementById("cv-vai").textContent = "Clique pra ver a votação"; }
+    })();
+    document.addEventListener("pcv3-atualizado", desenharTaxaHome);
+    carregarPCV3();
 
     // ===== tema de Ano Novo: o ano novo (em dezembro, no teste, mostra o ano que vem) =====
     if (document.body.classList.contains("anonovo")) {

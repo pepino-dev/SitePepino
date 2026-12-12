@@ -224,6 +224,13 @@ body.com-lateral .nav-marca { grid-column: 2; }
 .botao-area { grid-column: 3; justify-self: end; padding: 8px 14px; font-size: 0.7rem; letter-spacing: 1.5px; max-width: 100%; }
 .botao-area .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
 .botao-area .ico { font-size: 0.8rem; }
+/* logado: foto redonda + nome */
+.botao-area.logado { padding: 5px 14px 5px 5px; gap: 9px; }
+.botao-area .foto-nav {
+  width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: 0 0 10px rgba(199, 125, 255, 0.6); background: #1a0630;
+}
+@media (max-width: 700px) { .botao-area.logado { padding: 4px; } }
 .botao-area.atual { box-shadow: var(--brilho); border-color: #fff; }
 @media (max-width: 700px) {
   .botao-area { padding: 8px 10px; }

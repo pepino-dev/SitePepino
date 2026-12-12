@@ -17,126 +17,348 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
-    .mesa-luiz { --cor: #e0453a; text-align: center; margin-bottom: 40px; border-color: rgba(224, 69, 58, 0.45); }
-    .mesa-luiz.aberta { border-color: rgba(141, 255, 106, 0.6); box-shadow: 0 0 26px rgba(141, 255, 106, 0.18); }
-    .mesa-topo h2 { font-family: var(--fonte-titulo); font-size: clamp(1.2rem, 3.5vw, 1.6rem); letter-spacing: 3px; color: #fff; margin: 10px 0 6px; }
-    .mesa-status {
-      display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.8rem; letter-spacing: 1px;
-      border: 1px solid var(--borda); background: rgba(10, 0, 20, 0.7);
+    [hidden] { display: none !important; }
+    .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 22px; }
+    .botao.vazado { background: transparent; }
+
+    /* ===== atalhos (iguais aos de Projetos: só rolam até a seção) ===== */
+    .atalhos {
+      position: sticky; top: calc(var(--nav-h) + 10px); z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      width: fit-content; max-width: 100%; margin: 0 auto 34px; padding: 8px;
+      border-radius: 999px; background: rgba(10, 0, 20, 0.88); border: 1px solid var(--borda);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
+    .atalhos a {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      text-decoration: none; color: var(--texto); font-family: var(--fonte-titulo); font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: background 0.25s, color 0.25s;
+    }
+    .atalhos a b { font-family: var(--fonte-texto); font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+    .atalhos a:hover { background: rgba(160, 32, 240, 0.25); color: #fff; }
+
+    /* ===== cabeçalho de cada seção ===== */
+    .grupo { scroll-margin-top: calc(var(--nav-h) + 90px); margin-bottom: 60px; }
+    .grupo-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .grupo-ico {
+      width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; font-size: 1.8rem;
+      background: color-mix(in srgb, var(--cor) 18%, transparent); border: 1px solid color-mix(in srgb, var(--cor) 55%, transparent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--cor) 35%, transparent);
+    }
+    .grupo-topo h2 { font-family: var(--fonte-titulo); font-size: clamp(1.1rem, 3vw, 1.5rem); letter-spacing: 3px; text-transform: uppercase; color: #fff; }
+    .grupo-topo p { color: var(--texto-fraco); font-size: 0.9rem; margin-top: 2px; }
+
+    /* ===== card (igual ao de Projetos: inclina com o mouse e brilha na cor dele) ===== */
+    .proj {
+      --cor: #a020f0;
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 16px; text-decoration: none; color: var(--texto);
+      background: rgba(13, 4, 22, 0.88); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+      transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s, opacity 0.6s, translate 0.6s;
+    }
+    a.proj:hover, a.proj:focus-visible {
+      --ty: -6px; outline: none; border-color: var(--cor);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 32px color-mix(in srgb, var(--cor) 55%, transparent);
+    }
+    .proj .capa { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+    .proj .capa img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+    a.proj:hover .capa img { transform: scale(1.07); }
+    .proj .corpo { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .proj h3 { font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 1px; color: #fff; }
+    .proj .meta { font-size: 0.82rem; color: var(--texto-fraco); }
+    .linha-info { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .pilula { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cor) 50%, transparent); color: color-mix(in srgb, var(--cor) 45%, #fff); background: color-mix(in srgb, var(--cor) 12%, transparent); }
+    .proj .ver { margin-top: auto; padding-top: 8px; font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: color-mix(in srgb, var(--cor) 40%, #fff); }
+    .status {
+      position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-family: var(--fonte-titulo); font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.7); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .status.vivo { border-color: #8dff6a; color: #8dff6a; }
+    .status.vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8dff6a; box-shadow: 0 0 8px #8dff6a; animation: piscar 1.4s infinite; }
+    @keyframes piscar { 50% { opacity: 0.3; } }
+    .misterio { font-family: var(--fonte-titulo); font-weight: 900; letter-spacing: 6px; }
+
+    /* ===== AGORA: próxima campanha + mesa ao vivo ===== */
+    .agora-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: stretch; }
+    .mesa-luiz { --cor: #e0453a; padding: 22px; text-align: center; justify-content: center; gap: 4px; }
+    .mesa-luiz.aberta { --cor: #8dff6a; box-shadow: 0 0 26px rgba(141, 255, 106, 0.18); }
+    .mesa-topo h3 { font-size: clamp(1.1rem, 3vw, 1.4rem); letter-spacing: 3px; margin: 12px 0 6px; }
+    .mesa-status { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.8rem; letter-spacing: 1px; border: 1px solid var(--borda); background: rgba(10, 0, 20, 0.7); }
     .mesa-luiz.aberta .mesa-status { border-color: #8dff6a; color: #8dff6a; animation: pulsar-mesa 1.8s ease-in-out infinite; }
     @keyframes pulsar-mesa { 50% { box-shadow: 0 0 14px rgba(141, 255, 106, 0.55); } }
-    .mesa-sub { color: var(--texto-fraco); margin: 0 auto; max-width: 520px; }
-    .mesa-botoes { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-    .mesa-botoes .botao { font-size: 0.8rem; padding: 12px 20px; }
-    .botao.vazado { background: transparent; }
-    .mesa-tela { margin-top: 18px; }
+    .mesa-sub { color: var(--texto-fraco); margin: 0 auto; max-width: 460px; line-height: 1.55; }
+    .mesa-botoes { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .mesa-botoes .botao { font-size: 0.78rem; padding: 12px 20px; }
+    .mesa-tela { margin-top: 22px; }
     .mesa-tela iframe { width: 100%; height: min(80vh, 760px); border: 1px solid var(--borda); border-radius: 12px; background: #000; }
-    .mesa-tela small { display: block; margin-top: 6px; color: var(--texto-fraco); }
-    .mesa-mestre { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgba(255, 213, 74, 0.4); }
-    .rotulo-mestre { font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: #ffd54a; margin-bottom: 10px; }
+    .mesa-tela small { display: block; margin-top: 6px; color: var(--texto-fraco); text-align: center; }
+    .mesa-mestre { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(255, 213, 74, 0.4); }
+    .rotulo-mestre { font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: #ffd54a; margin-bottom: 10px; }
     .linha-mestre { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .linha-mestre input {
-      flex: 1 1 280px; padding: 10px 12px; border-radius: 10px; font: inherit; color: #fff;
-      background: rgba(10, 0, 20, 0.8); border: 1px solid var(--borda);
-    }
+    .linha-mestre input { flex: 1 1 220px; padding: 10px 12px; border-radius: 10px; font: inherit; color: #fff; background: rgba(10, 0, 20, 0.8); border: 1px solid var(--borda); }
     .linha-mestre input:focus { outline: none; border-color: #ffd54a; }
-    .linha-mestre .botao { padding: 10px 16px; font-size: 0.68rem; }
+    .linha-mestre .botao { padding: 10px 14px; font-size: 0.66rem; }
     .msg-mestre { min-height: 1.2em; margin: 8px 0 0; font-size: 0.85rem; color: var(--texto-fraco); }
     .msg-mestre a { color: var(--roxo-claro); }
-    [hidden] { display: none !important; }
+
+    /* ===== votação ===== */
+    .votacao {
+      --cor: #ffd54a; padding: 24px; border-color: rgba(255, 213, 74, 0.7);
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 213, 74, 0.12), transparent 65%), rgba(13, 4, 22, 0.9);
+      box-shadow: 0 0 34px rgba(255, 213, 74, 0.22);
+    }
+    .vot-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .vot-cab h3 { font-size: clamp(1rem, 2.6vw, 1.25rem); }
+    .vot-desc { color: var(--texto-fraco); margin: 6px 0 0; max-width: 640px; line-height: 1.55; }
+    .vot-selo { flex-shrink: 0; padding: 4px 14px; border-radius: 999px; font-size: 0.8rem; border: 1px solid #ffd54a; color: #ffd54a; background: rgba(255, 213, 74, 0.08); }
+    .vot-selo.fechada { border-color: var(--borda); color: var(--texto-fraco); background: transparent; }
+    .vot-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .vot-opcao {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; cursor: pointer;
+      font: inherit; color: var(--texto); text-align: left; background: rgba(10, 0, 20, 0.7); border: 1px solid var(--borda);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .vot-opcao:hover:not([disabled]) { border-color: #ffd54a; transform: translateY(-2px); }
+    .vot-opcao[disabled] { cursor: default; }
+    .vot-opcao.meu { border-color: #ffd54a; box-shadow: 0 0 18px rgba(255, 213, 74, 0.35); }
+    .vot-opcao .fundo-barra { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(255, 213, 74, 0.16), rgba(255, 213, 74, 0.04)); transition: width 0.6s ease; pointer-events: none; }
+    .vot-opcao .topo-op { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .vot-opcao .nome-op { font-weight: 600; color: #fff; font-size: 1.02rem; }
+    .vot-opcao .qtd { font-family: var(--fonte-titulo); color: #ffd54a; font-size: 0.85rem; white-space: nowrap; }
+    .vot-opcao .seu { position: relative; font-size: 0.72rem; color: #ffd54a; letter-spacing: 1px; text-transform: uppercase; }
+    .vot-pessoas { position: relative; display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+    .vot-pessoa { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); font-size: 0.78rem; }
+    .vot-pessoa img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .vot-rodape { margin: 14px 0 0; color: var(--texto-fraco); font-size: 0.85rem; text-align: center; }
+    .vot-rodape a { color: var(--roxo-claro); }
+
+    /* ===== campanhas: linha do tempo por ano ===== */
+    .ano { position: relative; padding-left: 92px; margin-bottom: 30px; }
+    .ano::before { /* linha vertical */
+      content: ""; position: absolute; left: 34px; top: 40px; bottom: -30px; width: 3px; border-radius: 3px;
+      background: linear-gradient(180deg, var(--roxo-claro), rgba(160, 32, 240, 0.15));
+    }
+    .ano:last-child::before { bottom: 0; }
+    .ano-rotulo {
+      position: absolute; left: 0; top: 0; width: 72px; height: 40px; display: grid; place-items: center; border-radius: 999px;
+      font-family: var(--fonte-titulo); font-size: 0.85rem; letter-spacing: 1px; color: #fff;
+      background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo)); box-shadow: var(--brilho);
+    }
+    .ano-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .proj .mestre { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--texto-fraco); }
+    .proj .mestre img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--cor); }
+    .proj .mestre b { color: color-mix(in srgb, var(--cor) 45%, #fff); font-weight: 600; }
+
+    /* ===== mestres ===== */
+    .mestres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+    .mestre-card { align-items: center; text-align: center; padding: 22px 16px; gap: 8px; }
+    .mestre-card img { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 3px solid var(--cor); box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); }
+    .mestre-card .num { font-family: var(--fonte-titulo); font-size: 1.8rem; color: #fff; text-shadow: 0 0 12px var(--cor); line-height: 1; }
+    .mestre-card .num small { display: block; margin-top: 4px; font-family: var(--fonte-texto); font-size: 0.75rem; color: var(--texto-fraco); text-shadow: none; }
+
+    /* ===== aparecer ao rolar ===== */
+    .surge { opacity: 0; translate: 0 30px; }
+    .surge.visto { opacity: 1; translate: 0 0; }
+
+    @media (max-width: 900px) { .agora-grade { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .atalhos { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; width: 100%; padding: 6px; }
+      .atalhos::-webkit-scrollbar { display: none; }
+      .atalhos a { flex-shrink: 0; padding: 7px 10px; font-size: 0.6rem; }
+      .ano { padding-left: 0; padding-top: 52px; }
+      .ano::before { display: none; }
+      .ano-rotulo { left: 50%; transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) { .surge { opacity: 1; translate: none; } }
   </style>
 </head>
 <body>
   <main class="container">
-    <h1 class="titulo">RPG</h1>
+    <h1 class="titulo">RPG do Pepino</h1>
+    <p class="sub">As mesas do grupo desde 2020: a que vem aí, quem vai jogar e todas as campanhas.</p>
 
-    <!-- ===== MESA DO LUIZ: o link fica no Supabase e o mestre troca aqui pelo site ===== -->
-    <section class="cartao mesa-luiz" id="mesa-luiz">
-      <div class="mesa-topo">
-        <span class="mesa-status" id="mesa-status">⏳ Conferindo a mesa…</span>
-        <h2>🎲 Mesa de RPG</h2>
-        <p class="mesa-sub" id="mesa-sub">O site da mesa roda no PC do mestre. Quando ele abrir, o botão aparece aqui.</p>
+    <!-- atalhos: só rolam até a seção -->
+    <nav class="atalhos" aria-label="Ir para a seção">
+      <a href="#votacao">🗳️ Votação</a>
+      <a href="#agora">🎲 Agora</a>
+      <a href="#campanhas">📚 Campanhas <b id="qtd-campanhas">9</b></a>
+      <a href="#mestres">🔮 Mestres <b id="qtd-mestres">3</b></a>
+    </nav>
+
+    <!-- ===== VOTAÇÃO: quem vai jogar (fica no Supabase, tabela "votacoes") ===== -->
+    <section class="grupo" id="votacao" style="--cor: #ffd54a">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🗳️</div>
+        <div><h2>Votação</h2><p>Quem vai jogar a próxima campanha.</p></div>
       </div>
-      <div class="mesa-botoes" id="mesa-botoes" hidden>
-        <a class="botao" id="mesa-entrar" target="_blank" rel="noopener">🚪 Entrar na mesa</a>
-        <button class="botao vazado" type="button" id="mesa-aqui">🖥️ Jogar aqui na página</button>
+      <div class="proj votacao surge" id="votacao-rpg" data-chave="rpg-luiz">
+        <div class="vot-cab">
+          <div><h3 id="vot-titulo">Carregando votação…</h3><p class="vot-desc" id="vot-desc"></p></div>
+          <span class="vot-selo" id="vot-selo">🗳️ Votação</span>
+        </div>
+        <div class="vot-opcoes" id="vot-opcoes"></div>
+        <p class="vot-rodape" id="vot-rodape"></p>
       </div>
+    </section>
+
+    <!-- ===== AGORA: próxima campanha + mesa ao vivo ===== -->
+    <section class="grupo" id="agora" style="--cor: #e0453a">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🎲</div>
+        <div><h2>Agora</h2><p>A próxima campanha e a mesa onde a gente joga.</p></div>
+      </div>
+      <div class="agora-grade">
+        <a class="proj surge" href="rpg-atual.html" style="--cor: #ffd54a">
+          <div class="capa"><span class="status vivo">Em breve</span><img src="images/load.gif" alt="" style="object-fit: contain;"></div>
+          <div class="corpo">
+            <h3 class="misterio">??????</h3>
+            <span class="meta">Próxima campanha · Mestrada por Luiz</span>
+            <div class="linha-info"><span class="pilula">Tormenta</span><span class="pilula">??/??/2026</span></div>
+            <span class="ver">Ver campanha →</span>
+          </div>
+        </a>
+
+        <!-- MESA DO LUIZ: o link fica no Supabase e o mestre troca aqui pelo site -->
+        <div class="proj surge mesa-luiz" id="mesa-luiz">
+          <div class="mesa-topo">
+            <span class="mesa-status" id="mesa-status">⏳ Conferindo a mesa…</span>
+            <h3>🖥️ Mesa ao vivo</h3>
+            <p class="mesa-sub" id="mesa-sub">O site da mesa roda no PC do mestre. Quando ele abrir, o botão aparece aqui.</p>
+          </div>
+          <div class="mesa-botoes" id="mesa-botoes" hidden>
+            <a class="botao" id="mesa-entrar" target="_blank" rel="noopener">🚪 Entrar na mesa</a>
+            <button class="botao vazado" type="button" id="mesa-aqui">🖥️ Jogar aqui na página</button>
+          </div>
+          <!-- só o mestre (e o admin) veem isso -->
+          <form class="mesa-mestre" id="mesa-mestre" hidden>
+            <div class="rotulo-mestre">👑 Controle do mestre</div>
+            <div class="linha-mestre">
+              <input id="mesa-link" type="url" maxlength="500" placeholder="Cole o link novo (https://....trycloudflare.com)" required>
+              <button class="botao" type="submit">Abrir mesa</button>
+              <button class="botao vazado" type="button" id="mesa-fechar">Fechar mesa</button>
+            </div>
+            <p class="msg-mestre" id="msg-mestre"></p>
+          </form>
+        </div>
+      </div>
+      <!-- a mesa "aqui dentro" abre embaixo, na largura toda -->
       <div class="mesa-tela" id="mesa-tela" hidden>
         <iframe id="mesa-iframe" title="Mesa de RPG" allow="clipboard-write; fullscreen; autoplay" referrerpolicy="no-referrer"></iframe>
         <small>Se a mesa não aparecer aqui dentro, use o botão <b>Entrar na mesa</b>.</small>
       </div>
-      <!-- só o mestre (e o admin) veem isso -->
-      <form class="mesa-mestre" id="mesa-mestre" hidden>
-        <div class="rotulo-mestre">👑 Controle do mestre</div>
-        <div class="linha-mestre">
-          <input id="mesa-link" type="url" maxlength="500" placeholder="Cole o link novo (https://....trycloudflare.com)" required>
-          <button class="botao" type="submit">Abrir mesa</button>
-          <button class="botao vazado" type="button" id="mesa-fechar">Fechar mesa</button>
-        </div>
-        <p class="msg-mestre" id="msg-mestre"></p>
-      </form>
     </section>
 
-    <h2 class="cartao" style="text-align:center; font-family: var(--fonte-titulo); letter-spacing: 2px; font-size: 1rem;">Em andamento</h2>
-    <div style="display: flex; justify-content: center; margin-bottom: 40px;">
-      <a class="item centro" href="rpg-atual.html" style="width: 100%; max-width: 300px;">
-        <img src="images/load.gif" alt="">
-        <div class="info">
-          <h3>??????</h3>
-          <small>Mestrado por ???? · ??/??/2026</small>
-          <span class="tag">Em breve</span>
-        </div>
-      </a>
-    </div>
+    <!-- ===== CAMPANHAS (linha do tempo por ano; a lista fica no script lá embaixo, em CAMPANHAS) ===== -->
+    <section class="grupo" id="campanhas" style="--cor: #a020f0">
+      <div class="grupo-topo">
+        <div class="grupo-ico">📚</div>
+        <div><h2>Campanhas</h2><p>Todas as mesas que o grupo já jogou, da mais nova pra mais antiga.</p></div>
+      </div>
+      <div id="linha-campanhas"></div>
+    </section>
 
-    <h2 class="cartao" style="text-align:center; font-family: var(--fonte-titulo); letter-spacing: 2px; font-size: 1rem;">Repositório RPG</h2>
-    <!-- Para adicionar uma campanha: copie um bloco <div class="item">...</div> e troque os dados.
-         Se tiver link, troque <div class="item"> por <a class="item" href="LINK" target="_blank"> e feche com </a> -->
-    <div class="grade">
-      <a class="item" href="https://cdn.discordapp.com/attachments/673150772875231233/789681085709287474/Vanae.docx" target="_blank" rel="noopener">
-        <img src="images/unknown.png" alt="">
-        <div class="info"><h3>Vanae</h3><small>Mestrado por Luiz · 12/06/2020 a 18/12/2020</small></div>
-      </a>
-      <div class="item">
-        <img src="images/macu.png" alt="">
-        <div class="info"><h3>Malditos Comunas</h3><small>Mestrado por Leo · 04/09/2020 a 31/10/2020</small></div>
+    <!-- ===== MESTRES ===== -->
+    <section class="grupo" id="mestres" style="--cor: #c77dff">
+      <div class="grupo-topo">
+        <div class="grupo-ico">🔮</div>
+        <div><h2>Mestres</h2><p>Quem já mestrou campanha no Pepino.</p></div>
       </div>
-      <div class="item">
-        <img src="images/expl.png" alt="">
-        <div class="info"><h3>Expresso LeeL</h3><small>Mestrado por Leo · 10/12/2020 a 11/12/2020</small></div>
-      </div>
-      <div class="item">
-        <img src="images/undq.png" alt="">
-        <div class="info"><h3>UndeadWorld</h3><small>Mestrado por Maria · 31/07/2020 a 03/10/2020</small></div>
-      </div>
-      <div class="item">
-        <img src="images/expl.png" alt="">
-        <div class="info"><h3>Expresso LeeL pt2</h3><small>Mestrado por Leo · 25/06/2021 a 27/08/2021</small></div>
-      </div>
-      <a class="item" href="https://app.roll20.net/join/12904347/3CN1Vw" target="_blank" rel="noopener">
-        <img src="images/vaim.png" alt="">
-        <div class="info"><h3>Vai Malandra</h3><small>Mestrado por Leo · 16/04/2022 a 17/04/2022</small></div>
-      </a>
-      <div class="item">
-        <img src="images/unknown1.png" alt="">
-        <div class="info"><h3>Sem Nome</h3><small>Mestrado por Luiz · 22/12/2022 a 31/07/2023</small></div>
-      </div>
-      <div class="item">
-        <img src="images/sdadas.png" alt="">
-        <div class="info"><h3>Expresso LuuL</h3><small>Mestrado por Luiz · 30/12/2023 a 31/12/2023</small></div>
-      </div>
-      <div class="item">
-        <img src="images/image1.png" alt="">
-        <div class="info"><h3>Sem Nome</h3><small>Mestrado por Luiz · 02/01/2024 a 22/09/2024</small></div>
-      </div>
-    </div>
+      <div class="mestres" id="lista-mestres"></div>
+    </section>
   </main>
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     const $ = (id) => document.getElementById(id);
+
+    /* ================================================================
+       CAMPANHAS — é só editar aqui (a ordem não importa, o site organiza por data).
+       nome, mestre, inicio e fim (dia/mês/ano), imagem (pasta images) e link (opcional).
+       ================================================================ */
+    const CAMPANHAS = [
+      { nome: "Vanae",             mestre: "Luiz",  inicio: "12/06/2020", fim: "18/12/2020", imagem: "unknown.png",
+        link: "https://cdn.discordapp.com/attachments/673150772875231233/789681085709287474/Vanae.docx" },
+      { nome: "Malditos Comunas",  mestre: "Leo",   inicio: "04/09/2020", fim: "31/10/2020", imagem: "macu.png" },
+      { nome: "Expresso LeeL",     mestre: "Leo",   inicio: "10/12/2020", fim: "11/12/2020", imagem: "expl.png" },
+      { nome: "UndeadWorld",       mestre: "Maria", inicio: "31/07/2020", fim: "03/10/2020", imagem: "undq.png" },
+      { nome: "Expresso LeeL pt2", mestre: "Leo",   inicio: "25/06/2021", fim: "27/08/2021", imagem: "expl.png" },
+      { nome: "Vai Malandra",      mestre: "Leo",   inicio: "16/04/2022", fim: "17/04/2022", imagem: "vaim.png",
+        link: "https://app.roll20.net/join/12904347/3CN1Vw" },
+      { nome: "Sem Nome",          mestre: "Luiz",  inicio: "22/12/2022", fim: "31/07/2023", imagem: "unknown1.png" },
+      { nome: "Expresso LuuL",     mestre: "Luiz",  inicio: "30/12/2023", fim: "31/12/2023", imagem: "sdadas.png" },
+      { nome: "Sem Nome",          mestre: "Luiz",  inicio: "02/01/2024", fim: "22/09/2024", imagem: "image1.png" },
+    ];
+    // foto e cor de cada mestre
+    const MESTRES = {
+      Luiz:  { foto: "luul.png",   cor: "#a020f0", membro: "luiz" },
+      Leo:   { foto: "oleel.png",  cor: "#2b9bff", membro: "leo" },
+      Maria: { foto: "maria.webp", cor: "#ff5fa2", membro: "maria" },
+    };
+
+    // ---- daqui pra baixo monta a linha do tempo (não precisa mexer) ----
+    const data = (t) => { const [d, m, a] = t.split("/").map(Number); return new Date(a, m - 1, d); };
+    function duracao(c) {
+      const dias = Math.round((data(c.fim) - data(c.inicio)) / 86400000) + 1;
+      if (dias <= 3) return dias === 1 ? "1 dia" : dias + " dias";
+      if (dias < 60) return Math.round(dias / 7) + " semanas";
+      return Math.round(dias / 30) + " meses";
+    }
+    (() => {
+      const lista = [...CAMPANHAS].sort((a, b) => data(b.inicio) - data(a.inicio));
+      const porAno = {};
+      lista.forEach((c) => (porAno[c.inicio.slice(-4)] ||= []).push(c));
+      $("linha-campanhas").innerHTML = Object.keys(porAno).sort((a, b) => b - a).map((ano) => `
+        <div class="ano">
+          <span class="ano-rotulo">${ano}</span>
+          <div class="ano-grade">${porAno[ano].map((c) => {
+            const m = MESTRES[c.mestre] || { foto: "favicon.png", cor: "#a020f0" };
+            const tag = c.link ? `a href="${c.link}" target="_blank" rel="noopener"` : "div";
+            return `<${tag} class="proj surge" style="--cor: ${m.cor}">
+              <div class="capa"><img src="images/${c.imagem}" alt="${c.nome}" loading="lazy"></div>
+              <div class="corpo">
+                <h3>${c.nome}</h3>
+                <span class="mestre"><img src="images/${m.foto}" alt="">Mestre <b>${c.mestre}</b></span>
+                <span class="meta">${c.inicio} a ${c.fim}</span>
+                <div class="linha-info"><span class="pilula">⏳ ${duracao(c)}</span>${c.link ? '<span class="pilula">🔗 Tem link</span>' : ""}</div>
+                ${c.link ? '<span class="ver">Abrir →</span>' : ""}
+              </div>
+            </${c.link ? "a" : "div"}>`;
+          }).join("")}</div>
+        </div>`).join("");
+
+      // mestres: quantas campanhas cada um mestrou
+      const contagem = {};
+      CAMPANHAS.forEach((c) => (contagem[c.mestre] = (contagem[c.mestre] || 0) + 1));
+      $("lista-mestres").innerHTML = Object.entries(contagem).sort((a, b) => b[1] - a[1]).map(([nome, n]) => {
+        const m = MESTRES[nome] || { foto: "favicon.png", cor: "#a020f0" };
+        const ultima = lista.find((c) => c.mestre === nome);
+        return `<a class="proj mestre-card surge" href="membros.html#${m.membro || nome.toLowerCase()}" style="--cor: ${m.cor}">
+            <img src="images/${m.foto}" alt="">
+            <h3>${nome}</h3>
+            <span class="num">${n}<small>${n === 1 ? "campanha" : "campanhas"}</small></span>
+            <span class="meta">Última: ${ultima.nome} (${ultima.inicio.slice(-4)})</span>
+          </a>`;
+      }).join("");
+      $("qtd-campanhas").textContent = CAMPANHAS.length;
+      $("qtd-mestres").textContent = Object.keys(contagem).length;
+
+      // cards aparecem ao rolar, um depois do outro (igual em Projetos)
+      const obs = new IntersectionObserver((itens) => {
+        itens.forEach((it) => {
+          if (!it.isIntersecting) return;
+          const irmaos = [...it.target.parentElement.querySelectorAll(".surge")];
+          it.target.style.transitionDelay = (irmaos.indexOf(it.target) * 0.1) + "s";
+          it.target.classList.add("visto");
+          setTimeout(() => (it.target.style.transitionDelay = ""), 1200);
+          obs.unobserve(it.target);
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".surge").forEach((el) => obs.observe(el));
+    })();
+
     const linkOk = (l) => /^https:\/\/[^\s"'<>]+$/i.test(l || "");
     let linkAtual = "";
 
@@ -203,6 +425,80 @@
       }
     }
     ligarMesa();
+
+    // ===== VOTAÇÃO DO RPG =====
+    const escV = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    async function ligarVotacao() {
+      const caixa = $("votacao-rpg");
+      let sb;
+      try { sb = await pepinoSB(); } catch (e) { caixa.closest("section").hidden = true; return; }
+      const { data: vot, error } = await sb.from("votacoes").select("*").eq("chave", caixa.dataset.chave).maybeSingle();
+      if (error || !vot) { caixa.closest("section").hidden = true; return; }
+      const { data: s } = await sb.auth.getSession();
+      const eu = s.session ? usuarioLogado() : null; // só vota quem está logado de verdade (ativo ou ocioso)
+      let votos = [], fotos = {};
+      const [v, p] = await Promise.all([
+        sb.from("votos").select("usuario, opcao").eq("votacao_id", vot.id),
+        sb.from("perfis").select("usuario, foto_url"),
+      ]);
+      votos = v.data || [];
+      (p.data || []).forEach((x) => { if (/^https:\/\//.test(x.foto_url || "")) fotos[x.usuario] = x.foto_url; });
+
+      function desenhar() {
+        $("vot-titulo").textContent = vot.titulo;
+        $("vot-desc").textContent = vot.descricao;
+        $("vot-selo").textContent = vot.aberta ? "🗳️ Votação aberta" : "🔒 Votação encerrada";
+        $("vot-selo").classList.toggle("fechada", !vot.aberta);
+        const meu = (votos.find((x) => x.usuario === eu) || {}).opcao;
+        const total = votos.length;
+        $("vot-opcoes").innerHTML = vot.opcoes.map((op) => {
+          const quem = votos.filter((x) => x.opcao === op);
+          const pct = total ? Math.round((quem.length / total) * 100) : 0;
+          const pessoas = quem.map((x) => {
+            const info = MEMBROS_SITE[x.usuario] || [x.usuario, "favicon.png"];
+            return `<span class="vot-pessoa"><img src="${escV(fotos[x.usuario] || "images/" + info[1])}" alt="" onerror="this.onerror=null;this.src='images/favicon.png'">${escV(info[0])}</span>`;
+          }).join("");
+          return `<button type="button" class="vot-opcao${meu === op ? " meu" : ""}" data-opcao="${escV(op)}"${!vot.aberta || !eu ? " disabled" : ""}>
+              <span class="fundo-barra" style="width:${pct}%"></span>
+              <span class="topo-op"><span class="nome-op">${escV(op)}</span><span class="qtd">${quem.length} · ${pct}%</span></span>
+              ${meu === op ? '<span class="seu">✓ Seu voto</span>' : ""}
+              <span class="vot-pessoas">${pessoas}</span>
+            </button>`;
+        }).join("");
+        $("vot-rodape").innerHTML = !eu
+          ? '🔒 <a href="area.html">Faça login</a> pra votar.'
+          : !vot.aberta ? "A votação foi encerrada."
+          : meu ? "Pode mudar seu voto quando quiser, é só clicar em outra opção (ou na mesma pra tirar)." : "Clique numa opção pra votar.";
+      }
+      desenhar();
+
+      $("vot-opcoes").addEventListener("click", async (e) => {
+        const b = e.target.closest(".vot-opcao");
+        if (!b || b.disabled || !eu) return;
+        const op = b.dataset.opcao;
+        const meu = (votos.find((x) => x.usuario === eu) || {}).opcao;
+        b.disabled = true;
+        const r = meu === op
+          ? await sb.from("votos").delete().eq("votacao_id", vot.id).eq("usuario", eu)
+          : await sb.from("votos").upsert({ votacao_id: vot.id, usuario: eu, opcao: op, atualizado_em: new Date().toISOString() });
+        if (r.error) { $("vot-rodape").textContent = "⚠️ Não registrou: " + r.error.message; b.disabled = false; return; }
+        votos = votos.filter((x) => x.usuario !== eu);
+        if (meu !== op) votos.push({ usuario: eu, opcao: op });
+        desenhar();
+      });
+
+      // votos dos outros aparecem na hora
+      sb.channel("votos-" + vot.id)
+        .on("postgres_changes", { event: "*", schema: "public", table: "votos", filter: "votacao_id=eq." + vot.id }, async () => {
+          const { data } = await sb.from("votos").select("usuario, opcao").eq("votacao_id", vot.id);
+          if (data) { votos = data; desenhar(); }
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "votacoes", filter: "id=eq." + vot.id }, ({ new: n }) => {
+          Object.assign(vot, n); desenhar();
+        })
+        .subscribe();
+    }
+    ligarVotacao();
   </script>
 </body>
 </html>

@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212g">
   <style>
     :root { --pixel: "Press Start 2P", monospace; }
     .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 22px; }
@@ -288,7 +288,7 @@
       </div>
     </section>
   </main>
-  <script src="script.js?v=20261212a"></script>
+  <script src="script.js?v=20261212g"></script>
   <script>
     // ===== status automático do PepinoCraft v3 (mesmas datas da página dele) =====
     try {
@@ -298,6 +298,13 @@
       if (agora >= INICIO && agora < FIM) status.textContent = "No ar";
       else if (agora >= FIM) { status.textContent = "Encerrado"; status.classList.remove("vivo"); }
       if (typeof PARTICIPANTES_PCV3 !== "undefined") document.getElementById("jogadores-pcv3").textContent = PARTICIPANTES_PCV3.length + " jogadores";
+      // número de jogadores e status do servidor vêm do Painel de Admin
+      const textoData = status.textContent;
+      document.addEventListener("pcv3-atualizado", () => {
+        document.getElementById("jogadores-pcv3").textContent = PARTICIPANTES_PCV3.length + " jogadores";
+        status.textContent = NOMES_STATUS_PCV3[STATUS_PCV3] || textoData;
+      });
+      carregarPCV3();
     } catch (e) { console.warn(e); }
     // ===== Vanae: só membros ativos e ociosos (logados) abrem o jogo =====
     if (usuarioLogado()) {
