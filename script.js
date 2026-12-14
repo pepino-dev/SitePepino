@@ -180,7 +180,7 @@ async function ligarOnline() {
 const SUPABASE_URL = "https://bqyttasksnvdwaksnwci.supabase.co";
 const SUPABASE_CHAVE = "sb_publishable_msj8-DKMYMZxR0K781Jh-A_PWuecUtL"; // chave pública, pode ficar no site
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
-// link do protótipo do Vanae (jogo) — só aparece pra membros ativos e ociosos logados
+// link da Pré-Alpha do Vanae (jogo) — só aparece pra membros ativos e ociosos logados
 const LINK_VANAE = "https://fekkho.github.io/Vanae/";
 // quem é administrador (vê o painel de Debug)
 const ADMINS = ["fekkho"];
