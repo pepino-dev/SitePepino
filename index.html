@@ -301,12 +301,12 @@
           <a class="capa" href="pcv3.html" style="--capa: url('images/pepinocraftnovo.jpg')"><img src="images/pepinocraftnovo.jpg" alt="PepinoCraft v3"></a>
           <div class="info">
             <h3><a href="pcv3.html">PepinoCraft v3</a></h3>
-            <span class="selo" id="pcv3-status">Começa dia 19/12</span>
+            <span class="selo" id="pcv3-status">Começa dia 18/12</span>
             <div class="abre-em">
               <small id="pcv3-sub">O servidor abre em</small>
               <div class="contador-retangulo" id="pcv3-timer"><b id="t-d">--</b><span id="t-d-rot">dias</span></div>
             </div>
-            <small>Vanilla 26.3 · estilo livre · 19/12/2026 a 19/01/2027</small>
+            <small>Vanilla 26.3 · estilo livre · 18/12/2026 a 19/01/2027</small>
             <!-- taxa do servidor (números no script.js, em TAXA_PCV3) -->
             <div class="mini-taxa">
               <div class="mini-taxa-topo"><span>💰 Taxa: <b id="h-taxa-pagaram">-</b> de <span id="h-taxa-total">-</span> pagaram</span><b id="h-taxa-pct">--%</b></div>
@@ -345,13 +345,13 @@
   <script>
     // logo do pinguim (fica parada; clicar faz ela pular, mais embaixo)
     const logo = document.getElementById("logo");
-    // PepinoCraft v3 em "Acontecendo agora": dias até o servidor abrir (19/12/2026, Brasília)
-    const INICIO_PCV3 = new Date("2026-12-19T00:00:00-03:00");
+    // PepinoCraft v3 em "Acontecendo agora": dias até o servidor abrir (18/12/2026, Brasília)
+    const INICIO_PCV3 = new Date("2026-12-18T00:00:00-03:00");
     function atualizarEvento() {
       const dias = Math.ceil((INICIO_PCV3 - Date.now()) / 86400000);
       const forcado = typeof NOMES_STATUS_PCV3 !== "undefined" && NOMES_STATUS_PCV3[STATUS_PCV3];
-      document.getElementById("pcv3-status").textContent = forcado || (dias <= 0 ? "No ar!" : "Começa dia 19/12");
-      if (dias <= 0) {
+      document.getElementById("pcv3-status").textContent = forcado || (dias <= 0 ? "No ar!" : "Começa dia 18/12");
+      if (dias <= 0 || (typeof STATUS_PCV3 !== "undefined" && STATUS_PCV3 === "online")) {
         document.getElementById("pcv3-sub").textContent = "O servidor já começou";
         document.getElementById("pcv3-timer").style.display = "none";
         return;
