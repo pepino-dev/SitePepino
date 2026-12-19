@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#a020f0">
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261218c">
+  <link rel="stylesheet" href="style.css?v=20261219a">
   <style>
     [hidden] { display: none !important; }
     .abas-admin {
@@ -127,6 +127,15 @@
           <p class="msg-adm" id="msg-status"></p>
         </div>
         <div class="cartao">
+          <h2>🎟️ Convite do Realms</h2>
+          <p class="nota">Aparece na página do PCV3 só pra membro logado. Se gerar um convite novo no Realms, troque aqui.</p>
+          <form class="linha-add" id="form-convite">
+            <input class="campo-adm" name="convite" placeholder="Código do convite" maxlength="200" autocomplete="off">
+            <button class="botao botao-adm" type="submit">Salvar</button>
+          </form>
+          <p class="msg-adm" id="msg-convite"></p>
+        </div>
+        <div class="cartao">
           <h2>💰 Taxa do servidor</h2>
           <p class="nota">Marque quem pagou. A barra e a porcentagem atualizam sozinhas no site todo.</p>
           <div class="resumo-taxa" id="resumo-taxa"></div>
@@ -165,7 +174,7 @@
       </section>
     </div>
   </main>
-  <script src="script.js?v=20261218c"></script>
+  <script src="script.js?v=20261219a"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -245,7 +254,20 @@
           <button class="botao botao-adm perigo" type="button" data-tirar title="Tirar da lista">×</button>
         </div>`).join("") || '<p class="nota">Ninguém na lista.</p>';
     }
+    async function carregarConvite() {
+      const { data, error } = await sb.from("segredos_membros").select("valor").eq("chave", "convite_realms").maybeSingle();
+      if (error || !data) { $("msg-convite").textContent = "⚠️ Não carregou (rodou o SQL do convite?)"; return; }
+      $("form-convite").convite.value = data.valor;
+    }
+    $("form-convite").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const valor = e.target.convite.value.trim();
+      const { data, error } = await sb.from("segredos_membros").update({ valor, atualizado_em: new Date().toISOString() }).eq("chave", "convite_realms").select();
+      if (error || !data.length) { $("msg-convite").textContent = "⚠️ Não salvou" + (error ? ": " + error.message : ""); return; }
+      $("msg-convite").textContent = ""; piscarSalvo(e.target.lastElementChild);
+    });
     async function carregarPCV3Admin() {
+      carregarConvite();
       const [p, s] = await Promise.all([
         sb.from("pcv3_participantes").select("*").order("ordem").order("nome"),
         sb.from("config_site").select("valor").eq("chave", "status_pcv3").maybeSingle(),
