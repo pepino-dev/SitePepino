@@ -208,13 +208,12 @@
     }
     .contador-retangulo b { font-family: var(--fonte-titulo); font-size: 0.85rem; line-height: 1; color: #fff; text-shadow: 0 0 10px var(--roxo); font-variant-numeric: tabular-nums; }
     .contador-retangulo span { font-family: var(--fonte-titulo); font-size: 0.65rem; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--texto-fraco); }
+    [hidden] { display: none !important; }
     .mini-taxa { width: 100%; max-width: 300px; margin-top: 4px; }
     .mini-taxa-topo { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--texto); margin-bottom: 5px; }
     .mini-taxa-topo > b { font-family: var(--fonte-titulo); color: #8dff6a; text-shadow: 0 0 8px rgba(141, 255, 106, 0.5); }
     .mini-taxa-trilho { height: 10px; border-radius: 999px; background: rgba(199, 125, 255, 0.12); border: 1px solid var(--borda); overflow: hidden; }
     .mini-taxa-barra { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #2e9e3e, #8dff6a); box-shadow: 0 0 10px rgba(141, 255, 106, 0.5); transition: width 1.2s cubic-bezier(.2, .9, .3, 1); }
-    .mini-taxa small { display: block; margin-top: 5px; font-size: 0.72rem; }
-    .mini-taxa a { color: var(--roxo-claro); font-weight: 600; }
     .evento .acoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
     .evento .acoes .botao { padding: 8px 16px; font-size: 0.75rem; }
     .botao.vazado { background: transparent; }
@@ -307,14 +306,14 @@
               <div class="contador-retangulo" id="pcv3-timer"><b id="t-d">--</b><span id="t-d-rot">dias</span></div>
             </div>
             <small>Vanilla 26.3 · estilo livre · 18/12/2026 a 19/01/2027</small>
-            <!-- taxa do servidor (números no script.js, em TAXA_PCV3) -->
-            <div class="mini-taxa">
-              <div class="mini-taxa-topo"><span>💰 Taxa: <b id="h-taxa-pagaram">-</b> de <span id="h-taxa-total">-</span> pagaram</span><b id="h-taxa-pct">--%</b></div>
-              <div class="mini-taxa-trilho"><div class="mini-taxa-barra" id="h-taxa-barra"></div></div>
-              <small>Pra pagar, fale com <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a></small>
+            <!-- em que dia o servidor está (calculado sozinho pelas datas) -->
+            <div class="mini-taxa" id="pcv3-dias" hidden>
+              <div class="mini-taxa-topo"><span>📅 Dia <b id="h-dia">-</b> de <span id="h-total">-</span></span><b id="h-resta"></b></div>
+              <div class="mini-taxa-trilho"><div class="mini-taxa-barra" id="h-barra"></div></div>
             </div>
             <div class="acoes">
-              <a class="botao" href="pcv3.html">📊 Ver resultado da votação</a>
+              <a class="botao" href="pcv3.html#entrar">🎮 Como entrar</a>
+              <a class="botao vazado" href="pcv3.html#mods">⬇ Baixar mods</a>
             </div>
           </div>
         </article>
@@ -347,33 +346,34 @@
     const logo = document.getElementById("logo");
     // PepinoCraft v3 em "Acontecendo agora": dias até o servidor abrir (18/12/2026, Brasília)
     const INICIO_PCV3 = new Date("2026-12-18T00:00:00-03:00");
+    const FIM_PCV3 = new Date("2027-01-20T00:00:00-03:00"); // dia seguinte ao último dia (19/01)
     function atualizarEvento() {
-      const dias = Math.ceil((INICIO_PCV3 - Date.now()) / 86400000);
-      const forcado = typeof NOMES_STATUS_PCV3 !== "undefined" && NOMES_STATUS_PCV3[STATUS_PCV3];
-      document.getElementById("pcv3-status").textContent = forcado || (dias <= 0 ? "No ar!" : "Começa dia 18/12");
-      if (dias <= 0 || (typeof STATUS_PCV3 !== "undefined" && STATUS_PCV3 === "online")) {
-        document.getElementById("pcv3-sub").textContent = "O servidor já começou";
-        document.getElementById("pcv3-timer").style.display = "none";
-        return;
+      const DIA = 86400000, agora = Date.now();
+      const el = (id) => document.getElementById(id);
+      const dias = Math.ceil((INICIO_PCV3 - agora) / DIA);
+      const forcado = NOMES_STATUS_PCV3[STATUS_PCV3]; // status escolhido no Painel de Admin (no "automático" segue a data)
+      const acabou = agora >= FIM_PCV3;
+      const comecou = agora >= INICIO_PCV3;
+      el("pcv3-status").textContent = acabou ? "Encerrado" : forcado || (comecou ? "No ar!" : "Começa dia 18/12");
+      el("evento-pcv3").classList.toggle("encerrado", acabou);
+      el("pcv3-sub").textContent = acabou ? "Obrigado a todo mundo que jogou!" : comecou || STATUS_PCV3 === "online" ? "O servidor já começou" : "O servidor abre em";
+      el("pcv3-timer").style.display = comecou || STATUS_PCV3 === "online" ? "none" : "";
+      el("t-d").textContent = dias;
+      el("t-d-rot").textContent = dias === 1 ? "dia" : "dias";
+      // barra "Dia X de Y"
+      el("pcv3-dias").hidden = !comecou || acabou;
+      if (comecou && !acabou) {
+        const total = Math.round((FIM_PCV3 - INICIO_PCV3) / DIA);
+        const dia = Math.floor((agora - INICIO_PCV3) / DIA) + 1;
+        const resta = total - dia;
+        el("h-dia").textContent = dia;
+        el("h-total").textContent = total;
+        el("h-resta").textContent = resta === 0 ? "Último dia!" : resta === 1 ? "Falta 1 dia" : `Faltam ${resta} dias`;
+        el("h-barra").style.width = (dia / total) * 100 + "%";
       }
-      document.getElementById("t-d").textContent = dias;
-      document.getElementById("t-d-rot").textContent = dias === 1 ? "dia" : "dias";
     }
     setInterval(atualizarEvento, 60000);
     atualizarEvento();
-
-    // taxa do PepinoCraft v3 no card (protegido: se der erro aqui, o resto da página continua funcionando)
-    function desenharTaxaHome() {
-      try {
-        document.getElementById("h-taxa-pagaram").textContent = TAXA_PCV3.pagaram;
-        document.getElementById("h-taxa-total").textContent = TAXA_PCV3.total;
-        document.getElementById("h-taxa-pct").textContent = porcentagemTaxa() + "%" + (porcentagemTaxa() >= 100 ? " ✅" : "");
-        setTimeout(() => (document.getElementById("h-taxa-barra").style.width = porcentagemTaxa() + "%"), 300);
-        // status escolhido no Painel de Admin (no "automático" o selo segue a data)
-        atualizarEvento();
-      } catch (e) { console.warn("Taxa do PCV3 não carregou (script.js desatualizado?)", e); }
-    }
-    desenharTaxaHome();
 
     // card da votação do RPG: quantos vão jogar (com as fotos)
     (async () => {
@@ -404,7 +404,7 @@
         sb.channel("home-votos").on("postgres_changes", { event: "*", schema: "public", table: "votos", filter: "votacao_id=eq." + vot.id }, desenhar).subscribe();
       } catch (e) { document.getElementById("cv-vai").textContent = "Clique pra ver a votação"; }
     })();
-    document.addEventListener("pcv3-atualizado", desenharTaxaHome);
+    document.addEventListener("pcv3-atualizado", atualizarEvento);
     carregarPCV3();
 
     // ===== tema de Ano Novo: o ano novo (em dezembro, no teste, mostra o ano que vem) =====
