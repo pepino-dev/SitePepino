@@ -171,6 +171,7 @@ body::before {
   background: rgba(160, 32, 240, 0.18);
   border: 1px solid rgba(199, 125, 255, 0.25);
   font-size: 1.1rem;
+  letter-spacing: 0; /* sem isso o emoji fica puxado pra esquerda */
   transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
 }
 .lateral .ico img { width: 22px; height: 22px; object-fit: contain; }
@@ -202,6 +203,16 @@ body::before {
   border-radius: 0 4px 4px 0;
   background: var(--roxo-claro);
   box-shadow: 0 0 10px var(--roxo-claro);
+}
+/* selo "Novo" numa aba do menu (com o menu recolhido vira só uma bolinha) */
+.selo-novo {
+  margin-left: auto; padding: 3px 8px; border-radius: 999px; font-size: 0.56rem; letter-spacing: 1px; line-height: 1.2;
+  color: #0d0416; background: #8dff6a; box-shadow: 0 0 10px rgba(141, 255, 106, 0.55); animation: pulsar-novo 2s ease-in-out infinite;
+}
+@keyframes pulsar-novo { 50% { box-shadow: 0 0 18px rgba(141, 255, 106, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .selo-novo { animation: none; } }
+@media (min-width: 901px) {
+  body.lateral-mini .selo-novo { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; padding: 0; font-size: 0; }
 }
 .lateral hr { border: 0; height: 1px; margin: 10px 6px; background: linear-gradient(90deg, transparent, var(--borda), transparent); }
 .lateral .rot { transition: opacity 0.2s; }

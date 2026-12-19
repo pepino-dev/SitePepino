@@ -8,6 +8,7 @@
 // { separador: true } desenha uma linha divisória.
 const MENU = [
   { nome: "Home",       link: "index.html",    imagem: "favicon.png" },
+  { nome: "Jogos",      link: "jogos.html",    icone: "🎮", subir: 2.5, novoAte: "2027-01-18" }, // novoAte: mostra o selo "Novo" até esse dia (ano-mês-dia) · subir: sobe o emoji (em px), esse é desenhado mais baixo que os outros
   { nome: "Membros",    link: "membros.html",  icone: "🧑‍🤝‍🧑" },
   { nome: "Projetos",   link: "projetos.html", icone: "🛠️" },
   { nome: "RPG",        link: "rpg.html",      icone: "🎲" },
@@ -272,7 +273,7 @@ function montarNav() {
     i.separador
       ? "<hr>"
       : `<a href="${i.link}" title="${i.nome}"${i.link === paginaAtual ? ' class="atual" aria-current="page"' : ""}${i.externo ? ' target="_blank" rel="noopener"' : ""}>
-           <span class="ico">${i.imagem ? (i.imagem === "favicon.png" ? `<img src="${logoAtual()}" data-logo alt="">` : `<img src="images/${i.imagem}" alt="">`) : i.icone}</span><span class="rot">${i.nome}</span>
+           <span class="ico">${i.imagem ? (i.imagem === "favicon.png" ? `<img src="${logoAtual()}" data-logo alt="">` : `<img src="images/${i.imagem}" alt="">`) : i.subir ? `<span style="translate: 0 -${i.subir}px">${i.icone}</span>` : i.icone}</span><span class="rot">${i.nome}</span>${i.novoAte && new Date() <= new Date(i.novoAte + "T23:59:59") ? '<span class="selo-novo">Novo</span>' : ""}
          </a>`
   ).join("");
 

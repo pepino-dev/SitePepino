@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogos · Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="Os jogos feitos pelo Pepino: Lagoa Poucas Bolas e Vanae.">
+  <meta name="theme-color" content="#a020f0">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jogos · Pepino">
+  <meta property="og:description" content="Os jogos feitos pelo Pepino: Lagoa Poucas Bolas e Vanae.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/jogos.html">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/LPBcard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /prévia -->
+  <link rel="icon" href="images/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261218c">
+  <style>
+    .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 30px; }
+    .jogos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 60px; }
+
+    /* ===== card de jogo (mesmo estilo dos cards de Projetos) ===== */
+    .proj {
+      --cor: #a020f0;
+      position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; color: var(--texto);
+      background: rgba(13, 4, 22, 0.88); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+      transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s;
+    }
+    .proj:hover, .proj:focus-within {
+      --ty: -6px; border-color: var(--cor);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 32px color-mix(in srgb, var(--cor) 50%, transparent);
+    }
+    .proj .capa { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+    .proj .capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s; }
+    .proj:hover .capa img { transform: scale(1.04); }
+    .proj .corpo { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .proj h2 { font-family: var(--fonte-titulo); font-size: 1.2rem; letter-spacing: 1px; color: #fff; }
+    .proj p { line-height: 1.6; font-size: 0.94rem; }
+    .linha-info { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pilula { font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cor) 50%, transparent); color: color-mix(in srgb, var(--cor) 45%, #fff); background: color-mix(in srgb, var(--cor) 12%, transparent); }
+    .acesso {
+      position: absolute; top: 12px; left: 12px; z-index: 2; padding: 5px 12px; border-radius: 999px;
+      font-family: var(--fonte-titulo); font-size: 0.62rem; letter-spacing: 1.2px; text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.78); color: #ffd54a; border: 1px solid #ffd54a;
+    }
+    .acesso.livre { color: #8dff6a; border-color: #8dff6a; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+    .acoes .botao { font-size: 0.74rem; padding: 12px 18px; }
+    .acoes .vazado { background: transparent; }
+    .nota { font-size: 0.8rem !important; color: var(--texto-fraco); }
+
+    @media (max-width: 900px) { .jogos { grid-template-columns: minmax(0, 1fr); max-width: 620px; margin-inline: auto; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="titulo">Jogos</h1>
+    <p class="sub">Os jogos feitos aqui no Pepino.</p>
+
+    <div class="jogos">
+      <!-- LAGOA POUCAS BOLAS: livre pra todo mundo -->
+      <article class="proj">
+        <a class="capa" href="https://fekkho.github.io/LagoaPoucasBolas/" target="_blank" rel="noopener" aria-label="Jogar Lagoa Poucas Bolas">
+          <span class="acesso livre">🌎 Livre pra todos</span>
+          <img src="images/LPBcard.png" alt="Lagoa Poucas Bolas">
+        </a>
+        <div class="corpo">
+          <h2>Lagoa Poucas Bolas</h2>
+          <p>Pesque, colecione e equipe seu pescador. Você tem 2 minutos e 3 iscas pra pegar o que der, desviar do lixo e subir no ranking.</p>
+          <div class="linha-info"><span class="pilula">Pesca</span><span class="pilula">Ranking</span><span class="pilula">PC e celular</span><span class="pilula">Por Felipe</span></div>
+          <div class="acoes"><a class="botao" href="https://fekkho.github.io/LagoaPoucasBolas/" target="_blank" rel="noopener">🎣 Jogar</a></div>
+          <p class="nota">O jogo pede pra entrar com o Discord, pra guardar seu progresso.</p>
+        </div>
+      </article>
+
+      <!-- VANAE: o botão de jogar é só pra membros logados; a página do jogo todo mundo vê -->
+      <article class="proj" style="--cor: #e0b96a">
+        <a class="capa" href="vanae.html" style="background: #1a1009;" aria-label="Ver a página do Vanae">
+          <span class="acesso">🔒 Exclusivo pra membros</span>
+          <img src="images/vanae/vanae-capa.jpg" alt="Vanae">
+        </a>
+        <div class="corpo">
+          <h2>Vanae, o jogo</h2>
+          <p>Um jogo baseado na história do RPG Vanae, a mesa que o Luiz mestrou em 2020. Ainda está em Pré-Alpha.</p>
+          <div class="linha-info"><span class="pilula">RPG</span><span class="pilula">Pré-Alpha</span><span class="pilula">Por Felipe</span></div>
+          <div class="acoes">
+            <a class="botao" id="jogar-vanae" href="area.html">🔒 Entrar pra jogar</a>
+            <a class="botao vazado" href="vanae.html">📜 Página do jogo</a>
+          </div>
+          <p class="nota" id="nota-vanae">Só membros do Pepino jogam. Faça login com o Discord.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+  <script src="script.js?v=20261218c"></script>
+  <script>
+    // Vanae: membro logado (ativo ou ocioso) joga direto
+    if (usuarioLogado()) {
+      const b = document.getElementById("jogar-vanae");
+      b.href = LINK_VANAE; b.target = "_blank"; b.rel = "noopener";
+      b.textContent = "⚔️ Jogar";
+      document.getElementById("nota-vanae").textContent = "Está em Pré-Alpha, então espere bugs.";
+    }
+  </script>
+</body>
+</html>

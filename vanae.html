@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vanae, o jogo · Pepino</title>
+  <!-- prévia do link (Discord, WhatsApp etc.) -->
+  <meta name="description" content="Vanae: um jogo baseado na mesa de RPG do grupo Pepino. Prints, diário de desenvolvimento e notas de cada versão.">
+  <meta name="theme-color" content="#e0b96a">
+  <meta property="og:site_name" content="Pepino">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vanae, o jogo · Pepino">
+  <meta property="og:description" content="Um jogo baseado em uma mesa de RPG. Em Pré-Alpha, feito pelo Felipe.">
+  <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/vanae.html">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/vanae/vanae-capa.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /prévia -->
+  <link rel="icon" href="images/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Cinzel:wght@500;700;900&family=Alegreya:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261218c">
+  <style>
+    /* cores da logo do Vanae */
+    :root { --ouro: #e0b96a; --ouro-claro: #f3dca8; --marrom: #1a1009; --pergaminho: #f1e4c8; --serif: "Cinzel", Georgia, serif; }
+    [hidden] { display: none !important; }
+
+    /* ===== topo com a logo ===== */
+    .vn-hero {
+      position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 26px;
+      background: radial-gradient(ellipse at 30% 40%, #3a2412 0%, var(--marrom) 70%);
+      border: 1px solid rgba(224, 185, 106, 0.45); box-shadow: 0 0 40px rgba(224, 185, 106, 0.12);
+      text-align: center; padding: 26px 20px 30px;
+    }
+    .vn-hero .logo { width: min(820px, 100%); display: block; margin: 0 auto; border-radius: 12px; }
+    .vn-hero .selos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; }
+    .selo-vn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-family: var(--serif); font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px;
+      color: var(--ouro); border: 1px solid rgba(224, 185, 106, 0.6); background: rgba(224, 185, 106, 0.08);
+    }
+    .selo-vn.vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8dff6a; box-shadow: 0 0 8px #8dff6a; animation: piscar 1.4s infinite; }
+    @keyframes piscar { 50% { opacity: 0.3; } }
+    .vn-hero p.resumo { max-width: 640px; margin: 10px auto 0; color: #d9c9a8; line-height: 1.6; }
+    .vn-botoes { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .botao-vn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 12px; cursor: pointer;
+      font-family: var(--serif); font-weight: 700; font-size: 0.95rem; letter-spacing: 1px; text-decoration: none;
+      color: var(--marrom); background: linear-gradient(180deg, var(--ouro-claro), var(--ouro)); border: 1px solid var(--ouro);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 18px rgba(224, 185, 106, 0.3); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .botao-vn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 26px rgba(224, 185, 106, 0.5); }
+    .botao-vn.vazado { color: var(--ouro); background: rgba(26, 16, 9, 0.7); }
+    .botao-vn.trancado { color: #cbb68c; background: rgba(26, 16, 9, 0.7); border-style: dashed; }
+    .vn-aviso { margin-top: 10px; font-size: 0.82rem; color: #a8977a; }
+
+    /* ===== atalhos ===== */
+    .atalhos {
+      position: sticky; top: calc(var(--nav-h) + 10px); z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      width: fit-content; max-width: 100%; margin: 0 auto 34px; padding: 7px;
+      border-radius: 999px; background: rgba(20, 12, 6, 0.92); border: 1px solid rgba(224, 185, 106, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .atalhos a {
+      padding: 7px 13px; border-radius: 999px; text-decoration: none; color: #e8dcc4;
+      font-family: var(--serif); font-weight: 700; font-size: 0.78rem; letter-spacing: 1px; transition: background 0.25s, color 0.25s;
+    }
+    .atalhos a:hover { background: rgba(224, 185, 106, 0.2); color: #fff; }
+
+    /* ===== seções ===== */
+    .vn-sec { scroll-margin-top: calc(var(--nav-h) + 90px); margin-bottom: 60px; }
+    .vn-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .vn-topo .ico {
+      width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; font-size: 1.6rem;
+      background: rgba(224, 185, 106, 0.12); border: 1px solid rgba(224, 185, 106, 0.5); box-shadow: 0 0 18px rgba(224, 185, 106, 0.2);
+    }
+    .vn-topo h2 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.3rem, 3.2vw, 1.8rem); letter-spacing: 3px; color: var(--pergaminho); }
+    .vn-topo p { color: var(--texto-fraco); font-size: 0.9rem; margin-top: 2px; }
+    .caixa {
+      border-radius: 16px; padding: 20px; background: rgba(26, 16, 9, 0.85);
+      border: 1px solid rgba(224, 185, 106, 0.3);
+    }
+
+    /* ===== imagem "em branco" (enquanto não tem a oficial) ===== */
+    .vazia {
+      display: grid; place-items: center; text-align: center; width: 100%; height: 100%;
+      color: #8a7656; font-family: var(--serif); font-size: 0.85rem; letter-spacing: 1px;
+      background: repeating-linear-gradient(45deg, #23170d 0 14px, #1e140b 14px 28px);
+      border: 2px dashed rgba(224, 185, 106, 0.35);
+    }
+    .vazia b { display: block; font-size: 1.8rem; margin-bottom: 4px; opacity: 0.7; }
+
+    /* ===== galeria ===== */
+    .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .galeria figure { margin: 0; cursor: zoom-in; border-radius: 12px; overflow: hidden; border: 1px solid rgba(224, 185, 106, 0.3); background: #120b06; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+    .galeria figure:hover { transform: translateY(-4px); border-color: var(--ouro); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(224, 185, 106, 0.25); }
+    .galeria figure:first-child { grid-column: span 2; grid-row: span 2; }
+    .galeria .quadro { aspect-ratio: 16 / 9; }
+    .galeria figure:first-child .quadro { aspect-ratio: auto; height: calc(100% - 38px); min-height: 200px; }
+    .galeria img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .galeria figcaption { padding: 9px 12px; font-size: 0.82rem; color: #cdbb98; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* tela cheia ao clicar no print */
+    .zoom { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.9); cursor: zoom-out; }
+    .zoom > div { width: 100%; }
+    .zoom .quadro { width: min(1400px, 100%, calc((100vh - 110px) * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; }
+    .zoom img { width: 100%; height: 100%; object-fit: contain; }
+    .zoom p { margin-top: 10px; color: #e8dcc4; text-align: center; }
+
+    /* ===== diário (linha do tempo) ===== */
+    .diario { position: relative; padding-left: 34px; }
+    .diario::before { content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(180deg, var(--ouro), rgba(224, 185, 106, 0.1)); }
+    .marco { position: relative; margin-bottom: 18px; }
+    .marco::before { content: ""; position: absolute; left: -29px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--marrom); border: 2px solid var(--ouro); box-shadow: 0 0 10px rgba(224, 185, 106, 0.5); }
+    .marco .caixa { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+    .marco .quadro { aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; }
+    .marco .quadro img { width: 100%; height: 100%; object-fit: cover; }
+    .marco time { font-size: 0.78rem; color: var(--ouro); letter-spacing: 1px; }
+    .marco h3 { font-family: var(--serif); font-weight: 700; color: var(--pergaminho); font-size: 1.1rem; margin: 2px 0 6px; }
+    .marco p { color: #cbbd9f; line-height: 1.6; font-size: 0.92rem; }
+    .marco.sem-img .caixa { grid-template-columns: 1fr; }
+
+    /* ===== patch notes (cada versão abre e fecha) ===== */
+    .versao { border-radius: 14px; margin-bottom: 10px; background: rgba(26, 16, 9, 0.85); border: 1px solid rgba(224, 185, 106, 0.3); overflow: hidden; }
+    .versao[open] { border-color: rgba(224, 185, 106, 0.7); }
+    .versao summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px;
+      transition: background 0.2s;
+    }
+    .versao summary::-webkit-details-marker { display: none; }
+    .versao summary:hover { background: rgba(224, 185, 106, 0.08); }
+    .versao summary::after { content: "▾"; margin-left: auto; color: var(--ouro); transition: transform 0.25s; }
+    .versao[open] summary::after { transform: rotate(180deg); }
+    .versao .num { font-family: var(--serif); font-weight: 900; font-size: 1.05rem; color: var(--pergaminho); }
+    .versao .data { font-size: 0.8rem; color: #a8977a; }
+    .versao .resumo-v { font-family: "Alegreya", Georgia, serif; font-style: italic; font-size: 0.95rem; color: #cbb68c; }
+    .versao h4 small { font-family: var(--fonte-texto); color: #a8977a; font-weight: 400; }
+    .versao li + li { margin-top: 4px; }
+    .versao .fase { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; color: var(--ouro); border: 1px solid rgba(224, 185, 106, 0.5); }
+    .versao .atual { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; color: #8dff6a; border: 1px solid #8dff6a; }
+    .versao .notas { padding: 4px 18px 18px; }
+    .versao h4 { font-family: var(--serif); color: var(--ouro); font-size: 0.85rem; letter-spacing: 1px; margin: 12px 0 6px; }
+    .versao ul { margin: 0; padding-left: 20px; color: #d5c7aa; line-height: 1.7; font-size: 0.92rem; }
+
+    /* ===== procura-se ===== */
+    .vagas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .vaga { position: relative; padding: 22px; border-radius: 16px; background: linear-gradient(160deg, #2a1a0d, #160d06); border: 1px solid rgba(224, 185, 106, 0.45); }
+    .vaga .tag { position: absolute; top: 14px; right: 14px; font-size: 0.68rem; padding: 3px 9px; border-radius: 999px; color: #ffb36b; border: 1px solid #ffb36b; background: rgba(255, 179, 107, 0.08); }
+    .vaga .ico { font-size: 2rem; }
+    .vaga h3 { font-family: var(--serif); font-weight: 900; color: var(--pergaminho); margin: 8px 0 6px; font-size: 1.2rem; }
+    .vaga p { color: #cbbd9f; line-height: 1.6; font-size: 0.92rem; }
+    .vaga ul { margin: 10px 0 0; padding-left: 18px; color: #d5c7aa; font-size: 0.88rem; line-height: 1.7; }
+    .contato-vagas { text-align: center; margin-top: 18px; color: #cbbd9f; }
+
+    /* ===== doação ===== */
+    .doar { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; padding: 24px; border-radius: 16px;
+      background: radial-gradient(ellipse at 0% 0%, rgba(224, 185, 106, 0.18), transparent 60%), rgba(26, 16, 9, 0.9); border: 1px solid var(--ouro); box-shadow: 0 0 30px rgba(224, 185, 106, 0.15); }
+    .doar h3 { font-family: var(--serif); font-weight: 900; color: var(--pergaminho); font-size: 1.3rem; }
+    .doar p { color: #cbbd9f; line-height: 1.6; margin-top: 6px; max-width: 620px; }
+    .doar .usos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .doar .usos span { font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; color: var(--ouro); border: 1px solid rgba(224, 185, 106, 0.45); }
+    .pix { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; color: #cbbd9f; }
+    .pix code { padding: 6px 10px; border-radius: 8px; background: #0f0905; border: 1px solid rgba(224, 185, 106, 0.3); color: var(--ouro-claro); }
+
+    @media (max-width: 760px) {
+      .galeria figure:first-child { grid-column: auto; grid-row: auto; }
+      .galeria figure:first-child .quadro { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+      .marco .caixa { grid-template-columns: 1fr; }
+      .doar { grid-template-columns: 1fr; text-align: center; }
+      .doar p { margin-inline: auto; }
+      .doar .usos, .pix { justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .atalhos { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; width: 100%; }
+      .atalhos::-webkit-scrollbar { display: none; }
+      .atalhos a { flex-shrink: 0; }
+    }
+  </style>
+</head>
+<body data-menu="jogos.html">
+  <main class="container">
+
+    <!-- ===== TOPO ===== -->
+    <section class="vn-hero">
+      <img class="logo" src="images/vanae-jogo.png" alt="Vanae: um jogo baseado em uma mesa de RPG">
+      <div class="selos">
+        <span class="selo-vn vivo">Em desenvolvimento</span>
+        <span class="selo-vn" id="selo-versao">Versão</span>
+        <span class="selo-vn">Por @fekkho</span>
+      </div>
+      <p class="resumo">Um jogo baseado na história do <b>RPG Vanae</b>, a mesa mestrada pelo Luiz em 2020. Está sendo desenvolvido pelo Felipe, e aqui você acompanha cada passo.</p>
+      <div class="vn-botoes">
+        <a class="botao-vn trancado" id="btn-jogar" href="area.html">🔒 Jogar · só para membros</a>
+        <a class="botao-vn vazado" href="#apoiar">💛 Apoiar o projeto</a>
+      </div>
+      <p class="vn-aviso" id="aviso-jogar">Faça login com o Discord pra jogar. O jogo está em Pré-Alpha, então espere bugs.</p>
+    </section>
+
+    <nav class="atalhos" aria-label="Ir para a seção">
+      <a href="#prints">🖼️ Prints</a>
+      <a href="#diario">📜 Diário</a>
+      <a href="#patch">🧾 Patch notes</a>
+      <a href="#procura">🤝 Procura-se</a>
+      <a href="#apoiar">💛 Apoiar</a>
+    </nav>
+
+    <!-- ===== PRINTS ===== -->
+    <section class="vn-sec" id="prints">
+      <div class="vn-topo"><div class="ico">🖼️</div><div><h2>Prints do jogo</h2><p>Clique numa imagem pra ver grande.</p></div></div>
+      <div class="galeria" id="galeria"></div>
+    </section>
+
+    <!-- ===== DIÁRIO ===== -->
+    <section class="vn-sec" id="diario">
+      <div class="vn-topo"><div class="ico">📜</div><div><h2>Diário de desenvolvimento</h2><p>Como o jogo está sendo feito, do começo até agora.</p></div></div>
+      <div class="diario" id="lista-diario"></div>
+    </section>
+
+    <!-- ===== PATCH NOTES ===== -->
+    <section class="vn-sec" id="patch">
+      <div class="vn-topo"><div class="ico">🧾</div><div><h2>Patch notes</h2><p>O que mudou em cada versão. Clique pra abrir.</p></div></div>
+      <div id="lista-versoes"></div>
+    </section>
+
+    <!-- ===== PROCURA-SE ===== -->
+    <section class="vn-sec" id="procura">
+      <div class="vn-topo"><div class="ico">🤝</div><div><h2>Procura-se</h2><p>O jogo precisa de gente pra ajudar. Topa?</p></div></div>
+      <div class="vagas">
+        <div class="vaga">
+          <span class="tag">Vaga aberta</span>
+          <div class="ico">🎨</div>
+          <h3>Artista</h3>
+          <p>Alguém pra dar cara ao mundo de Vanae.</p>
+          <ul>
+            <li>Personagens e inimigos</li>
+            <li>Cenários e mapas</li>
+            <li>Ícones, itens e interface</li>
+          </ul>
+        </div>
+        <div class="vaga">
+          <span class="tag">Vaga aberta</span>
+          <div class="ico">🎧</div>
+          <h3>Sound design</h3>
+          <p>Alguém pra dar som e clima ao jogo.</p>
+          <ul>
+            <li>Efeitos sonoros (golpes, passos, magias)</li>
+            <li>Músicas e ambientes</li>
+            <li>Sons da interface</li>
+          </ul>
+        </div>
+      </div>
+      <p class="contato-vagas">Se interessou? Chama o <a href="membros.html#felipe">@fekkho</a> no <a href="https://discord.gg/Jna6Ru8eWD" target="_blank" rel="noopener">Discord</a>.</p>
+    </section>
+
+    <!-- ===== APOIAR ===== -->
+    <section class="vn-sec" id="apoiar">
+      <div class="vn-topo"><div class="ico">💛</div><div><h2>Apoiar o projeto</h2><p>Ajude a custear o desenvolvimento.</p></div></div>
+      <div class="doar">
+        <div>
+          <h3>Ajude Vanae a sair do papel</h3>
+          <p>Fazer um jogo tem custos. Qualquer valor ajuda o projeto a continuar e a crescer.</p>
+          <div class="usos"><span>🎨 Arte</span><span>🎧 Som e música</span><span>🛠️ Ferramentas</span><span>🌐 Hospedagem</span></div>
+          <div class="pix" id="caixa-pix" hidden>Chave PIX: <code id="chave-pix"></code> <button class="botao-vn vazado" type="button" id="copiar-pix" style="padding: 6px 12px; font-size: 0.75rem;">Copiar</button></div>
+        </div>
+        <a class="botao-vn" id="btn-doar" href="#apoiar">💛 Doar</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js?v=20261218c"></script>
+  <script>
+    /* ================================================================
+       TUDO QUE VOCÊ VAI TROCAR FICA AQUI EM CIMA.
+       Imagem vazia ("") mostra um quadro "em branco" no lugar.
+       As imagens vão na pasta images (ex.: "vanae/print1.png").
+       ================================================================ */
+
+    // ---- DOAÇÃO: link (ex.: livepix, apoia.se, ko-fi) e/ou chave PIX. Vazio = "em breve".
+    const DOACAO = { link: "", pix: "" };
+
+    // ---- PRINTS: o primeiro aparece grande.
+    const PRINTS = [
+      { img: "images/vanae/print1-tela-inicial.png", legenda: "Tela inicial" },
+      { img: "images/vanae/print2-exploracao.png", legenda: "Ragnar e o Troy na Estrada da Floresta" },
+      { img: "images/vanae/print3-combate.png", legenda: "O grupo contra o Lobo-Alfa" },
+      { img: "images/vanae/print4-inventario.png", legenda: "Inventário" },
+      { img: "images/vanae/print5-dialogo.png", legenda: "Conversa com o Youssef na taverna" },
+      { img: "images/vanae/print6-riverwood.png", legenda: "A vila de Riverwood" },
+    ];
+
+    // ---- DIÁRIO: do mais antigo pro mais novo (o site mostra o mais novo em cima).
+    const DIARIO = [
+      { data: "10/12/2026", titulo: "Primeiro protótipo", img: null,
+        texto: "A primeira versão jogável: um prólogo curto, com o herói andando por Tryburg e a câmera seguindo de cima." },
+      { data: "12/12/2026", titulo: "Nova logo e Pré-Alpha", img: "images/vanae/print1-tela-inicial.png",
+        texto: "O jogo ganhou a logo nova e entrou em Pré-Alpha com a v0.0.1. A história passou a começar na Taverna do Youssef, com o grupo original da mesa." },
+      { data: "13/12/2026", titulo: "A taverna ganha vida", img: "images/vanae/print5-dialogo.png",
+        texto: "Na v0.0.2 vieram os quartos dos heróis, o Campo de Treinamento, os baús, o XP e as primeiras músicas." },
+      { data: "14/12/2026", titulo: "Os Lobos de Riverwood", img: "images/vanae/extra-fogueira.png",
+        texto: "A v0.0.3 trouxe o Capítulo 2 inteiro: a estrada, as histórias na fogueira, a vila de Riverwood e o primeiro chefe, o Lobo-Alfa. Agora o grupo anda e luta junto com você." },
+    ];
+
+    // ---- PATCH NOTES: cada versão nova vai no FIM da lista (o site mostra a mais nova em cima; todas começam fechadas).
+    // "data" é opcional (deixe "" se não quiser mostrar). "resumo" é a frase embaixo do número.
+    const VERSOES = [
+      { versao: "0.0.1", data: "12/12/2026", fase: "Pré-Alpha", resumo: "A primeira versão",
+        novo: [
+          "Abertura na Taverna do Youssef com o grupo original: Thomas, Celeste, Ragnar, Jack e Tokinho.",
+          "Prólogo: Capítulo 1 — A Névoa sobre Tryburg: as Sombras da Névoa na ponte e o Medalhão da Mão Negra.",
+          "Combate com rolagens de d20 contra CA, críticos e aba de rolagens recolhível (R).",
+          "Interface medieval: menu de pausa com abas (Jornada, Controles, Opções).",
+          "Logo nova, fonte Cinzel e menu principal animado.",
+        ],
+        melhorado: [], corrigido: [] },
+
+      { versao: "0.0.2", data: "13/12/2026", fase: "Pré-Alpha", resumo: "O que mudou desde a v0.0.1",
+        novo: [
+          "Save zerado: nesta versão todo mundo recomeça do zero, por causa do XP, dos baús e do treino obrigatório.",
+          "Andar de cima da taverna: uma escada leva a seis quartos, um para cada herói e um para o Youssef.",
+          "Cada quarto tem a cara do dono: a armadura do Thomas, a caminha do Troy, a cabeça de dragão do Ragnar, o baú do tesouro do Jack, a bigorna do Tokinho e o retrato da dama de vermelho do Youssef.",
+          "Começo novo: o jogo começa no quarto do seu herói, e não mais no salão.",
+          "Camas: deite com F para recuperar PV; o tempo passa mais rápido enquanto você dorme.",
+          "Agachar: Ctrl ou C liga e desliga. O herói abaixa e anda devagar, com animação própria. Agachado, fica mais difícil de ser acertado (+2 na CA), mas não dá para atacar.",
+          "Pose deitada para todos os heróis.",
+          "Estamina: correr, pular e golpes corpo a corpo gastam. A barra fica logo acima dos itens; se zerar, você fica exausto até recuperar.",
+          "Baús nos quartos: 32 espaços cada, para guardar itens. Só o seu abre direto.",
+          "Forçar cadeado: no baú de um amigo dá pra tentar forçar, num minigame de gazua bem difícil: 5 pinos (7 no do Youssef), a marca é pequena e escorrega, e cada erro derruba um pino. Errou 3 vezes, só dá para tentar de novo depois de 3 minutos.",
+          "Campo de Treinamento ao lado da taverna, a céu aberto e cercado por paliçada, com tutorial de combate do Mestre Hálvar.",
+          "Baia dos espantalhos e baia de invocação: escolha a criatura no livro do atril e entre na baia; a magia a invoca no círculo. Só aparecem criaturas que você já enfrentou na história. Por enquanto, a Sombra da Névoa, depois do Capítulo 1.",
+          "Janelas com luz do sol e da lua nos quartos e na taverna: de dia entra sol amarelo, no fim de tarde a luz fica laranja e de noite entra o luar. O céu da janela muda junto, e o interior fica mais claro de dia.",
+          "Música: tema da Taverna do Youssef (também nos quartos) e do Campo de Treinamento.",
+          "Aba \"Sons\" no menu (Esc), com volume geral, música e silenciar. O volume começa em 5%.",
+          "Experiência e níveis: inimigos derrotados soltam bolinhas azuis de XP. Chegue perto e elas vêm até você; se ninguém pegar, somem em 15 segundos (piscam antes). A barra azul fica embaixo dos itens. O nível máximo é 500, e cada nível pede mais XP que o anterior. Os inimigos do treino dão só um pouquinho. Durante o Prólogo: Capítulo 1 o nível fica travado no 3.",
+          "Botão \"Zerar save\" na aba Opções do menu, com confirmação, para recomeçar do zero.",
+          "Cristal de cura: fique no círculo verde para recuperar PV e estamina.",
+          "Treino obrigatório depois do Capítulo 1: o Youssef manda você ao Mestre Hálvar. Ele ensina a se esquivar abaixado e a contra-atacar. Acerte o espantalho 3 vezes e depois derrote uma Sombra da Névoa na baia de invocação.",
+          "Fim do Capítulo 1: depois da conversa com o Youssef, a tela escurece, aparece o cartão do capítulo e o salão volta com cada um na sua mesa.",
+          "Aviso \"F\": ao chegar perto de alguém ou de algo, aparece \"F Falar\", \"F Interagir\" ou \"F Deitar\".",
+        ],
+        melhorado: [
+          "Taverna do Youssef mais bonita: escada com arco de pedra, passadeira vermelha e corrimão com pomos dourados, janela com a lua, estandarte de Vanae, arandelas, plantas e uma mesa de dados.",
+          "Menu de pausa novo: abas na vertical, ficha do herói ao lado (com nível e XP), a versão do jogo no topo e um cartão \"Está gostando?\" para apoiar o VANAE.",
+          "A música começa em 50% (o volume geral continua em 5%).",
+          "O mapa na parede da taverna abre o Mapa de Vanae.",
+          "Cada porta dos quartos tem uma plaquinha com o símbolo do dono (aperte F para ler).",
+          "Se desmaiar, você acorda na sua cama, com um bilhete do Youssef.",
+          "Inimigos e espantalhos ficam levemente vermelhos ao levar dano.",
+          "Mira: passe o mouse sobre um inimigo ou espantalho e ele ganha um contorno vermelho, para saber em quem você vai bater.",
+          "Soco mais fraco: de mão vazia o herói soca sem nada aparecendo na mão, dá só 1 de dano e gasta pouca estamina.",
+          "O espantalho saiu da praça e foi para o Campo de Treinamento.",
+          "Tela inicial com estas notas da versão.",
+        ],
+        corrigido: [
+          "A pistola e a espingarda do Jack não ficam mais de ponta-cabeça ao atirar.",
+          "Estocadas (tridente, lanças) contavam o golpe duas vezes; agora é um acerto só.",
+          "Depois da luta na ponte, o grupo espera em volta do Youssef no balcão, e não mais nas mesas de antes.",
+          "A saída da taverna ficava escondida atrás da barra de itens. Agora a câmera desce mais e a porta tem capacho \"SAÍDA\" e uma seta dourada.",
+          "Diálogos com letra maior e sem a primeira letra vermelha. O aviso \"Esc menu e controles\" foi para o topo da tela.",
+        ] },
+
+      { versao: "0.0.3", data: "14/12/2026", fase: "Pré-Alpha", resumo: "O que mudou desde a v0.0.2",
+        novo: [
+          "O Capítulo 2 inteiro: depois do treino, durma no seu quarto. Ao amanhecer, o grupo parte de Tryburg para Riverwood. São quatro partes: a manhã na taverna, a Estrada da Floresta, Riverwood e a Toca do Alfa.",
+          "O que veio antes: de manhã, o Youssef conta a história do mundo: os deuses do norte, Hugnir, a Corte da Mão Negra, Vanae e a dama de vermelho. Cada parte aparece numa tela cheia, com ilustração.",
+          "Diário de Lore: aba nova no menu (Esc), com as páginas da história que você já descobriu, separadas em Mundo, Grupo e Lugares. Cada página tem ilustração em pixel art.",
+          "Troy entrou no grupo: o cachorro da Celeste agora te segue pelo mapa.",
+          "Lojinha do Youssef: poções, pão, carne e hidromel para a estrada antes de partir.",
+          "Estrada da Floresta: mapa novo de mata de pinheiros, com riacho, carroça abandonada, placas e uma clareira para acampar.",
+          "A caçadora Bruna: encurralada por lobos no meio da estrada. Salve ela e ganhe poção, carne e a primeira página sobre os lobos.",
+          "Lobos da Névoa: inimigo novo, mais esperto que as Sombras. Eles rodeiam você e, antes do bote, se abaixam e tremem com um \"!\". Saia da frente. Quando caem, a névoa sai deles e eles ficam livres.",
+          "A fogueira: à noite, cada herói conta uma história que nunca contou (o rubi, o bracelete, a Freya, o primeiro navio e o berrante), e cada uma vira página no Diário. No fim, você conta a sua.",
+          "Defesa do acampamento: de madrugada os lobos atacam em três ondas, e na última vem o Lobo Grande da Névoa. Perto de você, o grupo ajuda a bater.",
+          "Riverwood: vila nova na beira do rio, com praça de pedra, poço, doca, ferreiro e a torre de pedra da Laysa. Ela lê o medalhão e conta o que tem nos papéis da Isadora.",
+          "Personagens novos: a Laysa, a curandeira Nana, a Rosa e o pequeno Pipo, além do pescador e do ferreiro.",
+          "Missões dos moradores: colha as três ervas-da-lua para a Nana e resgate o Pipo dos lobos na mata. As duas dão ouro e XP.",
+          "A Toca do Alfa: caverna nova na montanha, com cristais roxos que brilham, estalagmites e uma emboscada numa câmara lateral.",
+          "Primeiro chefe: o Lobo-Alfa. Ele uiva chamando a matilha, mostra uma linha vermelha no chão antes da investida e entra em fúria na metade da vida: fica mais rápido e avisa menos.",
+          "Barra de vida de chefe no topo da tela, que fica vermelha na fúria.",
+          "Final do Capítulo 2: a Dama, a vela negra, a joia de sangue e alguém de capuz observando da mata. Depois do final, você pode continuar explorando.",
+          "O grupo anda com você: na estrada para Riverwood e dentro da Toca, os companheiros vêm atrás de você, espalhados e cada um no seu ritmo. Quando você para, eles se ajeitam em volta.",
+          "O grupo luta junto: cada um escolhe um lobo, cerca pelos lados e ataca com a sua arma (espada, tridente, machado, martelo), e o Jack atira de longe com a pistola. Eles também ajudam contra o Lobo-Alfa.",
+          "As barracas: depois das histórias na fogueira, cada um vai para a sua barraca e um, sorteado, fica de vigia. Quando os lobos chegam, todos saem das barracas para lutar.",
+          "Os lobos fogem: quando o líder da matilha cai, os lobos que sobraram saem correndo para a mata.",
+          "O grupo em Riverwood: cada um fica num canto que combina com ele (o Jack na doca, o Tokinho no ferreiro…). Fale com alguém para pedir ajuda nas missões, e ele vai junto com você. Quando você fala com a Laysa, todos vão para perto dela.",
+          "Dificuldade na aba Opções: Fácil, Médio e Difícil. Muda a vida e a força dos inimigos e a força do grupo.",
+          "Aba \"História\" no menu (Esc): volte para 18 momentos da história, do começo do Capítulo 1 ao fim do Capítulo 2, e jogue de novo dali. Seu herói, ouro e itens continuam. Clique duas vezes para confirmar.",
+          "Modo deus na aba História, para testar: Invencível, Estamina infinita, Golpe que mata e Andar rápido. Ligado, aparece \"MODO DEUS\" no topo da tela.",
+          "Avisos na tela: mensagens curtas no topo quando você encontra ou ganha alguma coisa.",
+        ],
+        melhorado: [
+          "Limite de nível: sobe de 3 para 6 no Capítulo 2.",
+          "O fim do Capítulo 1 agora diz que o Capítulo 2 vem em seguida, e o objetivo pede para dormir no quarto.",
+          "Se o PV zerar numa luta contra lobos, você não volta para a taverna: os lobos recuam, você levanta com metade do PV e a luta recomeça ali mesmo.",
+          "A tela inicial mostra \"Prólogo: Capítulos 1 e 2\".",
+          "Na manhã do Capítulo 2 você anda livre pelo salão: a conversa do Youssef só começa quando você chega perto do grupo.",
+          "No acampamento, a tarde passa e o céu escurece antes de o texto falar do anoitecer, e a roda da fogueira já é de noite.",
+          "Em Riverwood, você já pode andar enquanto o grupo vai para os seus cantos.",
+          "Quando o Alfa cai, a câmera vai até ele e a Dama aparece no meio da tela.",
+          "O telhado do poço de Riverwood estava de ponta-cabeça.",
+          "Na luta contra o Alfa, o grupo não fica mais na frente dele (antes ele sumia atrás dos companheiros).",
+          "Nas lutas contra lobos a tela não treme mais quando você leva dano.",
+          "Os lobos (e o Alfa) não entram mais nas paredes durante o bote: batem na rocha e recuam.",
+          "Lobos com sprite novo no estilo LPC: andam, correm e mordem em 4 direções, o Alfa ergue a cabeça para uivar e eles deitam ao ser libertados. O Alfa agora é um lobo preto sólido de olhos roxos, que se destaca no chão da Toca.",
+          "Tela inicial nova: História (Continuar, Singleplayer e Co-op em breve), Multiplayer (em breve) e Opções, que abre Controles, Sons e Opções sem precisar entrar no jogo.",
+          "Menu (Esc): A Jornada mostra a missão principal e as missões secundárias ativas, com o progresso de cada uma.",
+          "Menu (Esc): O Continuar ficou verde, e os botões abaixo dele são Mapa, Trocar herói e Sair.",
+          "Menu (Esc): A aba História virou uma linha do tempo, com o progresso da história e os capítulos recolhidos. Você abre o capítulo que quiser.",
+          "Menu (Esc): O modo deus foi para Opções, numa caixa que vem fechada.",
+          "Menu (Esc): Nova opção Esconder a HUD, em Opções: some com vida, objetivo, relógio, itens, rolagens e avisos, deixando só o jogo na tela. Os diálogos continuam aparecendo.",
+          "Menu (Esc): O VANAE ficou centralizado e a versão foi para o canto inferior direito.",
+          "Barras novas em cima da barra de itens, desenhadas em pixel art como o resto do jogo: vida à esquerda, com os pontos em cima (pisca quando está baixa), o medalhão do nível no centro com o anel de experiência em volta e a estamina à direita, do mesmo tamanho da vida.",
+          "Campo de Treinamento: o Livro das Criaturas agora invoca o Lobo da Névoa (1 ou 3) e o Lobo-Alfa, com barra de chefe e uivo que chama lobos. Eles liberam conforme você enfrenta cada um no Capítulo 2.",
+          "Lobos não atravessam mais cercas, barris e outros objetos sólidos.",
+          "No celular ou tablet, a tela inicial avisa para conectar mouse e teclado (os controles de toque e de videogame ainda estão em desenvolvimento).",
+          "Tela inicial: o botão escolhido cresce a partir do centro, com uma espadinha em pixel de cada lado.",
+          "Fonte nova nos números (relógio, vida, ouro, dano): o 2, o 3, o 5 e o 8 não se confundem mais.",
+          "O Troy foi redesenhado: um cachorrinho caramelo de olhões, língua de fora e coleira vermelha, que anda em 4 direções seguindo você.",
+          "A Toca do Alfa ficou maior e mais bonita: arena bem mais larga, chão com lajes e musgo, paredes de rocha com relevo, cogumelos que brilham, poças, pedras caídas, marcas de garra, ossos e teias.",
+          "A câmara lateral da Toca mostra a mochila do caçador e os lobos deitados que parecem montes de ossos.",
+          "O espírito da Dama agora tem a coroa de galhos secos.",
+          "A tela treme bem menos quando o Lobo-Alfa uiva ou fica furioso.",
+          "No modo Médio os lobos aguentam mais e acertam um pouco mais, porque agora o grupo ajuda na luta.",
+        ],
+        corrigido: [] },
+    ];
+
+    // ================== daqui pra baixo não precisa mexer ==================
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const quadro = (img, rotulo) => img
+      ? `<img src="${esc(img)}" alt="${esc(rotulo)}" loading="lazy">`
+      : `<div class="vazia"><div><b>🖼️</b>${esc(rotulo)}</div></div>`;
+
+    // prints
+    const galeria = document.getElementById("galeria");
+    galeria.innerHTML = PRINTS.map((p, i) => `<figure data-i="${i}"><div class="quadro">${quadro(p.img, p.legenda)}</div><figcaption>${esc(p.legenda)}</figcaption></figure>`).join("");
+    galeria.addEventListener("click", (e) => {
+      const f = e.target.closest("figure"); if (!f) return;
+      const p = PRINTS[f.dataset.i];
+      const z = document.createElement("div");
+      z.className = "zoom";
+      z.innerHTML = `<div><div class="quadro">${quadro(p.img, p.legenda)}</div><p>${esc(p.legenda)}</p></div>`;
+      const fechar = () => { z.remove(); removeEventListener("keydown", tecla); };
+      const tecla = (ev) => { if (ev.key === "Escape") fechar(); };
+      z.addEventListener("click", fechar); addEventListener("keydown", tecla);
+      document.body.append(z);
+    });
+
+    // diário
+    document.getElementById("lista-diario").innerHTML = [...DIARIO].reverse().map((d) => `
+      <div class="marco${d.img === null ? " sem-img" : ""}">
+        <div class="caixa">
+          ${d.img === null ? "" : `<div class="quadro">${quadro(d.img, d.titulo)}</div>`}
+          <div><time>${esc(d.data)}</time><h3>${esc(d.titulo)}</h3><p>${esc(d.texto)}</p></div>
+        </div>
+      </div>`).join("");
+
+    // patch notes
+    const bloco = (titulo, itens) => itens && itens.length ? `<h4>${titulo}</h4><ul>${itens.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    const versoes = [...VERSOES].reverse();
+    document.getElementById("lista-versoes").innerHTML = versoes.map((v, i) => `
+      <details class="versao">
+        <summary><span class="num">v${esc(v.versao)}</span>${v.resumo ? `<span class="resumo-v">${esc(v.resumo)}</span>` : ""}${v.data ? `<span class="data">${esc(v.data)}</span>` : ""}<span class="fase">${esc(v.fase)}</span>${i === 0 ? '<span class="atual">Atual</span>' : ""}</summary>
+        <div class="notas">${bloco(`✨ Novo <small>(${(v.novo || []).length})</small>`, v.novo)}${bloco(`🔧 Melhorado <small>(${(v.melhorado || []).length})</small>`, v.melhorado)}${bloco(`🐞 Corrigido <small>(${(v.corrigido || []).length})</small>`, v.corrigido)}</div>
+      </details>`).join("");
+    if (versoes[0]) document.getElementById("selo-versao").textContent = "Pré-alpha v" + versoes[0].versao;
+
+    // botão jogar: só membros logados (ativos e ociosos; ex-membros nem conseguem logar)
+    if (usuarioLogado()) {
+      const b = document.getElementById("btn-jogar");
+      b.href = LINK_VANAE; b.target = "_blank"; b.rel = "noopener";
+      b.classList.remove("trancado"); b.textContent = "🎮 Jogar a Pré-Alpha";
+      document.getElementById("aviso-jogar").textContent = "O jogo está em Pré-Alpha, então espere bugs. Achou um? Avisa o @fekkho!";
+    }
+
+    // doação
+    const doar = document.getElementById("btn-doar");
+    if (DOACAO.link) { doar.href = DOACAO.link; doar.target = "_blank"; doar.rel = "noopener"; }
+    else if (!DOACAO.pix) { doar.textContent = "💛 Em breve"; doar.removeAttribute("href"); doar.style.opacity = "0.6"; doar.style.cursor = "default"; }
+    else { doar.hidden = true; }
+    if (DOACAO.pix) {
+      document.getElementById("caixa-pix").hidden = false;
+      document.getElementById("chave-pix").textContent = DOACAO.pix;
+      document.getElementById("copiar-pix").onclick = (e) => navigator.clipboard.writeText(DOACAO.pix).then(() => (e.target.textContent = "Copiado!"));
+    }
+  </script>
+</body>
+</html>

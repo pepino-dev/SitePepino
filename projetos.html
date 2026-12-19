@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261213a">
+  <link rel="stylesheet" href="style.css?v=20261218c">
   <style>
     :root { --pixel: "Press Start 2P", monospace; }
     .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 22px; }
@@ -79,8 +79,6 @@
     .proj .corpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .proj h3 { font-family: var(--fonte-titulo); font-size: 1.05rem; letter-spacing: 1px; color: #fff; }
     .proj .meta { font-size: 0.82rem; color: var(--texto-fraco); }
-    .proj .desc-vanae { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--texto); }
-    .proj .desc-vanae b { color: var(--roxo-claro); }
     .proj .linha-info { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .pilula { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cor) 50%, transparent); color: color-mix(in srgb, var(--cor) 45%, #fff); background: color-mix(in srgb, var(--cor) 12%, transparent); }
     .proj .ver { margin-top: auto; padding-top: 8px; font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: color-mix(in srgb, var(--cor) 40%, #fff); transition: letter-spacing 0.3s; }
@@ -163,7 +161,7 @@
       <a href="#pepinocraft">⛏️ PepinoCraft <b>3</b></a>
       <a href="#rpg">🎲 RPG <b>2</b></a>
       <a href="#lan">🎮 LAN Parties <b>2</b></a>
-      <a href="#outros">🐧 Outros <b>2</b></a>
+      <a href="#outros">🐧 Outros <b>1</b></a>
     </nav>
 
     <!-- ===== PEPINOCRAFT (a saga) ===== -->
@@ -264,18 +262,7 @@
         <div class="grupo-ico">🐧</div>
         <div><h2>Outros projetos</h2></div>
       </div>
-      <div class="duas">
-        <!-- Vanae, o jogo: o link só funciona pra membros ativos e ociosos logados -->
-        <a class="proj surge" id="proj-vanae" href="area.html" style="--cor: #e0b96a">
-          <div class="capa"><span class="status vivo">Pré-Alpha</span><img src="images/vanae-jogo.png" alt="Vanae" style="object-fit: contain; background: #1a1009;"></div>
-          <div class="corpo">
-            <h3>Vanae, o jogo</h3>
-            <span class="meta">Jogo baseado na história do RPG Vanae, em desenvolvimento pelo Felipe</span>
-            <p class="desc-vanae">Hoje o jogo está em <b>Pré-Alpha</b>. Quem tiver interesse em ajudar a custear o projeto, entre em contato com o <b>@fekkho</b>.</p>
-            <div class="linha-info"><span class="pilula">Pré-Alpha</span><span class="pilula">Por Felipe</span></div>
-            <span class="ver" id="ver-vanae">🔒 Só para membros · Entrar →</span>
-          </div>
-        </a>
+      <div class="uma">
         <a class="proj surge" href="cpps.html" style="--cor: #2b9bff">
           <div class="capa"><img src="images/cpps.png" alt="CPPS Pepino"></div>
           <div class="corpo">
@@ -288,7 +275,7 @@
       </div>
     </section>
   </main>
-  <script src="script.js?v=20261213a"></script>
+  <script src="script.js?v=20261218c"></script>
   <script>
     // ===== status automático do PepinoCraft v3 (mesmas datas da página dele) =====
     try {
@@ -306,14 +293,6 @@
       });
       carregarPCV3();
     } catch (e) { console.warn(e); }
-    // ===== Vanae: só membros ativos e ociosos (logados) abrem o jogo =====
-    if (usuarioLogado()) {
-      const vanae = document.getElementById("proj-vanae");
-      vanae.href = LINK_VANAE;
-      vanae.target = "_blank";
-      vanae.rel = "noopener";
-      document.getElementById("ver-vanae").textContent = "Jogar a Pré-Alpha →";
-    }
     // (a inclinação dos cards com o mouse agora vem do script.js, igual em todo o site)
 
     // ===== cards aparecem ao rolar, um depois do outro =====
