@@ -289,13 +289,42 @@
     }
     .fechar-livro:hover { background: var(--roxo); box-shadow: var(--brilho); }
 
+    /* ===== LIVRO DE MEMÓRIAS (os membros escrevem o que lembram) ===== */
+    .memorias .livro-aberto { --cor: #e0b96a; }
+    .memorias .paginas { display: flex; flex-direction: column; background: linear-gradient(90deg, #e9dcbd, #f5ebd3 8%, #f5ebd3 92%, #e9dcbd); color: #2b1d10; font-family: Georgia, "Times New Roman", serif; }
+    .mem-rolar { flex: 1; overflow-y: auto; padding: 30px clamp(18px, 5vw, 56px); scrollbar-color: #a88f63 transparent; }
+    .mem-topo { text-align: center; margin-bottom: 20px; }
+    .mem-topo h2 { font-family: var(--fonte-titulo); font-size: clamp(1.2rem, 4vw, 1.7rem); color: #6b4a14; margin: 0 0 8px; }
+    .mem-topo p { margin: 0 auto; max-width: 560px; line-height: 1.55; color: #5c4527; }
+    .mem-form { display: grid; gap: 10px; padding: 16px; border-radius: 8px; border: 1px solid #c4ad7d; background: rgba(255, 250, 235, 0.6); }
+    .mem-form label { display: grid; gap: 5px; font-size: 0.88rem; font-weight: 700; color: #5c4527; }
+    .mem-form input, .mem-form textarea { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #b9a47a; background: #fffaf0; color: #2b1d10; font: inherit; font-size: 1rem; font-weight: 400; }
+    .mem-form textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
+    .mem-form input:focus, .mem-form textarea:focus { outline: 2px solid #a8761c; outline-offset: 1px; }
+    .mem-acoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .mem-acoes small { color: #6f5836; }
+    .mem-acoes .botao { padding: 9px 18px; font-size: 0.72rem; }
+    .mem-msg { margin: 0; color: #9c1c1c; font-size: 0.88rem; }
+    .mem-msg:empty { display: none; }
+    .mem-lista { display: grid; gap: 14px; margin-top: 20px; }
+    .memoria { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #cdb98d; }
+    .memoria:last-child { border-bottom: none; }
+    .memoria img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #a88f63; }
+    .memoria .quem { font-weight: 700; }
+    .memoria .epoca { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; font-size: 0.78rem; background: #6b4a14; color: #fff6df; }
+    .memoria time { display: block; font-size: 0.78rem; color: #6f5836; }
+    .memoria p { margin: 6px 0 0; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .memoria .apagar { align-self: start; border: none; background: none; cursor: pointer; font-size: 1rem; padding: 4px 6px; border-radius: 6px; }
+    .memoria .apagar:hover { background: rgba(156, 28, 28, 0.15); }
+    .mem-vazio { text-align: center; font-style: italic; color: #6f5836; }
+
     @media (max-width: 700px) {
       .estante { padding: 22px 8px 0; }
       .prateleira { gap: 3px; min-height: 200px; padding: 0; }
       .prateleira::after { left: -8px; right: -8px; }
-      .livro { width: calc(var(--larg, 62px) * 0.72); height: calc(var(--alt, 220px) * 0.8); }
+      .livro { width: calc(var(--larg, 62px) * 0.64); height: calc(var(--alt, 220px) * 0.8); }
       .livro .lombada { font-size: 0.7rem; letter-spacing: 2px; }
-      .livro .ano { font-size: 0.6rem; padding: 2px 3px; }
+      .livro .ano { font-size: 0.56rem; padding: 2px; letter-spacing: 0; }
       .vela { display: none; }
       /* celular: uma página por vez, sem a dobra do meio */
       .livro-aberto { --gap: 48px; padding: 10px; }
@@ -330,6 +359,7 @@
         <button class="livro" data-cap="3" style="--cor:#ff2bd6; --alt:236px; --larg:68px;"><span class="lombada">Capítulo III</span><span class="ano">2020</span></button>
         <button class="livro" data-cap="4" style="--cor:#8dff6a; --alt:214px; --larg:72px;"><span class="lombada">Capítulo IV</span><span class="ano">2021</span></button>
         <button class="livro" data-cap="5" style="--cor:#ffb02e; --alt:230px; --larg:66px;"><span class="lombada">Capítulo V</span><span class="ano">2021</span></button>
+        <button class="livro" id="livro-memorias" type="button" style="--cor:#e0b96a; --alt:222px; --larg:66px;" title="Ajude a escrever o resto da Lore"><span class="lombada">Memórias</span><span class="ano">2021+</span></button>
         <button class="livro trancado" style="--cor:#6b5a80; --alt:196px; --larg:54px; --giro:6deg;" title="Em breve..."><span class="lombada">Em breve</span><span class="ano">🔒</span></button>
       </div>
       <div class="estante-base"></div>
@@ -362,6 +392,32 @@
         <span class="num-pag esq" id="pag-esq">1</span>
         <span class="num-pag dir" id="pag-dir">2</span>
         <div class="folha" id="folha"></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- livro de memórias: cada membro escreve o que lembra (fica no Supabase) -->
+  <div class="leitor memorias" id="memorias" aria-hidden="true">
+    <article class="livro-aberto" role="dialog" aria-modal="true" aria-labelledby="mem-titulo">
+      <button class="fechar-livro" id="fechar-memorias" type="button" aria-label="Fechar">×</button>
+      <div class="paginas">
+        <div class="mem-rolar">
+          <header class="mem-topo">
+            <h2 id="mem-titulo">Livro de memórias</h2>
+            <p>A Lore escrita parou em 2021. Conte o que você lembra do que veio depois: se cada um escrever um pouco, dá pra montar o resto da história.</p>
+          </header>
+          <form class="mem-form" id="mem-form">
+            <label>Quando foi? (opcional, pode ser mais ou menos)
+              <input id="mem-epoca" maxlength="40" placeholder="Ex: 2022, férias de julho" autocomplete="off">
+            </label>
+            <label>O que você lembra?
+              <textarea id="mem-texto" maxlength="2000" placeholder="Conte do seu jeito…" required></textarea>
+            </label>
+            <p class="mem-msg" id="mem-msg" role="alert"></p>
+            <div class="mem-acoes"><small id="mem-conta">0/2000</small><button class="botao" type="submit">Escrever no livro</button></div>
+          </form>
+          <div class="mem-lista" id="mem-lista"><p class="mem-vazio">Carregando memórias…</p></div>
+        </div>
       </div>
     </article>
   </div>
@@ -516,6 +572,84 @@
     }
 
     livros.forEach((livro, i) => livro.addEventListener("click", () => (membroAtivo() ? abrir(i) : mostrarAviso())));
+    // ===== LIVRO DE MEMÓRIAS =====
+    (() => {
+      const janela = document.getElementById("memorias"), lista = document.getElementById("mem-lista");
+      const form = document.getElementById("mem-form"), epoca = document.getElementById("mem-epoca"), texto = document.getElementById("mem-texto"), msg = document.getElementById("mem-msg");
+      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      let memorias = [], fotos = {};
+
+      function desenhar() {
+        if (!memorias.length) { lista.innerHTML = '<p class="mem-vazio">As páginas ainda estão em branco. Escreva a primeira memória!</p>'; return; }
+        lista.innerHTML = memorias.map((m) => {
+          const info = MEMBROS_SITE[m.usuario] || [m.usuario, "favicon.png"];
+          return `<article class="memoria" data-id="${m.id}">
+            <img src="${esc(fotos[m.usuario] || "images/" + info[1])}" alt="" onerror="this.onerror=null;this.src='images/favicon.png'">
+            <div><span class="quem">${esc(info[0])}</span>${m.epoca ? `<span class="epoca">${esc(m.epoca)}</span>` : ""}
+              <time datetime="${esc(m.criado_em)}">escreveu em ${new Date(m.criado_em).toLocaleDateString("pt-BR")}</time><p>${esc(m.texto)}</p></div>
+            ${m.usuario === usuarioLogado() || ehAdmin() ? '<button class="apagar" type="button" title="Apagar memória" aria-label="Apagar memória">🗑</button>' : "<span></span>"}
+          </article>`;
+        }).join("");
+      }
+      async function carregar() {
+        try {
+          const sb = await pepinoSB();
+          const [mem, perf] = await Promise.all([
+            sb.from("memorias").select("*").order("criado_em", { ascending: false }).limit(500),
+            sb.from("perfis").select("usuario, foto_url"),
+          ]);
+          if (mem.error) throw mem.error;
+          (perf.data || []).forEach((p) => { if (/^https:\/\//.test(p.foto_url || "")) fotos[p.usuario] = p.foto_url; });
+          memorias = mem.data; desenhar();
+        } catch (e) { lista.innerHTML = '<p class="mem-vazio">As memórias não carregaram. Feche e abra o livro de novo ou chame o @fekkho.</p>'; }
+      }
+      function abrirMemorias() {
+        ultimoFoco = document.activeElement;
+        janela.classList.add("aberto"); janela.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        document.getElementById("fechar-memorias").focus();
+        carregar();
+      }
+      function fecharMemorias() {
+        janela.classList.remove("aberto"); janela.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (ultimoFoco) ultimoFoco.focus();
+      }
+      document.getElementById("livro-memorias").addEventListener("click", () => (membroAtivo() ? abrirMemorias() : mostrarAviso()));
+      document.getElementById("fechar-memorias").addEventListener("click", fecharMemorias);
+      janela.addEventListener("click", (e) => { if (e.target === janela) fecharMemorias(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && janela.classList.contains("aberto")) fecharMemorias(); });
+      const contar = () => (document.getElementById("mem-conta").textContent = texto.value.length + "/2000");
+      texto.addEventListener("input", contar);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const t = texto.value.trim();
+        if (!t) return;
+        const botao = form.querySelector("button"); botao.disabled = true; msg.textContent = "";
+        try {
+          const sb = await pepinoSB();
+          const { data, error } = await sb.from("memorias").insert({ usuario: usuarioLogado(), epoca: epoca.value.trim(), texto: t }).select().single();
+          if (error) throw error;
+          memorias.unshift(data); desenhar();
+          form.reset(); contar();
+        } catch (err) { msg.textContent = "Não salvou, seu texto continua aqui. Tente de novo. (" + err.message + ")"; }
+        botao.disabled = false;
+      });
+      lista.addEventListener("click", async (e) => {
+        const b = e.target.closest(".apagar");
+        if (!b || !confirm("Apagar essa memória? Não dá pra desfazer.")) return;
+        const id = Number(b.closest(".memoria").dataset.id);
+        msg.textContent = "";
+        try {
+          const sb = await pepinoSB();
+          const { error } = await sb.from("memorias").delete().eq("id", id);
+          if (error) throw error;
+          memorias = memorias.filter((m) => m.id !== id); desenhar();
+        } catch (err) { msg.textContent = "Não apagou: " + err.message; }
+      });
+    })();
+
     document.querySelectorAll(".livro.trancado").forEach((l) =>
       l.addEventListener("click", () => { l.classList.remove("balanca"); void l.offsetWidth; l.classList.add("balanca"); })
     );

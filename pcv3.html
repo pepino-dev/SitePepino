@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepinoCraft v3 · Pepino</title>
   <!-- prévia do link (Discord, WhatsApp etc.) -->
-  <meta name="description" content="Servidor Vanilla 26.3 de 18/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
+  <meta name="description" content="Servidor Vanilla 26.3 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta name="theme-color" content="#80ff20">
   <meta property="og:site_name" content="Pepino">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PepinoCraft v3 · Servidor de Minecraft do Pepino">
-  <meta property="og:description" content="Servidor Vanilla 26.3 de 18/12/2026 a 19/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
+  <meta property="og:description" content="Servidor Vanilla 26.3 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/pcv3.html">
   <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftnovo.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
     .logo-mc { display: block; width: min(260px, 70%); margin: 0 auto -6px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5)); }
     .logo-mc + .titulo { margin-top: 10px; }
     /* faixa de grama pixelada em cima de um card (igual o topo de um bloco de grama) */
-    .grama-topo { position: relative; overflow: hidden; padding-top: 44px; }
+    .grama-topo { position: relative; overflow: hidden; }
     .grama-topo::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 21px;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 7' shape-rendering='crispEdges'%3E%3Crect width='16' height='4' fill='%235ea83a'/%3E%3Crect x='0' y='0' width='3' height='1' fill='%237ccf4c'/%3E%3Crect x='7' y='1' width='4' height='1' fill='%237ccf4c'/%3E%3Crect x='12' y='0' width='2' height='1' fill='%23497f2c'/%3E%3Crect x='0' y='4' width='2' height='2' fill='%235ea83a'/%3E%3Crect x='4' y='4' width='1' height='3' fill='%235ea83a'/%3E%3Crect x='6' y='4' width='3' height='1' fill='%235ea83a'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%235ea83a'/%3E%3Crect x='14' y='4' width='1' height='1' fill='%235ea83a'/%3E%3C/svg%3E") 0 0 / 48px 21px repeat-x;
@@ -43,15 +43,15 @@
 
     /* ===== como vai ser o servidor ===== */
     .contagem {
-      text-align: center; padding: 28px 20px;
+      text-align: center; padding: 34px 20px 24px; max-width: 560px; margin-inline: auto;
       background: linear-gradient(160deg, rgba(90, 24, 154, 0.45), rgba(13, 4, 22, 0.9));
       border-color: var(--roxo-claro);
       box-shadow: 0 0 30px rgba(160, 32, 240, 0.3);
     }
     .contagem small { display: block; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--roxo-claro); }
     .contagem .dias {
-      display: block; margin: 12px 0 8px;
-      font-family: var(--pixel); font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1;
+      display: block; margin: 8px 0 6px;
+      font-family: var(--pixel); font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1;
       color: #fff; text-shadow: 4px 4px 0 #3b1a5c, 0 0 24px var(--roxo);
     }
     .contagem .data { color: var(--texto); }
@@ -63,7 +63,7 @@
     .regra b { display: block; margin-top: 4px; font-family: var(--fonte-titulo); font-size: 1.05rem; color: #fff; }
     .regra span { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--texto-fraco); }
 
-    .contagem .periodo { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 12px auto 0; padding: 5px 14px; border-radius: 3px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda); font-size: 0.85rem; color: var(--texto); }
+    .contagem .periodo { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 8px auto 0; padding: 4px 12px; border-radius: 3px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda); font-size: 0.85rem; color: var(--texto); }
     .contagem .periodo .ico-mine { width: 18px; height: 18px; }
     .nota-votacao { margin: -6px 0 16px; color: var(--texto-fraco); font-size: 0.85rem; }
 
@@ -214,6 +214,20 @@
       padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--roxo);
       background: rgba(160, 32, 240, 0.08); color: var(--texto); font-style: italic;
     }
+    /* ===== história do servidor (linha do tempo) ===== */
+    .historia { position: relative; display: grid; gap: 16px; padding-left: 34px; }
+    .historia::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 4px; background: repeating-linear-gradient(#5ea83a 0 8px, #497f2c 8px 16px); }
+    .capitulo { position: relative; }
+    .capitulo::before { content: ""; position: absolute; left: -34px; top: 22px; width: 22px; height: 22px; background: url("images/mine/grama.png") center / contain no-repeat; image-rendering: pixelated; }
+    .historia .cartao { margin: 0; }
+    .capitulo .quando { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; color: var(--texto-fraco); }
+    .capitulo .quando b { font-family: var(--pixel); font-size: 0.7rem; font-weight: 400; color: #80ff20; text-shadow: 2px 2px 0 #1f3d00; }
+    .capitulo h3 { margin: 10px 0 8px; font-family: var(--fonte-titulo); font-size: 1.05rem; letter-spacing: 1px; line-height: 1.4; color: #fff; }
+    .capitulo p { margin: 0 0 10px; color: var(--texto); font-size: 0.95rem; line-height: 1.6; }
+    .capitulo .quem { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .capitulo .quem a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 3px; border: 1px solid var(--borda); background: rgba(0, 0, 0, 0.3); color: var(--texto); font-size: 0.8rem; text-decoration: none; }
+    .capitulo .quem a:hover { border-color: var(--roxo-claro); color: #fff; }
+    .capitulo .quem img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
     /* status do servidor (escolhido no Painel de Admin) */
     .status-servidor {
       display: inline-block; width: fit-content; margin: 8px 0 4px; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
@@ -236,23 +250,7 @@
       <small id="contagem-rotulo">O servidor abre em</small>
       <span class="dias" id="contagem-dias">--</span>
       <span class="data" id="contagem-data">dias · 18/12/2026</span>
-      <span class="periodo"><img class="ico-mine" src="images/mine/relogio.svg" alt="">18/12/2026 a 19/01/2027</span>
-    </div>
-
-    <!-- ===== TAXA DO SERVIDOR =====
-         Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
-    <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
-    <div class="cartao taxa" id="taxa">
-      <div class="taxa-topo">
-        <span class="taxa-num"><b id="taxa-pagaram">-</b> de <span id="taxa-total">-</span> pagaram</span>
-        <span class="taxa-pct" id="taxa-pct">--%</span>
-      </div>
-      <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
-        <div class="taxa-barra"></div>
-      </div>
-      <div class="participantes" id="participantes"></div>
-      <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
-        <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
+      <span class="periodo"><img class="ico-mine" src="images/mine/relogio.svg" alt="">18/12/2026 a 18/01/2027</span>
     </div>
 
     <!-- ===== ENTRAR NO SERVIDOR =====
@@ -279,11 +277,31 @@
       </div>
     </div>
 
+    <!-- ===== HISTÓRIA DO SERVIDOR =====
+         Os textos ficam lá embaixo, na lista HISTORIA. -->
+    <h2 class="secao" id="historia" style="scroll-margin-top: calc(var(--nav-h) + 20px);"><img class="ico-mine" src="images/mine/livro.svg" alt="">História do servidor</h2>
+    <div class="historia" id="lista-historia"></div>
+    <!-- ===== TAXA DO SERVIDOR =====
+         Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
+    <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
+    <div class="cartao taxa" id="taxa">
+      <div class="taxa-topo">
+        <span class="taxa-num"><b id="taxa-pagaram">-</b> de <span id="taxa-total">-</span> pagaram</span>
+        <span class="taxa-pct" id="taxa-pct">--%</span>
+      </div>
+      <div class="taxa-trilho" role="progressbar" aria-label="Pessoas que pagaram a taxa" aria-valuemin="0" aria-valuemax="100" id="taxa-barra">
+        <div class="taxa-barra"></div>
+      </div>
+      <div class="participantes" id="participantes"></div>
+      <p class="taxa-texto">A taxa ajuda a custear o servidor. Pra pagar, entre em contato com
+        <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a> no Discord.</p>
+    </div>
+
     <!-- ===== COMO VAI SER O SERVIDOR (definido pela votação) ===== -->
     <h2 class="secao"><img class="ico-mine" src="images/mine/grama.png" alt="">Como vai ser o servidor</h2>
     <div class="regras">
       <div class="cartao regra"><img class="ico" src="images/mine/relogio.svg" alt=""><small>Início</small><b>18/12/2026</b><span>Adiantado em 1 dia (a mais votada foi 19/12)</span></div>
-      <div class="cartao regra"><img class="ico" src="images/mine/cama.svg" alt=""><small>Fim</small><b>19/01/2027</b><span>Um mês de servidor</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/cama.svg" alt=""><small>Fim</small><b>18/01/2027</b><span>Um mês de servidor</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.3</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/mapa.svg" alt=""><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
     </div>
@@ -359,6 +377,38 @@
 
   <script src="script.js?v=20261219a"></script>
   <script>
+    // ===== HISTÓRIA DO SERVIDOR =====
+    // Pra contar mais um dia, copie um bloco { ... }, cole no FIM da lista e troque os textos.
+    // texto: cada linha entre aspas vira um parágrafo · quem: nomes iguais aos da página de Membros
+    const HISTORIA = [
+      {
+        dia: "Dia 1", data: "18/12/2026", titulo: "A base de terra",
+        texto: [
+          "Assim que spawnaram, Felipe, Daniel, Leo e Pedro levantaram uma base provisória no maior foda-se, de terra mesmo.",
+          "Depois fizeram uma plantação e mineraram bastante.",
+        ],
+        quem: ["Felipe", "Daniel", "Leo", "Pedro"],
+      },
+      {
+        dia: "Dia 2", data: "19/12/2026", titulo: "Em busca do reino",
+        texto: [
+          "Leo, Pedro, Daniel, Lucão e Luiz exploraram o mapa e acharam um lugar novo pra base, que vai ser um reino. Por lá, o pessoal já começou a fazer as casas, as farms e outras construções.",
+          "O dia ainda teve a participação excepcional do Lucas, que fez uma ponte bosta.",
+          "Felipe foi o último a entrar e começou a casa dele onde o pessoal já estava construindo.",
+        ],
+        quem: ["Leo", "Pedro", "Daniel", "Lucão", "Luiz", "Lucas", "Felipe"],
+      },
+    ];
+    document.getElementById("lista-historia").innerHTML = HISTORIA.map((h) => {
+      const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const foto = (nome) => (Object.values(MEMBROS_SITE).find((m) => m[0] === nome) || [])[1] || "favicon.png";
+      return `<article class="cartao capitulo">
+        <span class="quando"><b>${h.dia}</b>${h.data}</span>
+        <h3>${h.titulo}</h3>
+        ${h.texto.map((p) => `<p>${p}</p>`).join("")}
+        <div class="quem">${h.quem.map((n) => `<a href="membros.html#${slug(n)}"><img src="images/${foto(n)}" alt="">${n}</a>`).join("")}</div>
+      </article>`;
+    }).join("");
     // preenche as porcentagens e anima as barras
     document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
       const total = Number(card.dataset.total);
@@ -478,7 +528,7 @@
 
     // contagem de dias até o servidor abrir (18/12/2026, horário de Brasília)
     const INICIO = new Date("2026-12-18T00:00:00-03:00");
-    const FIM = new Date("2027-01-20T00:00:00-03:00"); // dia seguinte ao último dia
+    const FIM = new Date("2027-01-19T00:00:00-03:00"); // dia seguinte ao último dia
     function atualizarContagem() {
       const dias = Math.ceil((INICIO - Date.now()) / 86400000);
       const rot = document.getElementById("contagem-rotulo");
@@ -486,11 +536,11 @@
       const data = document.getElementById("contagem-data");
       const noAr = STATUS_PCV3 === "online" && Date.now() < FIM.getTime(); // admin marcou Online: abriu, mesmo antes da data
       rot.textContent = "O servidor abre em";
-      if (noAr) { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! Vai até 19/01/2027"; }
+      if (noAr) { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! Vai até 18/01/2027"; }
       else if (dias > 1) { num.textContent = dias; data.textContent = "dias · 18/12/2026"; }
       else if (dias === 1) { num.textContent = "1"; data.textContent = "dia · amanhã!"; }
-      else if (Date.now() < FIM.getTime()) { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! Vai até 19/01/2027"; }
-      else { rot.textContent = "Status"; num.textContent = "FIM"; data.textContent = "O PepinoCraft v3 acabou em 19/01/2027"; }
+      else if (Date.now() < FIM.getTime()) { rot.textContent = "Status"; num.textContent = "NO AR"; data.textContent = "O servidor já começou! Vai até 18/01/2027"; }
+      else { rot.textContent = "Status"; num.textContent = "FIM"; data.textContent = "O PepinoCraft v3 acabou em 18/01/2027"; }
     }
     atualizarContagem();
     document.addEventListener("pcv3-atualizado", atualizarContagem);
