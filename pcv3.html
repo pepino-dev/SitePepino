@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepinoCraft v3 · Pepino</title>
   <!-- prévia do link (Discord, WhatsApp etc.) -->
-  <meta name="description" content="Servidor Vanilla 26.3 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
+  <meta name="description" content="Servidor Vanilla 26.4.1 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta name="theme-color" content="#80ff20">
   <meta property="og:site_name" content="Pepino">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PepinoCraft v3 · Servidor de Minecraft do Pepino">
-  <meta property="og:description" content="Servidor Vanilla 26.3 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
+  <meta property="og:description" content="Servidor Vanilla 26.4.1 de 18/12/2026 a 18/01/2027, estilo livre. Veja a contagem, a taxa do servidor, como entrar pelo Realms e o instalador de mods.">
   <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/pcv3.html">
   <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/pepinocraftnovo.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261219a">
+  <link rel="stylesheet" href="style.css?v=20261220b">
   <style>
     /* ===== cara de Minecraft ===== */
     :root { --pixel: "Press Start 2P", monospace; }
@@ -68,7 +68,7 @@
     .nota-votacao { margin: -6px 0 16px; color: var(--texto-fraco); font-size: 0.85rem; }
 
     /* ===== entrar no servidor ===== */
-    .entrar { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .entrar { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
     .entrar .cartao { margin: 0; display: flex; flex-direction: column; gap: 10px; }
     .rotulo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--roxo-claro); }
     .opcional { padding: 2px 8px; border-radius: 999px; border: 1px solid #8dff6a; color: #8dff6a; font-size: 0.55rem; letter-spacing: 1px; }
@@ -130,6 +130,32 @@
     .baixar-zip { align-self: center; font-size: 0.8rem; color: var(--roxo-claro); text-decoration: underline; text-underline-offset: 3px; }
     .baixar-zip:hover { color: #fff; }
     .baixar-zip[hidden] { display: none; }
+    /* instalador separado por sistema */
+    .sistemas { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+    .sistema { display: grid; gap: 8px; padding: 10px 12px; border-radius: 4px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--borda); }
+    .sistema.meu { border-color: #80ff20; box-shadow: 0 0 10px rgba(128, 255, 32, 0.15); }
+    .so-nome { display: flex; align-items: center; gap: 8px; font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: #fff; }
+    .seu-so { padding: 1px 8px; border-radius: 999px; border: 1px solid #80ff20; color: #80ff20; font-style: normal; font-family: var(--fonte-texto); font-size: 0.6rem; letter-spacing: 1px; }
+    .seu-so[hidden] { display: none; }
+    .so-botoes { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .so-botoes .baixar { width: 100%; margin-top: 0; }
+    /* o aviso mostra os passos do sistema escolhido */
+    .aviso-win:not(.mac) .so-mac, .aviso-win.mac .so-windows { display: none !important; }
+    /* tutorial do Mac (abre num popup) */
+    .abrir-tutorial { align-self: center; padding: 6px 10px; border: 1px dashed var(--borda); border-radius: 4px; background: none; font: inherit; font-size: 0.82rem; color: var(--roxo-claro); cursor: pointer; }
+    .abrir-tutorial:hover { color: #fff; border-color: var(--roxo-claro); background: rgba(160, 32, 240, 0.15); }
+    .sistema .abrir-tutorial { justify-self: center; }
+    .tutorial-popup .aviso-caixa { width: min(680px, 100%); }
+    .tutorial-popup h3 { padding-right: 36px; }
+    .tutorial-corpo { padding: 0 0 6px; font-size: 0.92rem; line-height: 1.55; color: var(--texto); }
+    .tutorial-corpo h4 { margin: 18px 0 8px; font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: #80ff20; }
+    .tutorial-corpo p, .aviso-caixa .tutorial-corpo p { margin: 0 0 10px; font-size: 0.92rem; }
+    .tutorial-corpo ul, .tutorial-corpo ol { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; }
+    .tutorial-corpo .dica { padding: 8px 10px; border-radius: 4px; border-left: 3px solid #ffd54a; background: rgba(255, 213, 74, 0.08); font-size: 0.8rem; }
+    .tutorial-corpo code { padding: 1px 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); font-size: 0.8rem; overflow-wrap: anywhere; }
+    .tutorial-corpo a { color: var(--roxo-claro); }
+    .tela-mac { margin: 4px 0 14px; padding: 14px; border-radius: 12px; background: #ececec; color: #1d1d1f; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 0.8rem; line-height: 1.5; text-align: center; }
+    .tela-mac strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
     @media (max-width: 700px) { .entrar { grid-template-columns: 1fr; } }
 
     /* ===== taxa do servidor ===== */
@@ -254,7 +280,7 @@
     </div>
 
     <!-- ===== ENTRAR NO SERVIDOR =====
-         O servidor é pelo Minecraft Realms (sem IP). Os links do instalador ficam lá embaixo, em SERVIDOR_PCV3. -->
+         O servidor é pelo Minecraft Realms (sem IP). Os links do instalador ficam no script.js, em INSTALADOR_PCV3. -->
     <h2 class="secao" id="entrar" style="scroll-margin-top: calc(var(--nav-h) + 20px);"><img class="ico-mine" src="images/mine/creeper.png" alt="">Entrar no servidor</h2>
     <div class="entrar">
       <div class="cartao bloco-ip">
@@ -267,13 +293,28 @@
           <a class="botao botao-mc copiar" id="login-convite" href="area.html">Fazer login</a>
           <button type="button" class="botao botao-mc copiar" id="copiar-convite" hidden>Copiar código</button>
         </div>
-        <span class="dica-ip" id="dica-ip">Versão: Vanilla 26.3</span>
+        <span class="dica-ip" id="dica-ip">Versão: Vanilla 26.4.1</span>
       </div>
       <div class="cartao bloco-mods" id="mods" style="scroll-margin-top: calc(var(--nav-h) + 20px);">
         <small class="rotulo"><img class="ico-mine" src="images/mine/bau.svg" alt="">Mods de otimização <span class="opcional">Opcional</span></small>
         <p>Um instalador de mods que deixa o Minecraft mais leve, com mais FPS e com aumento da distância de visão. Não é obrigatório pra jogar, mas é <b>recomendado</b>.</p>
-        <a class="botao botao-mc baixar indisponivel" id="baixar-mods" aria-disabled="true">Em breve</a>
-        <a class="baixar-zip" id="baixar-zip" hidden>ou baixe a versão .zip</a>
+        <!-- os links ficam no script.js (INSTALADOR_PCV3); sem link, o botão mostra "Em breve" -->
+        <div class="sistemas" id="sistemas">
+          <div class="sistema" data-so="win">
+            <span class="so-nome">🪟 Windows <em class="seu-so" hidden>Seu sistema</em></span>
+            <div class="so-botoes">
+              <a class="botao botao-mc baixar indisponivel" data-link="exe" data-texto="Baixar instalador" aria-disabled="true">Em breve</a>
+              <a class="baixar-zip" data-link="zip" hidden>ou baixe a versão .zip</a>
+            </div>
+          </div>
+          <div class="sistema" data-so="mac">
+            <span class="so-nome">🍎 Mac <em class="seu-so" hidden>Seu sistema</em></span>
+            <div class="so-botoes">
+              <a class="botao botao-mc baixar indisponivel" data-link="mac" data-texto="Baixar instalador (.zip)" aria-disabled="true">Em breve</a>
+            </div>
+            <button type="button" class="abrir-tutorial" id="abrir-tutorial-mac">📖 Como instalar no Mac (uns 5 min)</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -302,7 +343,7 @@
     <div class="regras">
       <div class="cartao regra"><img class="ico" src="images/mine/relogio.svg" alt=""><small>Início</small><b>18/12/2026</b><span>Adiantado em 1 dia (a mais votada foi 19/12)</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/cama.svg" alt=""><small>Fim</small><b>18/01/2027</b><span>Um mês de servidor</span></div>
-      <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.3</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
+      <div class="cartao regra"><img class="ico" src="images/mine/grama.png" alt=""><small>Versão</small><b>Vanilla 26.4.1</b><span>Só 1 voto pra mods e nenhum modpack sugerido</span></div>
       <div class="cartao regra"><img class="ico" src="images/mine/mapa.svg" alt=""><small>Estilo</small><b>Livre</b><span>"Qualquer merda" venceu (4 de 6)</span></div>
     </div>
 
@@ -358,24 +399,97 @@
     <div class="aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="aviso-win-titulo">
       <button type="button" class="fechar-aviso" id="fechar-aviso-win" aria-label="Fechar">×</button>
       <h3 id="aviso-win-titulo"><img class="ico-mine" src="images/mine/bau.svg" alt="">Seu download começou!</h3>
-      <p>Quando abrir o instalador, o Windows pode mostrar um aviso azul dizendo que protegeu o computador. É normal: acontece com programas novos que ainda não são conhecidos pelo Windows. Pra continuar:</p>
-      <div class="tela-win">
-        <strong>O Windows protegeu o computador</strong>
-        O SmartScreen do Microsoft Defender impediu a inicialização de um aplicativo não reconhecido…<br>
-        <u>Mais informações</u>
+      <div class="so-windows">
+        <p>Quando abrir o instalador, o Windows pode mostrar um aviso azul dizendo que protegeu o computador. É normal: acontece com programas novos que ainda não são conhecidos pelo Windows. Pra continuar:</p>
+        <div class="tela-win">
+          <strong>O Windows protegeu o computador</strong>
+          O SmartScreen do Microsoft Defender impediu a inicialização de um aplicativo não reconhecido…<br>
+          <u>Mais informações</u>
+        </div>
+        <ol class="passos">
+          <li class="so-zip"><span>Abra o arquivo <b>.zip</b> baixado, clique em <b>Extrair tudo</b> e entre na pasta que foi criada.</span></li>
+          <li><span>Abra o <b>Instalador-PepinoCraft-v3</b>.</span></li>
+          <li><span>Se aparecer o aviso azul acima, clique em <b>Mais informações</b>.</span></li>
+          <li><span>Vai aparecer o botão <b>Executar assim mesmo</b>. Clique nele e siga o instalador.</span></li>
+        </ol>
       </div>
-      <ol class="passos">
-        <li class="so-zip"><span>Abra o arquivo <b>.zip</b> baixado, clique em <b>Extrair tudo</b> e entre na pasta que foi criada.</span></li>
-        <li><span>Abra o <b>Instalador-PepinoCraft-v3</b>.</span></li>
-        <li><span>Se aparecer o aviso azul acima, clique em <b>Mais informações</b>.</span></li>
-        <li><span>Vai aparecer o botão <b>Executar assim mesmo</b>. Clique nele e siga o instalador.</span></li>
-      </ol>
-      <p style="font-size: 0.8rem; color: var(--texto-fraco);">Se o navegador bloquear o download do .exe, use a versão .zip. Qualquer dúvida, chama o <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a>.</p>
+      <div class="so-mac">
+        <p>Na primeira vez, o Mac pode bloquear o instalador porque ele não veio da App Store. É normal: acontece com programas novos. Pra continuar:</p>
+        <div class="tela-mac">
+          <strong>"Instalar PepinoCraft v3" não foi aberto</strong>
+          A Apple não pôde verificar se o app está livre de malware…
+        </div>
+        <ol class="passos">
+          <li><span>Dê dois cliques no arquivo <b>.zip</b> baixado: o Mac cria a pasta <b>PepinoCraft-v3-Mac</b>.</span></li>
+          <li><span>Abra o <b>Instalar PepinoCraft v3</b>. Se aparecer o aviso acima, clique em <b>Concluído</b>.</span></li>
+          <li><span>Abra os <b>Ajustes do Sistema</b> e vá em <b>Privacidade e Segurança</b>.</span></li>
+          <li><span>Role até o fim, clique em <b>Abrir Mesmo Assim</b>, confirme com a sua senha e siga o instalador.</span></li>
+        </ol>
+        <p style="font-size: 0.85rem;">Ficou com dúvida? <button type="button" class="abrir-tutorial" id="ver-tutorial-mac">📖 Ver o passo a passo completo</button></p>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--texto-fraco);">Se o navegador bloquear o download, use a versão .zip. Qualquer dúvida, chama o <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a>.</p>
       <div class="aviso-acoes"><button type="button" class="botao botao-mc" id="ok-aviso-win">Entendi</button></div>
     </div>
   </div>
 
-  <script src="script.js?v=20261219a"></script>
+  <!-- popup com o tutorial de instalação no Mac (resumo do tutorial-mac.md) -->
+  <div class="aviso-win tutorial-popup" id="tutorial-mac" aria-hidden="true">
+    <div class="aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="tutorial-mac-titulo">
+      <button type="button" class="fechar-aviso" data-fechar-tutorial aria-label="Fechar">×</button>
+      <h3 id="tutorial-mac-titulo">🍎 Como instalar no Mac</h3>
+      <div class="tutorial-corpo"><p>Coloca no seu Minecraft o Fabric, os 44 mods de otimização, 11 shaders, 8 pacotes de textura e um perfil separado chamado <b>PepinoCraft v3</b>. Seu Minecraft normal continua igual. Funciona em Mac Intel e Apple Silicon (M1, M2, M3…).</p>
+
+                <h4>Antes de começar</h4>
+                <ul>
+                  <li>Precisa ser o <b>Minecraft: Java Edition</b> (o Bedrock não serve).</li>
+                  <li>Abra o <b>Minecraft Launcher</b> pelo menos uma vez e faça login.</li>
+                  <li><b>Feche o launcher</b> antes de instalar. Aberto, ele pode apagar o perfil novo quando fechar.</li>
+                </ul>
+
+                <h4>1. Abra o ZIP</h4>
+                <p>Na pasta <b>Downloads</b>, dê dois cliques em <b>PepinoCraft-v3-Mac.zip</b>. O Mac cria a pasta <b>PepinoCraft-v3-Mac</b> (no Safari ela já pode estar lá). Dentro dela, o instalador é o <b>Instalar PepinoCraft v3</b>.</p>
+
+                <h4>2. Abra e libere o instalador</h4>
+                <ol>
+                  <li>Dê dois cliques em <b>Instalar PepinoCraft v3</b>. Na primeira vez o Mac bloqueia: clique em <b>Concluído</b> (não em "Mover para o Lixo").</li>
+                  <li>No menu da maçã (canto de cima) → <b>Ajustes do Sistema</b> → <b>Privacidade e Segurança</b>.</li>
+                  <li>Role até o fim e clique em <b>Abrir Mesmo Assim</b>. Confirme com a senha ou o Touch ID.</li>
+                </ol>
+                <p class="dica">macOS 14 Sonoma ou mais antigo? Mais rápido: botão direito (ou Control + clique) no instalador → <b>Abrir</b> → <b>Abrir</b>.</p>
+
+                <h4>3. Siga as janelinhas</h4>
+                <ol>
+                  <li><b>Instalar</b> (ou <b>Atualizar</b>, se já tinha instalado).</li>
+                  <li>Memória (RAM): deixe a opção marcada e clique em <b>Continuar</b>.</li>
+                  <li>Se avisar que o launcher está aberto, clique em <b>Fechar pra mim</b>.</li>
+                  <li>Espere menos de um minuto e clique em <b>Abrir o launcher</b>.</li>
+                </ol>
+
+                <h4>4. Jogue</h4>
+                <p>No launcher, ao lado de <b>Jogar</b>, troque a versão pra <b>PepinoCraft v3</b> (ícone do pinguim). A primeira abertura demora mais. Shaders ficam em <b>Opções → Vídeo → Shaders</b> e texturas em <b>Opções → Pacotes de recursos</b>.</p>
+                <p class="dica">No Mac nem todo shader roda bem. Se der tela preta ou travar, use o <b>Complementary Reimagined</b> ou o <b>MakeUp - Ultra Fast</b> (o mais leve).</p>
+
+                <h4>Plano B: pelo Terminal</h4>
+                <p>Se o instalador não abrir de jeito nenhum: abra o <b>Terminal</b> (Command + Espaço, digite Terminal), digite <code>bash</code> e um espaço, arraste o <b>Instalar pelo Terminal.command</b> pra janela e aperte <b>Enter</b>. Aparecem as mesmas janelinhas.</p>
+
+                <h4>Deu problema?</h4>
+                <ul>
+                  <li><b>"Não achei a pasta do Minecraft":</b> abra o launcher, faça login, feche e rode o instalador de novo.</li>
+                  <li><b>"Faltam arquivos do instalador":</b> extraia o ZIP e abra o instalador de dentro da pasta.</li>
+                  <li><b>O perfil não aparece:</b> feche o launcher de vez (Command + Q) e abra de novo.</li>
+                  <li><b>Não aparece "Abrir Mesmo Assim":</b> tente abrir o instalador uma vez antes de ir nos Ajustes, ou use o Plano B.</li>
+                  <li><b>Jogo lento:</b> desligue o shader. Com 8 GB de RAM ou menos, rode o instalador, clique em Atualizar e escolha 4 GB.</li>
+                  <li><b>Jogo fecha ao abrir:</b> no Finder, Shift + Command + G, digite <code>~/Library/Logs</code> e mande o <b>pepinocraft-instalador.log</b> pro <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">@fekkho</a>.</li>
+                </ul>
+
+                <h4>Atualizar ou desinstalar</h4>
+                <p>Pra <b>atualizar</b>, baixe de novo, abra e clique em <b>Atualizar</b>: mundos e configurações continuam. Pra <b>desinstalar</b>, abra e clique em <b>Desinstalar → Apagar tudo</b>. Isso apaga também os mundos salvos no perfil, então faça backup da pasta <code>saves</code> antes (fica em <code>~/Library/Application Support/minecraft/instancias/PepinoCraftV3</code>).</p>
+      </div>
+      <div class="aviso-acoes"><button type="button" class="botao botao-mc" data-fechar-tutorial>Entendi</button></div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261220b"></script>
   <script>
     // ===== HISTÓRIA DO SERVIDOR =====
     // Pra contar mais um dia, copie um bloco { ... }, cole no FIM da lista e troque os textos.
@@ -426,35 +540,29 @@
       });
     });
 
-    // ===== DADOS DO SERVIDOR (entre as aspas) =====
-    const SERVIDOR_PCV3 = {
-      // links do instalador de mods: ficam no script.js (INSTALADOR_PCV3), pra valer aqui e na Área de membros
-      instalador: typeof INSTALADOR_PCV3 !== "undefined" ? INSTALADOR_PCV3.exe : "",
-      instaladorZip: typeof INSTALADOR_PCV3 !== "undefined" ? INSTALADOR_PCV3.zip : "",
-    };
-
+    // ===== INSTALADOR DE MODS (Windows e Mac) =====
+    // os links ficam no script.js, em INSTALADOR_PCV3; sem link, o botão fica "Em breve"
     (() => {
       // download liberado (o servidor adiantou). Pra travar de novo, coloque uma data futura aqui
       const LIBERA_DOWNLOAD = new Date("2026-12-18T00:00:00-03:00");
       const liberado = Date.now() >= LIBERA_DOWNLOAD.getTime();
-      const baixar = document.getElementById("baixar-mods");
-      if (liberado && SERVIDOR_PCV3.instalador) {
-        baixar.href = SERVIDOR_PCV3.instalador;
-        baixar.classList.remove("indisponivel");
-        baixar.removeAttribute("aria-disabled");
-        baixar.textContent = "Baixar instalador de mods";
-      }
-      const zip = document.getElementById("baixar-zip");
-      if (liberado && SERVIDOR_PCV3.instaladorZip) {
-        zip.href = SERVIDOR_PCV3.instaladorZip;
-        zip.hidden = false;
-      }
+      const links = typeof INSTALADOR_PCV3 !== "undefined" ? INSTALADOR_PCV3 : {};
 
-      // ao clicar pra baixar, o download começa e abre o card explicando o aviso do Windows
+      // destaca o sistema de quem está vendo (e põe ele em cima)
+      const plataforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+      const meu = /mac/i.test(plataforma) ? "mac" : /win/i.test(plataforma) ? "win" : "";
+      document.querySelectorAll(".sistema").forEach((s) => {
+        if (s.dataset.so !== meu) return;
+        s.classList.add("meu");
+        s.querySelector(".seu-so").hidden = false;
+        s.parentElement.prepend(s);
+      });
+
       const aviso = document.getElementById("aviso-win");
       let focoAntes = null;
-      const abrirAviso = (ehZip) => {
+      const abrirAviso = (ehMac, ehZip) => {
         focoAntes = document.activeElement;
+        aviso.classList.toggle("mac", ehMac);
         aviso.classList.toggle("zip", ehZip);
         aviso.classList.add("aberto");
         aviso.setAttribute("aria-hidden", "false");
@@ -465,12 +573,48 @@
         aviso.setAttribute("aria-hidden", "true");
         if (focoAntes) focoAntes.focus();
       };
-      baixar.addEventListener("click", () => { if (liberado && SERVIDOR_PCV3.instalador) setTimeout(() => abrirAviso(false), 300); });
-      zip.addEventListener("click", () => setTimeout(() => abrirAviso(true), 300));
+
+      document.querySelectorAll("#sistemas [data-link]").forEach((a) => {
+        const url = links[a.dataset.link];
+        if (!liberado || !url) return; // continua "Em breve" (ou escondido, no caso do .zip)
+        a.href = url;
+        a.hidden = false;
+        if (a.classList.contains("baixar")) {
+          a.classList.remove("indisponivel");
+          a.removeAttribute("aria-disabled");
+          a.textContent = a.dataset.texto;
+        }
+        // ao clicar, o download começa e abre o card explicando o aviso do sistema
+        a.addEventListener("click", () => setTimeout(() => abrirAviso(a.closest(".sistema").dataset.so === "mac", /zip/i.test(a.dataset.link)), 300));
+      });
       document.getElementById("ok-aviso-win").addEventListener("click", fecharAviso);
       document.getElementById("fechar-aviso-win").addEventListener("click", fecharAviso);
       aviso.addEventListener("click", (e) => { if (e.target === aviso) fecharAviso(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aviso.classList.contains("aberto")) fecharAviso(); });
+    })();
+
+    // popup do tutorial do Mac
+    (() => {
+      const pop = document.getElementById("tutorial-mac");
+      let foco = null;
+      const abrir = () => {
+        foco = document.activeElement;
+        pop.classList.add("aberto"); pop.setAttribute("aria-hidden", "false");
+        pop.querySelector(".aviso-caixa").scrollTop = 0;
+        document.body.style.overflow = "hidden";
+        pop.querySelector(".fechar-aviso").focus();
+      };
+      const fechar = () => {
+        pop.classList.remove("aberto"); pop.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (foco) foco.focus();
+      };
+      document.getElementById("abrir-tutorial-mac").addEventListener("click", abrir);
+      pop.querySelectorAll("[data-fechar-tutorial]").forEach((b) => b.addEventListener("click", fechar));
+      pop.addEventListener("click", (e) => { if (e.target === pop) fechar(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.classList.contains("aberto")) fechar(); });
+      // o aviso de download do Mac também abre o tutorial
+      document.getElementById("ver-tutorial-mac").addEventListener("click", () => { document.getElementById("ok-aviso-win").click(); abrir(); });
     })();
 
     // código de convite do Realms: só vem do Supabase se a pessoa for membro e estiver logada

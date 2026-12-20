@@ -38,6 +38,8 @@ const PARTICIPANTES_PCV3 = [
 const INSTALADOR_PCV3 = {
   exe: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v4/Instalador-PepinoCraft-v3.exe",
   zip: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v4/PepinoCraft-v3-Instalador.zip",
+  // Mac: um arquivo só (o .zip tem o instalador dentro). Vazio = aparece "Em breve"
+  mac: "https://github.com/pepino-dev/instalador-pcv3/releases/download/pcv3-v4/PepinoCraft-v3-Mac.zip",
 };
 const TAXA_PCV3 = {
   pagaram: PARTICIPANTES_PCV3.filter((p) => p.pagou).length,
