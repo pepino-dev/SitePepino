@@ -240,20 +240,30 @@
       padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--roxo);
       background: rgba(160, 32, 240, 0.08); color: var(--texto); font-style: italic;
     }
-    /* ===== história do servidor (linha do tempo) ===== */
-    .historia { position: relative; display: grid; gap: 16px; padding-left: 34px; }
-    .historia::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 4px; background: repeating-linear-gradient(#5ea83a 0 8px, #497f2c 8px 16px); }
-    .capitulo { position: relative; }
-    .capitulo::before { content: ""; position: absolute; left: -34px; top: 22px; width: 22px; height: 22px; background: url("images/mine/grama.png") center / contain no-repeat; image-rendering: pixelated; }
-    .historia .cartao { margin: 0; }
-    .capitulo .quando { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; color: var(--texto-fraco); }
-    .capitulo .quando b { font-family: var(--pixel); font-size: 0.7rem; font-weight: 400; color: #80ff20; text-shadow: 2px 2px 0 #1f3d00; }
-    .capitulo h3 { margin: 10px 0 8px; font-family: var(--fonte-titulo); font-size: 1.05rem; letter-spacing: 1px; line-height: 1.4; color: #fff; }
-    .capitulo p { margin: 0 0 10px; color: var(--texto); font-size: 0.95rem; line-height: 1.6; }
-    .capitulo .quem { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .capitulo .quem a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 3px; border: 1px solid var(--borda); background: rgba(0, 0, 0, 0.3); color: var(--texto); font-size: 0.8rem; text-decoration: none; }
-    .capitulo .quem a:hover { border-color: var(--roxo-claro); color: #fff; }
-    .capitulo .quem img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+    /* ===== fotos do servidor ===== */
+    .nota-fotos { margin: -6px 0 16px; color: var(--texto-fraco); font-size: 0.85rem; }
+    .fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .foto { position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border-radius: 4px; border: 2px solid var(--borda); background: #0b0314; cursor: zoom-in; aspect-ratio: 1920 / 1009; }
+    .foto:first-child { grid-column: span 2; aspect-ratio: auto; }
+    .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .foto span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; text-align: left; font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 1px; color: #fff; background: linear-gradient(transparent, rgba(5, 0, 10, 0.9)); }
+    .foto:hover, .foto:focus-visible { border-color: #80ff20; outline: none; }
+    .foto:hover img { transform: scale(1.05); }
+    @media (max-width: 700px) {
+      .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .foto:first-child { grid-column: auto; aspect-ratio: 1920 / 1009; }
+      .foto span { padding: 16px 8px 6px; font-size: 0.6rem; letter-spacing: 0.5px; }
+    }
+    /* foto grande */
+    .visor { position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 16px 20px; background: rgba(3, 0, 6, 0.94); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; touch-action: pan-y; }
+    .visor.aberto { opacity: 1; visibility: visible; }
+    .visor img { max-width: min(1500px, 100%); max-height: calc(100vh - 150px); object-fit: contain; border-radius: 4px; border: 2px solid var(--borda); }
+    .visor-barra { display: flex; align-items: center; justify-content: center; gap: 14px; width: min(520px, 100%); }
+    .visor-legenda { flex: 1; text-align: center; color: #fff; font-family: var(--fonte-titulo); font-size: 0.85rem; letter-spacing: 1px; }
+    .visor-legenda small { display: block; margin-top: 3px; font-family: var(--fonte-texto); font-size: 0.75rem; letter-spacing: 0; color: var(--texto-fraco); }
+    .visor button { width: 44px; height: 44px; flex-shrink: 0; border-radius: 3px; border: 1px solid var(--roxo-claro); background: rgba(10, 0, 20, 0.85); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+    .visor button:hover { background: var(--roxo); }
+    .visor .fechar-visor { position: absolute; top: 12px; right: 16px; }
     /* status do servidor (escolhido no Painel de Admin) */
     .status-servidor {
       display: inline-block; width: fit-content; margin: 8px 0 4px; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
@@ -318,10 +328,11 @@
       </div>
     </div>
 
-    <!-- ===== HISTÓRIA DO SERVIDOR =====
-         Os textos ficam lá embaixo, na lista HISTORIA. -->
-    <h2 class="secao" id="historia" style="scroll-margin-top: calc(var(--nav-h) + 20px);"><img class="ico-mine" src="images/mine/livro.svg" alt="">História do servidor</h2>
-    <div class="historia" id="lista-historia"></div>
+    <!-- ===== FOTOS DO SERVIDOR =====
+         A lista fica lá embaixo, em FOTOS. As imagens ficam em images/pcv3/. -->
+    <h2 class="secao" id="fotos" style="scroll-margin-top: calc(var(--nav-h) + 20px);"><img class="ico-mine" src="images/mine/mapa.svg" alt="">Fotos do servidor</h2>
+    <p class="nota-fotos">O servidor ainda está em andamento, mas já tem bastante coisa de pé. Clique numa foto pra ver grande.</p>
+    <div class="fotos" id="lista-fotos"></div>
     <!-- ===== TAXA DO SERVIDOR =====
          Os números (quantos pagaram / total) ficam no script.js, em TAXA_PCV3. -->
     <h2 class="secao"><img class="ico-mine" src="images/mine/esmeralda.svg" alt="">Taxa do servidor</h2>
@@ -432,6 +443,17 @@
     </div>
   </div>
 
+  <!-- foto grande do servidor -->
+  <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto do servidor" aria-hidden="true">
+    <button type="button" class="fechar-visor" aria-label="Fechar">×</button>
+    <img id="visor-foto" alt="">
+    <div class="visor-barra">
+      <button type="button" id="foto-ant" aria-label="Foto anterior">‹</button>
+      <div class="visor-legenda" id="visor-legenda" aria-live="polite"></div>
+      <button type="button" id="foto-prox" aria-label="Próxima foto">›</button>
+    </div>
+  </div>
+
   <!-- popup com o tutorial de instalação no Mac (resumo do tutorial-mac.md) -->
   <div class="aviso-win tutorial-popup" id="tutorial-mac" aria-hidden="true">
     <div class="aviso-caixa" role="dialog" aria-modal="true" aria-labelledby="tutorial-mac-titulo">
@@ -491,38 +513,68 @@
 
   <script src="script.js?v=20261220b"></script>
   <script>
-    // ===== HISTÓRIA DO SERVIDOR =====
-    // Pra contar mais um dia, copie um bloco { ... }, cole no FIM da lista e troque os textos.
-    // texto: cada linha entre aspas vira um parágrafo · quem: nomes iguais aos da página de Membros
-    const HISTORIA = [
-      {
-        dia: "Dia 1", data: "18/12/2026", titulo: "A base de terra",
-        texto: [
-          "Assim que spawnaram, Felipe, Daniel, Leo e Pedro levantaram uma base provisória no maior foda-se, de terra mesmo.",
-          "Depois fizeram uma plantação e mineraram bastante.",
-        ],
-        quem: ["Felipe", "Daniel", "Leo", "Pedro"],
-      },
-      {
-        dia: "Dia 2", data: "19/12/2026", titulo: "Em busca do reino",
-        texto: [
-          "Leo, Pedro, Daniel, Lucão e Luiz exploraram o mapa e acharam um lugar novo pra base, que vai ser um reino. Por lá, o pessoal já começou a fazer as casas, as farms e outras construções.",
-          "O dia ainda teve a participação excepcional do Lucas, que fez uma ponte bosta.",
-          "Felipe foi o último a entrar e começou a casa dele onde o pessoal já estava construindo.",
-        ],
-        quem: ["Leo", "Pedro", "Daniel", "Lucão", "Luiz", "Lucas", "Felipe"],
-      },
+    // ===== FOTOS DO SERVIDOR =====
+    // Cada linha: [nome do arquivo em images/pcv3 (sem .jpg), legenda]. A primeira aparece maior.
+    // Cada foto tem duas versões: nome.jpg (grande) e nome-mini.jpg (a da lista, mais leve).
+    const FOTOS = [
+      ["portal-do-nether", "Portal do Nether"],
+      ["casa-do-felipe", "Casa do Felipe"],
+      ["casa-do-pedro", "Casa do Pedro"],
+      ["casa-do-luiz", "Casa do Luiz"],
+      ["barraco-do-leo", "Barraco do Leo"],
+      ["torre-do-lucao", "Torre do Lucão"],
+      ["muralha-do-breno", "Muralha do Breno"],
+      ["armazem", "Armazém"],
+      ["farm-de-ferro", "Farm de ferro"],
+      ["farm-de-mobs", "Farm de mobs"],
+      ["farm-de-vaca", "Farm de vaca"],
+      ["farm-de-slime", "Farm de slime"],
+      ["farm-de-bambu", "Farm de bambu"],
+      ["farm-de-cana", "Farm de cana"],
     ];
-    document.getElementById("lista-historia").innerHTML = HISTORIA.map((h) => {
-      const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const foto = (nome) => (Object.values(MEMBROS_SITE).find((m) => m[0] === nome) || [])[1] || "favicon.png";
-      return `<article class="cartao capitulo">
-        <span class="quando"><b>${h.dia}</b>${h.data}</span>
-        <h3>${h.titulo}</h3>
-        ${h.texto.map((p) => `<p>${p}</p>`).join("")}
-        <div class="quem">${h.quem.map((n) => `<a href="membros.html#${slug(n)}"><img src="images/${foto(n)}" alt="">${n}</a>`).join("")}</div>
-      </article>`;
-    }).join("");
+    (() => {
+      const lista = document.getElementById("lista-fotos"), visor = document.getElementById("visor");
+      const grande = document.getElementById("visor-foto"), legenda = document.getElementById("visor-legenda");
+      lista.innerHTML = FOTOS.map(([arq, nome], i) =>
+        `<button type="button" class="foto" data-i="${i}" aria-label="Ver foto: ${nome}"><img src="images/pcv3/${arq}-mini.jpg" alt="" loading="lazy"><span>${nome}</span></button>`).join("");
+      let atual = 0, foco = null, toque = null;
+      const mostrar = (i) => {
+        atual = (i + FOTOS.length) % FOTOS.length;
+        const [arq, nome] = FOTOS[atual];
+        grande.src = `images/pcv3/${arq}.jpg`; grande.alt = nome;
+        legenda.innerHTML = `${nome}<small>${atual + 1} de ${FOTOS.length}</small>`;
+      };
+      const fechar = () => {
+        visor.classList.remove("aberto"); visor.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (foco) foco.focus();
+      };
+      lista.addEventListener("click", (e) => {
+        const b = e.target.closest(".foto");
+        if (!b) return;
+        foco = b; mostrar(Number(b.dataset.i));
+        visor.classList.add("aberto"); visor.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        visor.querySelector(".fechar-visor").focus();
+      });
+      document.getElementById("foto-ant").addEventListener("click", () => mostrar(atual - 1));
+      document.getElementById("foto-prox").addEventListener("click", () => mostrar(atual + 1));
+      visor.querySelector(".fechar-visor").addEventListener("click", fechar);
+      visor.addEventListener("click", (e) => { if (e.target === visor) fechar(); });
+      document.addEventListener("keydown", (e) => {
+        if (!visor.classList.contains("aberto")) return;
+        if (e.key === "Escape") fechar();
+        if (e.key === "ArrowLeft") mostrar(atual - 1);
+        if (e.key === "ArrowRight") mostrar(atual + 1);
+      });
+      // no celular: arrastar pro lado troca a foto
+      visor.addEventListener("touchstart", (e) => (toque = e.touches[0].clientX), { passive: true });
+      visor.addEventListener("touchend", (e) => {
+        if (toque === null) return;
+        const d = e.changedTouches[0].clientX - toque; toque = null;
+        if (Math.abs(d) > 50) mostrar(atual + (d < 0 ? 1 : -1));
+      });
+    })();
     // preenche as porcentagens e anima as barras
     document.querySelectorAll(".pergunta[data-total]").forEach((card) => {
       const total = Number(card.dataset.total);
