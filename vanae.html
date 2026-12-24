@@ -10,14 +10,14 @@
   <meta property="og:site_name" content="Pepino">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vanae, o jogo · Pepino">
-  <meta property="og:description" content="Um jogo baseado em uma mesa de RPG. Em Pré-Alpha, feito pelo Felipe.">
+  <meta property="og:description" content="Um jogo baseado em uma mesa de RPG. Em Alpha, feito pelo Felipe.">
   <meta property="og:url" content="https://pepino-dev.github.io/SitePepino/vanae.html">
-  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/vanae/vanae-capa.jpg">
+  <meta property="og:image" content="https://pepino-dev.github.io/SitePepino/images/vanae/vanae-capa.jpg?v=20261224">
   <meta name="twitter:card" content="summary_large_image">
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Cinzel:wght@500;700;900&family=Alegreya:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <link rel="stylesheet" href="style.css?v=20261224">
   <style>
     /* cores da logo do Vanae */
     :root { --ouro: #e0b96a; --ouro-claro: #f3dca8; --marrom: #1a1009; --pergaminho: #f1e4c8; --serif: "Cinzel", Georgia, serif; }
@@ -28,9 +28,12 @@
       position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 26px;
       background: radial-gradient(ellipse at 30% 40%, #3a2412 0%, var(--marrom) 70%);
       border: 1px solid rgba(224, 185, 106, 0.45); box-shadow: 0 0 40px rgba(224, 185, 106, 0.12);
-      text-align: center; padding: 26px 20px 30px;
+      text-align: center; padding: 0 0 30px;
     }
-    .vn-hero .logo { width: min(820px, 100%); display: block; margin: 0 auto; border-radius: 12px; }
+    /* arte do topo: o acampamento (no celular vira a capa, que é mais alta) */
+    .vn-hero .arte { display: block; }
+    .vn-hero .arte img { display: block; width: 100%; height: auto; border-bottom: 1px solid rgba(224, 185, 106, 0.35); }
+    .vn-hero > :not(.arte) { margin-inline: 20px; }
     .vn-hero .selos { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; }
     .selo-vn {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
@@ -181,7 +184,10 @@
 
     <!-- ===== TOPO ===== -->
     <section class="vn-hero">
-      <img class="logo" src="images/vanae-jogo.png" alt="Vanae: um jogo baseado em uma mesa de RPG">
+      <picture class="arte">
+        <source media="(max-width: 640px)" srcset="images/vanae/vanae-capa.jpg?v=20261224">
+        <img src="images/vanae/vanae-banner.jpg?v=20261224" alt="Vanae: um jogo baseado em uma mesa de RPG. Os heróis em volta da fogueira, à noite, na floresta." width="1600" height="500">
+      </picture>
       <div class="selos">
         <span class="selo-vn vivo">Em desenvolvimento</span>
         <span class="selo-vn" id="selo-versao">Versão</span>
@@ -192,7 +198,7 @@
         <a class="botao-vn trancado" id="btn-jogar" href="area.html">🔒 Jogar · só para membros</a>
         <a class="botao-vn vazado" href="#apoiar">💛 Apoiar o projeto</a>
       </div>
-      <p class="vn-aviso" id="aviso-jogar">Faça login com o Discord pra jogar. O jogo está em Pré-Alpha, então espere bugs.</p>
+      <p class="vn-aviso" id="aviso-jogar">Faça login com o Discord pra jogar. O jogo está em Alpha, então espere bugs.</p>
     </section>
 
     <nav class="atalhos" aria-label="Ir para a seção">
@@ -266,7 +272,7 @@
     </section>
   </main>
 
-  <script src="script.js?v=20261220b"></script>
+  <script src="script.js?v=20261224"></script>
   <script>
     /* ================================================================
        TUDO QUE VOCÊ VAI TROCAR FICA AQUI EM CIMA.
@@ -280,11 +286,18 @@
     // ---- PRINTS: o primeiro aparece grande.
     const PRINTS = [
       { img: "images/vanae/print1-tela-inicial.png", legenda: "Tela inicial" },
-      { img: "images/vanae/print2-exploracao.png", legenda: "Ragnar e o Troy na Estrada da Floresta" },
+      { img: "images/vanae/print2-exploracao.png", legenda: "A praça de Tryburg" },
       { img: "images/vanae/print3-combate.png", legenda: "O grupo contra o Lobo-Alfa" },
-      { img: "images/vanae/print4-inventario.png", legenda: "Inventário" },
-      { img: "images/vanae/print5-dialogo.png", legenda: "Conversa com o Youssef na taverna" },
+      { img: "images/vanae/print4-inventario.png", legenda: "Mochila e ficha do herói" },
+      { img: "images/vanae/print5-dialogo.png", legenda: "Conversa na taverna" },
       { img: "images/vanae/print6-riverwood.png", legenda: "A vila de Riverwood" },
+      { img: "images/vanae/print7-lago.png", legenda: "O caminho para o Templo Afundado, no Lago Espelho" },
+      { img: "images/vanae/print8-guilda.png", legenda: "O salão da Guilda Speratum" },
+      { img: "images/vanae/print9-porto-cinza.png", legenda: "Noite na praça de Porto Cinza" },
+      { img: "images/vanae/print10-castelo.png", legenda: "O castelo do Imperador, em Porto Cinza" },
+      { img: "images/vanae/print11-travessia.png", legenda: "A travessia de navio" },
+      { img: "images/vanae/print12-mapa.png", legenda: "O mapa de Vanae" },
+      { img: "images/vanae/print13-carrasco.png", legenda: "A luta contra o Carrasco" },
     ];
 
     // ---- DIÁRIO: do mais antigo pro mais novo (o site mostra o mais novo em cima).
@@ -297,6 +310,10 @@
         texto: "Na v0.0.2 vieram os quartos dos heróis, o Campo de Treinamento, os baús, o XP e as primeiras músicas." },
       { data: "14/12/2026", titulo: "Os Lobos de Riverwood", img: "images/vanae/extra-fogueira.png",
         texto: "A v0.0.3 trouxe o Capítulo 2 inteiro: a estrada, as histórias na fogueira, a vila de Riverwood e o primeiro chefe, o Lobo-Alfa. Agora o grupo anda e luta junto com você." },
+      { data: "18/12/2026", titulo: "Som, controle e celular", img: null,
+        texto: "A v0.0.4 trouxe efeitos sonoros, controle de Xbox e PlayStation e botões na tela para jogar no celular. Também chegaram o mapa de Vanae e o login com Discord." },
+      { data: "23/12/2026", titulo: "O prólogo está completo", img: "images/vanae/print9-porto-cinza.png",
+        texto: "O VANAE saiu da Pré-Alpha! A v1.0.0 fecha o prólogo com os Capítulos 3 e 4: o Templo Afundado e a viagem até Porto Cinza. Todos os cenários, personagens e telas foram refeitos em pixel art, e a trilha sonora é nova." },
     ];
 
     // ---- PATCH NOTES: cada versão nova vai no FIM da lista (o site mostra a mais nova em cima; todas começam fechadas).
@@ -421,12 +438,102 @@
           "No modo Médio os lobos aguentam mais e acertam um pouco mais, porque agora o grupo ajuda na luta.",
         ],
         corrigido: [] },
+
+      { versao: "0.0.4", data: "18/12/2026", fase: "Pré-Alpha", resumo: "O que mudou desde a v0.0.3",
+        novo: [
+          "Login com Discord: agora é preciso entrar com a sua conta para jogar, e só entra quem está na lista de acesso. O save continua guardado no seu navegador.",
+          "Ícone do VANAE na aba do navegador e no atalho da tela de início do celular.",
+          "Página do projeto no GitHub com apresentação e imagens do jogo.",
+          "Efeitos sonoros: menus, diálogos (cada personagem tem uma voz), golpes, lobos, portas, baús, moedas, XP e momentos da história agora têm som. Começam em 5%, e a aba Sons tem uma barra só para eles.",
+          "Controle de Xbox e de PlayStation: dá para jogar tudo com ele, no PC ou no celular: andar, lutar, diálogos, menus, inventário, baús, cadeado e mapa. O ataque mira no inimigo mais perto, e o nome do herói pode ser escrito num teclado na tela.",
+          "Toque no celular e no tablet: analógico na tela à esquerda e botões à direita para atacar, interagir, pular, agachar e correr. Deite o celular para ver mais do mapa.",
+          "Menu principal novo: o grupo acampado na floresta, à noite, em volta da fogueira. Passe o mouse num herói para ver quem é e clique para ele atacar, pular e falar. A fogueira solta faíscas e o Troy late.",
+          "Escolha de herói nova: o herói aparece grande num palco, vira para o mouse e ataca quando você clica. A ficha mostra os atributos em barrinhas e uma fala de cada um, e as setas ou os retratos trocam de herói.",
+          "Acampamento redesenhado: barracas de lona com cama e lampião dentro, fogueira com roda de pedras, gramado com clareira de terra e um céu azul com lua cheia e nuvens passando.",
+          "Mapa de Vanae novo: o continente em pixel art, com as regiões da campanha, rios, florestas e serras. Uma névoa roxa cobre o que o grupo ainda não conhece e some conforme a história avança. Clique num lugar já visitado para ver o que tem lá e clique de novo para viajar até ele (a viagem rápida libera no fim do Capítulo 1). O mapa abre perto de onde você está, e o botão Ver o continente mostra tudo.",
+          "Celular só deitado: com o celular em pé aparece um aviso para girar, e o jogo pausa se você girar no meio da partida. Instalado como app, o VANAE já abre deitado.",
+        ],
+        melhorado: [
+          "A Taverna do Youssef ganhou uma fachada nova em Tryburg: telhado roxo, janelas acesas, tochas, porta em arco e estandartes com a espada do VANAE.",
+          "O salão da taverna ficou mais bonito: balcão, lareira, mesas, prateleiras de garrafas, barris, caixas, banquinhos, plantas e estandarte novos, com piso, paredes e tapete refeitos.",
+          "Os quartos do andar de cima ganharam móveis novos: camas com a cor de cada herói, baús, guarda-roupa, escrivaninha, penteadeira, armadura, altar, bigorna, carrinho de minério, tesouro e a cabeça de dragão.",
+          "Cada quarto tem a sua porta, com vitral na cor do dono. Ela abre quando alguém chega perto e fecha depois.",
+          "A entrada do campo de treinamento, em Tryburg, foi refeita: tochas, escudo com espadas cruzadas, portão aberto e cerca.",
+          "O Troy foi redesenhado: mais fofo, com olhos grandes, orelhas caídas, coleira com medalhinha e uma animação de andar mais suave.",
+          "A seta que ficava pulando na saída da taverna saiu. O capacho \"SAÍDA\" continua marcando a porta.",
+          "As dicas na tela mostram o botão do aparelho que você está usando (teclado, controle ou toque), e a aba Controles tem uma lista para cada um.",
+          "O menu e o inventário ganharam um ✕ para fechar, e o cadeado, um botão para desistir.",
+        ],
+        corrigido: [] },
+
+      { versao: "1.0.0", data: "23/12/2026", fase: "Alpha", resumo: "O prólogo completo",
+        novo: [
+          "Prólogo: Capítulo 3, O Templo Afundado. A Laysa espera o grupo em Riverwood para ir ao Lago Espelho, onde sinos tocam embaixo d'água.",
+          "Prólogo: Capítulo 4, O Coração do Mar. Uma viagem a Porto Cinza, no Império de Nothingland, e o final do prólogo, com epílogo e uma cena depois dele.",
+          "Cenário vivo: fogueiras, tochas, velas e lareira com chama animada, rios, lago e mar em movimento, e arbustos que balançam quando você passa por dentro deles.",
+          "Acampamento maior, longe da estrada, com uma barraca para cada herói. Na estrada, você dorme na sua.",
+          "Mapas sem fim à vista: a mata e o mar continuam depois da borda, e as praças de pedra vão se desfazendo na grama.",
+          "Quatro lugares novos: Lago Espelho, Templo Afundado, Porto Cinza e Cais Velho, com o chão inteiro pintado em pixel art, vaga-lumes, neve e névoa.",
+          "Porto Cinza é uma capital de verdade: castelo do Imperador com sala do trono para visitar, canal com ponte, sobrados de pedra, porto e moradores que andam, carregam caixas, varrem, pescam, tocam alaúde e brincam na neve.",
+          "Interiores novos: o observatório do Elói, a sala do trono e os três faróis do Cais Velho, agora grandes e em terra firme. Você sobe a escada, enfrenta os afogados lá em cima e acende a lâmpada.",
+          "A Guilda Speratum. Depois do prólogo, a taverna reabre reformada por dentro e por fora: recepção, quadro de missões, bar, palco, mesas cheias e o campo de treino ligado ao salão. Os quartos também ganharam cara nova, e o pátio de treino tem uma galeria coberta com armas, alvos e bonecos.",
+          "Comércio no centro das cidades: padaria, botica, empório e ferraria em volta da guilda de Tryburg, e peixaria, armazém e casa de chá perto do poço de Riverwood. Cada loja tem dono, vitrine e produtos próprios, e as praças ganharam bancas de flores, queijo, peixe e frutas.",
+          "Tryburg e Riverwood maiores, com ruas novas ao sul e mais casas.",
+          "Bolo de mel, torta de maçã e chá de ervas para comprar e recuperar vida.",
+          "Dois minigames de tela cheia: as estrelas vistas pela luneta e a travessia de navio, com neve, tempestade, icebergs, raios, redemoinhos, tentáculos e efeitos sonoros.",
+          "Enigmas e minigames: pedras-sino, espelhos que guiam a luz, comportas, o coro dos sinos, constelações e pescaria. Todos funcionam no teclado, no mouse, no controle e no toque.",
+          "Três chefes e dois inimigos novos. Os golpes fortes aparecem pintados no chão antes de acertar: saia de perto ou pule.",
+          "O grupo inteiro luta junto nos capítulos novos. Se você cair, alguém levanta você e a luta continua.",
+          "Cinco missões secundárias: os peixes-lua do Bento, as páginas da Isadora, as lanternas dos afogados, o pão da Dona Olga e um boneco sem nariz.",
+          "Catorze páginas novas no Diário, com ilustrações. No fim do prólogo, uma linha do tempo resume toda a história para quem está chegando.",
+          "Poções e comidas novas, uma banca para comprar em Porto Cinza e dois chefes para invocar no Campo de Treinamento.",
+          "Sol, chuva e tempestade: em alguns dias chove em Vanae, com respingos no chão e trovões. Nos dias bonitos há raios de sol, sombras de nuvens e borboletas.",
+          "Batalhas mais bonitas: rastro da arma, faíscas no acerto, brilho no crítico, fumaça de tiro e uma borda vermelha quando a vida está baixa. Dá para desligar em Opções, em \"Efeitos visuais\".",
+          "Trilha sonora nova no jogo inteiro: 13 músicas medievais, uma para cada região, além de noite, batalha, vitória e derrota. A música abaixa sozinha enquanto você lê e volta aos poucos.",
+          "Tela de carregamento: uma fogueira acesa, com dicas, enquanto o jogo abre e na primeira visita a cada lugar. O jogo não espera mais as fontes chegarem para aparecer.",
+          "Mapa à vista no menu: a aba Jornada mostra um pedaço do continente com o lugar onde você está. Clique para abrir o mapa inteiro.",
+        ],
+        melhorado: [
+          "Tela inicial nova, com os botões de madeira do jogo. As notas da versão ficam num botão pequeno, no canto.",
+          "Itens redesenhados: armas, poções, comidas e chaves têm desenho novo, e cada arma tem o seu.",
+          "Móveis da taverna e dos quartos refeitos no mesmo estilo do resto do jogo.",
+          "A versão do jogo aparece em todas as abas do menu e, bem de leve, no canto da tela.",
+          "Todo mundo foi redesenhado do zero: os cinco heróis, os moradores e a guilda, com rosto nítido, roupas próprias e o tamanho certo. As crianças agora são crianças de verdade, e o anão é mais baixo que os outros. Todos respiram e piscam quando estão parados, e o andar, o pulo e os golpes ganharam animações novas.",
+          "Troy e inimigos novos: o Troy virou um cachorro adulto, que abana o rabo quando você para. As sombras da névoa agora flutuam, atacam com as garras e se desmancham em fumaça. Os lobos, o Lobo-Alfa, os afogados, os vigias e o Guardião de Pedra também foram refeitos, e agora todos eles se viram: têm desenho e golpe de frente, de lado e de costas.",
+          "Todas as falas e textos revisados: palavras mais simples, frases mais curtas e uma história que se conecta de um capítulo ao outro. Os \"éditos\" de Porto Cinza agora são avisos e leis.",
+          "Casas de Porto Cinza em estilo germânico, com vigas de madeira na fachada, telhado de duas águas e janelas retas.",
+          "A Guilda Speratum ganhou uma fachada nova em Tryburg, com a ala de treino ligada ao salão, e não cobre mais a casa vizinha.",
+          "O caminho de terra leva ao meio do portão de Porto Cinza, os guardas ficam sempre à vista e uma placa mostra onde fica o porto.",
+          "Contorno escuro em todos os objetos: bancas, balcões, mesas e tudo o que fica em cima deles.",
+          "O salão da guilda tem uma porta de verdade para o campo de treino.",
+          "A escada dos faróis foi redesenhada.",
+          "Todos os cenários antigos foram refeitos no estilo dos lugares novos: Tryburg, Campo de Treinamento, Estrada da Floresta, Riverwood, Toca do Alfa, taverna e quartos.",
+          "Casas, taverna, torre, árvores e objetos novos, com hortas, bancas na praça, canteiros, lenha, varais, folhas ao vento e luz nas janelas à noite.",
+          "Telas e menus refeitos em madeira, ouro e pergaminho. O que fica sempre na tela ficou menor e mais discreto.",
+          "Os cinco heróis foram equilibrados. O Tokinho bate mais rápido e mais forte e aguenta mais. Todos ganham 4 de vida por nível, os chefes machucam menos e o Thomas ou a Celeste curam você uma vez por luta de chefe.",
+          "O Carrasco foi redesenhado, com animações para andar, atacar, girar, saltar e se ajoelhar. Ele não fica mais espremido e agora aparece na cena da praça.",
+          "As partes do boneco de neve ficam em montes de neve que brilham, com a ponta da peça para fora.",
+          "O navio do correio some do píer enquanto está em Tryburg. Depois do prólogo, ele leva você de uma cidade à outra.",
+          "O retrato do grupo entra na moldura certa, sem quadro repetido.",
+          "Um lobo da emboscada na Toca não nasce mais dentro da parede.",
+          "O jogo abre bem mais rápido, e o motor dele agora vem junto com o jogo, sem depender de outro site.",
+          "O limite de nível subiu para 9 no Capítulo 3 e 12 no Capítulo 4.",
+          "Mapa de Vanae refeito: a taverna fica dentro de Tryburg, o Cais Velho fica na beira do mar, a Toca e o lago aparecem ao norte de Riverwood, e Porto Cinza fica do outro lado da baía. As estradas seguem os caminhos do jogo, e as viagens de navio aparecem tracejadas no mar.",
+          "Cada um no seu canto: depois do prólogo, o grupo não anda mais atrás de você. Em cada cenário, cada amigo tem um lugar só dele e uma fala nova. O Troy fica com a Celeste (se você joga com ela, ele vai junto).",
+          "Barco para Porto Cinza: depois da primeira viagem, fale com a Laysa no Lago Espelho para atravessar a baía de novo.",
+          "Depois do prólogo, a Jornada avisa que a próxima missão principal virá da Guilda Speratum e que cada herói terá a sua própria história.",
+          "Ícone novo em pixel art na aba do navegador e no atalho do celular: a espada do VANAE com um d20 na guarda.",
+          "A trilha ao norte de Riverwood agora deixa escolher entre a Toca do Alfa e o Lago Espelho.",
+        ],
+        corrigido: [] },
     ];
 
     // ================== daqui pra baixo não precisa mexer ==================
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // VER_IMG: troque quando substituir uma imagem por outra com o mesmo nome (faz o navegador baixar a nova)
+    const VER_IMG = "20261224";
     const quadro = (img, rotulo) => img
-      ? `<img src="${esc(img)}" alt="${esc(rotulo)}" loading="lazy">`
+      ? `<img src="${esc(img)}?v=${VER_IMG}" alt="${esc(rotulo)}" loading="lazy">`
       : `<div class="vazia"><div><b>🖼️</b>${esc(rotulo)}</div></div>`;
 
     // prints
@@ -461,14 +568,14 @@
         <summary><span class="num">v${esc(v.versao)}</span>${v.resumo ? `<span class="resumo-v">${esc(v.resumo)}</span>` : ""}${v.data ? `<span class="data">${esc(v.data)}</span>` : ""}<span class="fase">${esc(v.fase)}</span>${i === 0 ? '<span class="atual">Atual</span>' : ""}</summary>
         <div class="notas">${bloco(`✨ Novo <small>(${(v.novo || []).length})</small>`, v.novo)}${bloco(`🔧 Melhorado <small>(${(v.melhorado || []).length})</small>`, v.melhorado)}${bloco(`🐞 Corrigido <small>(${(v.corrigido || []).length})</small>`, v.corrigido)}</div>
       </details>`).join("");
-    if (versoes[0]) document.getElementById("selo-versao").textContent = "Pré-alpha v" + versoes[0].versao;
+    if (versoes[0]) document.getElementById("selo-versao").textContent = "Alpha v" + versoes[0].versao;
 
     // botão jogar: só membros logados (ativos e ociosos; ex-membros nem conseguem logar)
     if (usuarioLogado()) {
       const b = document.getElementById("btn-jogar");
       b.href = LINK_VANAE; b.target = "_blank"; b.rel = "noopener";
-      b.classList.remove("trancado"); b.textContent = "🎮 Jogar a Pré-Alpha";
-      document.getElementById("aviso-jogar").textContent = "O jogo está em Pré-Alpha, então espere bugs. Achou um? Avisa o @fekkho!";
+      b.classList.remove("trancado"); b.textContent = "🎮 Jogar a Alpha";
+      document.getElementById("aviso-jogar").textContent = "O jogo está em Alpha, então espere bugs. Achou um? Avisa o @fekkho!";
     }
 
     // doação

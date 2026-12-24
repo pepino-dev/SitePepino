@@ -17,7 +17,7 @@
   <!-- /prévia -->
   <link rel="icon" href="images/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <link rel="stylesheet" href="style.css?v=20261224">
   <style>
     .sub { text-align: center; color: var(--texto-fraco); margin: -14px 0 30px; }
     .jogos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 60px; }
@@ -85,8 +85,8 @@
         </a>
         <div class="corpo">
           <h2>Vanae, o jogo</h2>
-          <p>Um jogo baseado na história do RPG Vanae, a mesa que o Luiz mestrou em 2020. Ainda está em Pré-Alpha.</p>
-          <div class="linha-info"><span class="pilula">RPG</span><span class="pilula">Pré-Alpha</span><span class="pilula">Por Felipe</span></div>
+          <p>Um jogo baseado na história do RPG Vanae, a mesa que o Luiz mestrou em 2020. O prólogo está completo, e o jogo está em Alpha.</p>
+          <div class="linha-info"><span class="pilula">RPG</span><span class="pilula">Alpha</span><span class="pilula">Por Felipe</span></div>
           <div class="acoes">
             <a class="botao" id="jogar-vanae" href="area.html">🔒 Entrar pra jogar</a>
             <a class="botao vazado" href="vanae.html">📜 Página do jogo</a>
@@ -96,14 +96,14 @@
       </article>
     </div>
   </main>
-  <script src="script.js?v=20261220b"></script>
+  <script src="script.js?v=20261224"></script>
   <script>
     // Vanae: membro logado (ativo ou ocioso) joga direto
     if (usuarioLogado()) {
       const b = document.getElementById("jogar-vanae");
       b.href = LINK_VANAE; b.target = "_blank"; b.rel = "noopener";
       b.textContent = "⚔️ Jogar";
-      document.getElementById("nota-vanae").textContent = "Está em Pré-Alpha, então espere bugs.";
+      document.getElementById("nota-vanae").textContent = "Está em Alpha, então espere bugs.";
     }
   </script>
 </body>
